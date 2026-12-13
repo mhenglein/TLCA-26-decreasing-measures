@@ -70,6 +70,51 @@
       ]
     },
     {
+      "name": "FrontierResearch.Algebra.score_unique",
+      "module": "FrontierResearch.Algebra",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Algebra.raw_eval",
+      "module": "FrontierResearch.Algebra",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Algebra.raw_score",
+      "module": "FrontierResearch.Algebra",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Algebra.raw_decreases",
+      "module": "FrontierResearch.Algebra",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Algebra.score_decreases",
+      "module": "FrontierResearch.Algebra",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Probe.type_I",
       "module": "FrontierResearch.Amplify",
       "allowed_axioms": []
@@ -721,6 +766,63 @@
       ]
     },
     {
+      "name": "FrontierResearch.Mixed.beta_step",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": []
+    },
+    {
+      "name": "FrontierResearch.Mixed.Step.under",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Mixed.Step.rename",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Mixed.Step.spine",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": []
+    },
+    {
+      "name": "FrontierResearch.Mixed.Many.map",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": []
+    },
+    {
+      "name": "FrontierResearch.Mixed.copies",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Mixed.all_steps",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Mixed.typed",
+      "module": "FrontierResearch.Mixed",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Tr.read",
       "module": "FrontierResearch.Observation",
       "allowed_axioms": [
@@ -831,6 +933,51 @@
     {
       "name": "FrontierResearch.copies_sub",
       "module": "FrontierResearch.Residual",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.price_app",
+      "module": "FrontierResearch.Rigidity",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.price_sub",
+      "module": "FrontierResearch.Rigidity",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.price_used",
+      "module": "FrontierResearch.Rigidity",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Eval.isolated",
+      "module": "FrontierResearch.Rigidity",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.runner_price",
+      "module": "FrontierResearch.Rigidity",
       "allowed_axioms": [
         "Classical.choice",
         "Quot.sound",
