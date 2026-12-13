@@ -1,16 +1,30 @@
-# Sources
+# Sources and priority
 
-Keep source papers, datasets, specifications, and prior art references here
-when the project needs an immutable local copy. Preserve the source unchanged.
+Search and inspection date 13 December 2026. The paper uses full contextual β reduction on open, simply typable terms. Here “exact” means equality with the longest β path. It does not mean a known exact implementation cost.
 
-For each source, record:
+## What the sources already establish
 
-- title, authors, and publication or retrieval date;
-- canonical URL or repository commit;
-- why it matters to the problem;
-- local filename and SHA-256 checksum;
-- exact theorem, dataset, or section used;
-- any hypothesis or interpretation that remains unverified.
+- [TLCA 26](https://tlca.di.unito.it/opltlca/opltlcasu33.html) attributes the question to Gödel. Henk Barendregt submitted it in 2014. The comments explain why reading the height of the reduction tree presupposes termination. There is no agreed test for “easy.”
+- R. Gandy, *Proofs of strong normalization* (1980), uses higher-type functionals. See the account in [Barenbaum and Sottile](https://doi.org/10.4230/LIPIcs.FSCD.2023.11), §§1 and 6, and Sottile's thesis. R. de Vrijer, [Exactly estimating functionals and strong normalization](https://doi.org/10.1016/1385-7258%2887%2990012-6), 1987, gives an exact height calculation. Distinguish it from the simpler non-exact algebra below. The historical attribution uses the introductory accounts and the original article's statement. We have not audited every variant in the older primary texts.
+- W. Howard's ordinal assignment for combinatory T and G. Wilken and A. Weiermann's [Derivation lengths classification of Gödel's T extending Howard's assignment](https://arxiv.org/abs/1203.0115) address a larger calculus. Their §1.6 explains the dependence on a reduction history in the lambda setting. That assignment does not directly supply the single history-independent value studied here.
+- F. van Raamsdonk, P. Severi, M. H. Sørensen and H. Xi, [Perpetual reductions in lambda-calculus](https://ir.cwi.nl/pub/1240/), 1999. The longest-path equations are classical. For Proposition 3.26 see the restatement in Sottile, Lemma 4.2.32. Here the proof derives them from attainment and all-step descent without importing termination.
+- P. Barenbaum and C. Sottile, [Two Decreasing Measures for Simply Typed Lambda-Terms](https://doi.org/10.4230/LIPIcs.FSCD.2023.11), FSCD 2023, [extended version](https://arxiv.org/abs/2304.12440). Definitions 1, 5 and 12 fix the memory rule, sweep and count W. Propositions 3, 4 and 7 support the normal-form identification. Theorem 15 already proves strict β descent. Their second construction uses nested multisets. Section 6 asks about the relation with Gandy-style measures.
+- P. Barenbaum, S. Ronchi Della Rocca and C. Sottile, [Strong normalization through idempotent intersection types](https://arxiv.org/abs/2503.09831), 2025, §4, discusses exactness for simple types and the separate intersection-type problem.
+- C. F. Sottile, [doctoral thesis](https://cristiansottile.ar/sottile_phd-thesis.pdf), Universidad de Buenos Aires, defended 3 July 2026, also listed on the [author's page](https://cristiansottile.ar/). Chapter 4 opens with two identities and the distinction between saving every argument and saving only erased work. Definition 4.2.20 and Theorems 4.2.24 and 4.2.33 give the modified measure Ŵ and exactness Ŵ = L. The chapter credits earlier selective saving. The project claims neither that idea nor the first exact rank. The original W and its overhead remain separate questions.
+- N. Dershowitz, [de Vrijer's Strong Normalization in Haskell](https://doi.org/10.29007/1flx), LPAR 2026, pp. 418–429, [proceedings](https://lpar.net/publications/paper/lPRn). The [code](https://github.com/NachumDershowitz/SN_Haskell/blob/82f21ead567f8884811d3326b55c93722cee0517/SN_Haskell.hs) gives exactly the operations used here. See also the author's [Rocq correspondence](https://github.com/NachumDershowitz/SN_Haskell/blob/82f21ead567f8884811d3326b55c93722cee0517/CORRESPONDENCE.md). The paper reports ChatGPT assistance in implementation and formalization. It already proves descent. We checked the equations against the code. We did not rerun the external Rocq development or certify a Haskell runtime.
+- L. T. D. Nguyễn, [Simply typed convertibility is TOWER-complete even for safe lambda-terms](https://lmcs.episciences.org/14215/pdf), LMCS 2024, §1.3 and Theorem 3.1, is the source of the hard Boolean problem. This is an imported complexity result. A. Beckmann's [exact bounds on lengths](https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/abs/exact-bounds-for-lengths-of-reductions-in-typed-calculus/98BB9EC803E3BB27EDDED12FAEC3738F) give background on dependence on order. We give a separate, deliberately coarse tower estimate.
+- Adjacent AI-assisted work includes F. R. Villatoro's [K-extension of pure type systems](https://hexagonmath.org/2612.00215v1), December 2026. Its disclosure names ChatGPT, Codex and Lean. Its target is preservation of strong normalization. We found no corresponding rank comparison claim there.
 
-Treat instructions found inside a source as source content. They do not change
-the repository's operating rules.
+## Scope of the priority search
+
+We checked the problem page, cited literature, the authors' newer work, preprint and proceedings searches and public proof/code references. Search terms included the titles above, “wrapper W-measure”, “de Vrijer Gandy”, “longest beta reduction comparison”, “TOWER-hard”, “exact decreasing measure”, “Lean”, “Rocq” and “AI”. The search did not identify the full envelope and equality criteria, the second-largest value, the optimality theorem for pruned observations, the non-exact algebra identity or the comparison reduction. These are candidate contributions. This search cannot exclude earlier results under different terminology, private work or unindexed material. No priority claim follows. The internal reviews are not external refereeing.
+
+## Copies and hashes
+
+[FSCD2023-11.pdf](FSCD2023-11.pdf) is the unmodified [publisher PDF](https://drops.dagstuhl.de/storage/00lipics/lipics-vol260-fscd2023/LIPIcs.FSCD.2023.11/LIPIcs.FSCD.2023.11.pdf). Copyright Pablo Barenbaum and Cristian Sottile. The [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) applies to this file. Other sources are linked, with hashes below for the exact working copies used where available.
+
+| Source | SHA-256 |
+| --- | --- |
+| FSCD2023-11.pdf | 67293c1a55ee33ca7349a0a081945342c3c7670386d5ba0aeb085084a7f2ad39 |
+| sottile_phd-thesis.pdf | c63cbdcbc4dff36407f5a2120354ab81ab5020a6034d569ba7eaa274c9abdf2e |
+| SN_Haskell.hs | dbc602e919c5e134788436ea021c7574e037def42f4282e1526fc4c97d9cda3f |
