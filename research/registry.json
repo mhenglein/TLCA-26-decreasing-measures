@@ -75,7 +75,7 @@
       "status": "established",
       "path": "research/claims/C002.md",
       "owner": "unassigned",
-      "next_step": "Can the type unification graph bound also be proved in Lean?",
+      "next_step": "Can a verified executable evaluator avoid expanding repeated identical subterms?",
       "depends_on": [
         "A001",
         "C001"
@@ -85,7 +85,8 @@
         "paper/paper.tex",
         "sources/README.md",
         "formal/FrontierResearch/Confluence.lean",
-        "formal/FrontierResearch/Sweep.lean"
+        "formal/FrontierResearch/Sweep.lean",
+        "notes/sweep-map.md"
       ],
       "reviews": [
         "reviews/lean.md",
@@ -160,7 +161,7 @@
     {
       "id": "C006",
       "title": "Exact second-largest wrapper count",
-      "status": "supported",
+      "status": "established",
       "path": "research/claims/C006.md",
       "owner": "unassigned",
       "next_step": "Can the remaining gaps be predicted without enumerating terms?",
@@ -179,7 +180,7 @@
     {
       "id": "C007",
       "title": "One natural rank for full beta and eta contraction",
-      "status": "supported",
+      "status": "established",
       "path": "research/claims/C007.md",
       "owner": "unassigned",
       "next_step": "Can unused neutral positions be excluded while retaining strict η descent?",
@@ -214,7 +215,8 @@
         "formal/FrontierResearch/Growth.lean",
         "paper/paper.tex",
         "sources/README.md",
-        "formal/FrontierResearch/Sweep.lean"
+        "formal/FrontierResearch/Sweep.lean",
+        "formal/FrontierResearch/Compact.lean"
       ],
       "reviews": [
         "reviews/reduction.md",

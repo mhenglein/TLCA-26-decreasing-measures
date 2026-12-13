@@ -26,7 +26,7 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [C002: The original W is the zero-budget count](../research/claims/C002.md) (established)
   - Owner: unassigned
-  - Next: Can the type unification graph bound also be proved in Lean?
+  - Next: Can a verified executable evaluator avoid expanding repeated identical subterms?
 
 - [C003: Correspondence with the non-exact star algebra](../research/claims/C003.md) (established)
   - Owner: unassigned
@@ -40,11 +40,11 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: What is the entire attainable spectrum at fixed length?
 
-- [C006: Exact second-largest wrapper count](../research/claims/C006.md) (supported)
+- [C006: Exact second-largest wrapper count](../research/claims/C006.md) (established)
   - Owner: unassigned
   - Next: Can the remaining gaps be predicted without enumerating terms?
 
-- [C007: One natural rank for full beta and eta contraction](../research/claims/C007.md) (supported)
+- [C007: One natural rank for full beta and eta contraction](../research/claims/C007.md) (established)
   - Owner: unassigned
   - Next: Can unused neutral positions be excluded while retaining strict η descent?
 
