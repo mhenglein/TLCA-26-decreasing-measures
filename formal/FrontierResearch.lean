@@ -5,3 +5,4 @@ import FrontierResearch.Mixed
 import FrontierResearch.Sweep
 import FrontierResearch.Compact
 import FrontierResearch.Profiles
+import FrontierResearch.Upper

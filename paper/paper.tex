@@ -27,8 +27,9 @@ pdfauthor={TLCA 26 research project}]{hyperref}
 Four nested identities take four $\beta$-steps but leave fifteen wrappers
 in Barenbaum and Sottile's memory calculus. We prove that their count
 $\W$ is at most $2^L-1$, where $L$ is the longest reduction length.
-We characterize equality at both ends. At length $n\ge2$ the second
-largest count is $3\cdot 2^{n-2}-1$. We identify $\W$ with the
+We characterize equality at both ends. At length $N\ge1$ exactly
+$N$ counts occur in the upper half of the range. They are
+$2^{N-1}+2^i-1$ for $0\le i<N$. We identify $\W$ with the
 canonical numerical component of the non-exact de Vrijer algebra
 presented by Dershowitz. If an observer can see argument use at the
 first $k$ contractions along each trace path, we give the pointwise least
@@ -398,8 +399,13 @@ increasing, and $B_0(a+b)-B_0(a)-B_0(b)=(2^a-1)(2^b-1)$.
 The extra increment at an erased cut is one only at zero.
 
 \begin{thm}\label{gap}
-For $n=L(t)\ge2$ the second largest possible value of $\W$ is
-$3\cdot2^{n-2}-1$. Both of the top two values occur at order one.
+At length $N\ge1$ the attainable values of $\W$ in
+$[2^{N-1},2^N-1]$ are exactly
+\[
+ \big\{2^{N-1}+2^i-1:0\le i<N\big\}.
+\]
+All occur on closed terms of order one. For $N\ge2$ the second
+largest is $3\cdot2^{N-2}-1$.
 \end{thm}
 \begin{proof}
 For a context $C$ with one hole, $L(C[u])=L(u)$ implies
@@ -423,16 +429,60 @@ In particular, at a used cut with $L(r)=L(u)$ choose one substituted
 copy of $u$ in $r$ as the hole. Renaming preserves the trace, so
 $\W(r)=\W(u)$.
 
-Write $P=\W+1$. Induct on the trace to show $P=2^n$ or
-$4P\le3\cdot2^n$. A used cut with equal child lengths doubles the
-same price $P$. Otherwise the two prices sum to at most
-$2^{n-1}+2^{n-2}$. At an erased cut with child lengths $a,b$,
-$P\le 2^a+2^b\le 2^{a+b}+1$, which suffices when $a+b>0$.
-Otherwise the cut is maximal. At a neutral split a zero length
-summand changes nothing. For $a,b\ge1$,
-$P\le2^a+2^b-1\le2^{a+b-1}+1$, as required.
-Finally $(\lambda a.\id\,a)(\id^{n-2}x)$ has child lengths
-$n-1,n-2$ and both child prices are maximal.
+\emph{Maximality passes to subterms.}
+Call a term maximal if $\W+1=2^L$. Every syntax subterm of a maximal
+term is maximal at its own length. Induct on syntax. Unapplied lambdas
+are transparent. At a neutral head the equality test applies also to
+every prefix of the spine, and induction handles each argument.
+An erased head cut can be maximal only at length one, where all
+subterms have length at most one and so are maximal.
+
+At a maximal used cut $(\lambda x.b)u\,\vec p$, the argument $u$ is
+maximal and $L(t)=1+L(u)$. But we may finish the body, the argument
+and every trailing argument before contracting, giving
+\[
+ L(t)\ge 1+L(b)+L(u)+\sum_{p\in\vec p}L(p).
+\]
+Thus $b$ and the trailing arguments are normal. Every prefix containing
+the cut already allows $1+L(u)$ steps and hence has the full length.
+By the context argument it has the full count as well. Apply induction
+inside $u$. This proves the assertion for all syntax subterms, including
+those that do not appear as trace children.
+
+\emph{The upper half.}
+Write $P=\W+1$ and $N=n+1$. We prove by trace induction that
+$P>2^n$ implies $P=2^n+2^i$ for some $0\le i\le n$.
+A zero-length neutral component changes nothing. At a neutral split
+of positive lengths $a,b$,
+$P\le 2^a+2^b-1\le2^{a+b-1}+1$.
+At an erased cut with lengths $a+b=n$,
+$P\le2^a+2^b\le2^n+1$. Both inequalities follow from
+$(2^s-1)(2^t-1)\ge0$, using $s=a-1,t=b-1$ in the neutral case.
+Thus in either case only $2^n+1$ can exceed the threshold.
+
+At a used cut put $R=P(r)$ and $U=P(u)$. Then $P=R+U$,
+$L(r)=n$ and $L(u)\le n$. If the lengths are equal, the context
+argument gives $R=U$. For $n=0$ this gives $P=2$. Otherwise
+$R>2^{n-1}$ and doubling its inductive form suffices.
+Now suppose $L(u)<n$. If $R=2^n$, maximality passes to the copy
+of $u$ in $r$, giving $U=2^{L(u)}$.
+
+In the remaining case $U\le 2^{n-1}$ forces $R>2^{n-1}$.
+As $r$ is not maximal, induction gives
+$R=2^{n-1}+2^i$ with $i\le n-2$, so $n\ge2$. Consequently
+$U>2^{n-2}$, forcing $L(u)=n-1$ and, by induction,
+$U=2^{n-2}+2^j$ with $j\le n-2$. Thus
+\[
+ 2^i+2^j>2^{n-2},\qquad i,j\le n-2.
+\]
+One exponent must equal $n-2$. Adding the two child values gives
+$2^n$ plus the other power, as required.
+
+For each $0\le i\le n$ use
+$\lambda x.(\lambda a.\id^{n-i}a)(\id^i x)$ with $x,a$ of base type.
+The residual is $\id^n x$ and the argument is $\id^i x$.
+They give $P=2^n+2^i$ and $L=n+1$. At length five the only counts
+from 16 through 31 are 16, 17, 19, 23 and 31.
 \end{proof}
 
 \begin{center}
@@ -464,8 +514,9 @@ For $n,k\ge0$ we have the equality of sets of sequences
 \]
 Both sets range over terms typable in $\Gamma$. In particular the
 attainable values of $F_k$ at length $n+k$ are precisely $k$ plus the
-attainable values of $\W$ at length $n$. For $n\ge2$ their second
-largest value is $k+3\cdot2^{n-2}-1$.
+attainable values of $\W$ at length $n$. Thus for $n\ge1$ the
+values at least $k+2^{n-1}$ are exactly $k+2^{n-1}+2^i-1$
+with $0\le i<n$.
 \end{cor}
 \begin{proof}
 It suffices to remove one level from a term of positive length. We
@@ -486,10 +537,9 @@ every budget. This proves the construction by structural induction
 and permits iteration. Conversely $\id^k v$ supplies the required
 sequence by the used-cut equation.
 
-Apply Theorem~\ref{gap} at $j=0$. Both witnesses can be closed by
-abstracting their free variable before adding the $k$ identities.
+Apply Theorem~\ref{gap} at $j=0$ using its closed witnesses.
 For instance the top two values at length five and budget one are
-16 and 12. The full spectrum of $\W$ at general length remains open.
+16 and 12. The full lower half of the spectrum remains open.
 \end{proof}
 
 \section{A comparison lower bound independent of traces}
@@ -710,7 +760,7 @@ an additional argument for recursor steps.
 
 \paragraph{Verification and scope.}
 The accompanying Lean development proves trace existence and uniqueness,
-descent, attainment, the equality criteria, the second largest value, the
+descent, attainment, the equality criteria, the upper half of the spectrum,
 profile equality, optimality,
 mixed descent, and a concrete wrapper normal form with the algebra's count. It proves passive
 selection, typed amplification, type trimming, the source bound and the

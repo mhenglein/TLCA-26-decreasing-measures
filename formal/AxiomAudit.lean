@@ -221,3 +221,7 @@ import FrontierResearch
 #print axioms FrontierResearch.Profiles.spectrum_iff
 #print axioms FrontierResearch.Profiles.gap
 #print axioms FrontierResearch.Profiles.top_two
+#print axioms FrontierResearch.Upper.peak_sub
+#print axioms FrontierResearch.Upper.band
+#print axioms FrontierResearch.Upper.witness
+#print axioms FrontierResearch.Upper.upper_iff

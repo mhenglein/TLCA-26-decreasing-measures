@@ -64,6 +64,10 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: Can one preserve the result type as well as the context?
 
+- [C012: Exact upper half of the wrapper spectrum](../research/claims/C012.md) (established)
+  - Owner: unassigned
+  - Next: Which lower-half counts can occur when the head residual is itself below its maximum?
+
 ## Experiments
 
 - [E001: Full beta graphs, memory sweeps and algebra](../experiments/records/E001.md) (completed)
@@ -86,7 +90,7 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [Q003: Full spectrum at a fixed maximum length](../research/questions/Q003.md) (open)
   - Owner: unassigned
-  - Next: Check whether the placement of all length-preserving subterms gives a finite recurrence.
+  - Next: What replaces hereditary maximality when the count falls below half the shifted maximum?
 
 - [Q004: Priority and independent replication](../research/questions/Q004.md) (open)
   - Owner: unassigned

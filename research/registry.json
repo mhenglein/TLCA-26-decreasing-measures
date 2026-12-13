@@ -283,6 +283,26 @@
       ]
     },
     {
+      "id": "C012",
+      "title": "Exact upper half of the wrapper spectrum",
+      "status": "established",
+      "path": "research/claims/C012.md",
+      "owner": "unassigned",
+      "next_step": "Which lower-half counts can occur when the head residual is itself below its maximum?",
+      "depends_on": [
+        "C005",
+        "C006",
+        "C011"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Upper.lean",
+        "paper/paper.tex"
+      ],
+      "reviews": [
+        "reviews/upper.md"
+      ]
+    },
+    {
       "id": "E001",
       "title": "Full beta graphs, memory sweeps and algebra",
       "status": "completed",
@@ -355,12 +375,14 @@
       "status": "open",
       "path": "research/questions/Q003.md",
       "owner": "unassigned",
-      "next_step": "Check whether the placement of all length-preserving subterms gives a finite recurrence.",
+      "next_step": "What replaces hereditary maximality when the count falls below half the shifted maximum?",
       "depends_on": [
-        "C006"
+        "C006",
+        "C012"
       ],
       "evidence": [
-        "notes/rigidity.md"
+        "notes/rigidity.md",
+        "formal/FrontierResearch/Upper.lean"
       ],
       "reviews": []
     },

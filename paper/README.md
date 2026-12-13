@@ -5,7 +5,7 @@
 Rebuild from the repository root with Tectonic 0.17.0. The bibliography is part of the source. No separate figures, bibliography files or local styles are required. The first run may download TeX packages. With those packages cached, add `--only-cached` for an offline build.
 
 ```sh
-SOURCE_DATE_EPOCH=1797169262 tectonic --untrusted paper/paper.tex
+SOURCE_DATE_EPOCH=1797170097 tectonic --untrusted paper/paper.tex
 ```
 
 `SOURCE_DATE_EPOCH` fixes the PDF creation time to that of the checked-in copy. TeX package versions can also affect the output. To compare the rebuilt PDF with the committed file, run `git diff --exit-code -- paper/paper.pdf`. Proof replay is a [separate check](../formal/README.md).

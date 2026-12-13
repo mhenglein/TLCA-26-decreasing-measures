@@ -1,6 +1,13 @@
 # TLCA 26. How simple can a termination measure be?
 
-**The original wrapper count can be exponentially larger than the longest reduction.** For a term with longest β path of length n, the maximum is 2ⁿ − 1. For n ≥ 2 the second largest is 3 · 2ⁿ⁻² − 1. At length four the maximum is 15, then 11. No term has 12, 13 or 14.
+**At length five, only five wrapper counts from 16 to 31 can occur.** They are 16, 17, 19, 23 and 31. All five occur even on closed terms of order one.
+
+For every longest β path length N ≥ 1, the maximum is 2ᴺ − 1. The [upper half of the spectrum](research/claims/C012.md) contains exactly N values. Theorem 6 characterizes them all. For N ≥ 2 the second largest is 3 · 2ᴺ⁻² − 1.
+
+$$
+\{W(t) : L(t)=N,\ W(t)\ge 2^{N-1}\}
+=\{2^{N-1}+2^i-1 : 0\le i<N\}.
+$$
 
 [Working paper (PDF)](paper/paper.pdf) · [Editable LaTeX](paper/paper.tex) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
 
@@ -30,7 +37,7 @@ A separate natural number counts all cuts and neutral argument positions. It dec
 Run this command from the repository root with Tectonic 0.17.0. The [source](paper/paper.tex) includes the bibliography. See the [build notes](paper/README.md) for the timestamp and package requirements.
 
 ```sh
-SOURCE_DATE_EPOCH=1797169262 tectonic --untrusted paper/paper.tex
+SOURCE_DATE_EPOCH=1797170097 tectonic --untrusted paper/paper.tex
 ```
 
 ## Verify from a clean checkout
@@ -42,6 +49,6 @@ output_root="$(mktemp -d)"
 python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
 ```
 
-Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) covers 221 public theorems in 24 library modules and records their exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
+Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) covers 225 public theorems in 25 library modules and records their exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
 
 This is AI-assisted working research. The [original question](https://tlca.di.unito.it/opltlca/opltlcasu33.html) leaves “easy” open. These model-specific results and internal reviews do not settle priority or every interpretation of that question. The [source map](sources/README.md) lists prior work, including the separate license for the included FSCD paper.
