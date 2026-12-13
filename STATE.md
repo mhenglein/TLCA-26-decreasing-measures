@@ -1,5 +1,19 @@
-# TLCA 26
+# Research state, 13 December 2026
 
-The initial scope is in [the problem statement](research/problem.md) and the candidate arguments are in [the research plan](research/PLAN.md). No new result is accepted yet.
+Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](research/INDEX.md) and [verification boundaries](formal/README.md). The original plan is preserved [here](research/PLAN.md). Registry status describes evidence for a statement, independently of whether it is new.
 
-Issue #1 reserves project files for tlca26-core from 4c76651. The two independent investigators have read-only scope. The first tests concern the head cost equations and the effect of erasing a binder.
+## Established and reconstructed
+
+- The longest β path and the original W are different. Both have prior constructions. We reconstructed the longest-path equations and W from a finite trace built without full β termination. The [priority map](sources/README.md) credits the prior exact measures.
+- The numerical interpretation in Dershowitz's presentation agrees with the unpruned cut count for every typing, including across different types. The [Lean review](reviews/lean.md) led to explicit derivation-independence and descent statements.
+- The hierarchy, exact upper and lower equality tests and pointwise optimality for the specified observation are proved in Lean. We also proved the second-largest value and a separate natural βη rank. See C001–C007.
+- C008–C009 concern comparison and incomparability. Lean verifies selection, typing, amplification and the conditional gap. The complexity classification and application to normal vectors use ordinary proofs.
+- C010 is false. A memory step can duplicate existing wrappers. The [reduction review](reviews/reduction.md) records this and other failed shortcuts.
+
+## Verification and ownership
+
+Issue 1 coordinates integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. Issue 5 covers the full memory transfer. Issue 6 tracks independent reviews, exact combined revision and clean reproduction. The integration record takes precedence over initial lane receipts. The two experiments are deterministic and bounded. See [E001](experiments/records/E001.md) and [E002](experiments/records/E002.md).
+
+## Frontier
+
+The leading open question is whether elementary comparison is possible with no growth restriction, especially for compact ordinal codes. Other gaps include an adaptive observation budget, the full attainable spectrum, and priority checks beyond the bounded search. None of these is a premise for the sharp bounds. System T recursors need a new argument. No public release or external peer review is claimed.

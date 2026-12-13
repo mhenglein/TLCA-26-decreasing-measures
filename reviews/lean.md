@@ -1,0 +1,17 @@
+# Lean review, 13 December 2026
+
+Independent Codex review, read-only. The integrator wrote this record from the review report. This is an internal check. For the eventual integrated commit the separate clean-checkout result is recorded on [issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6).
+
+## Original proof and extension
+
+The first review was commissioned at 3d1cfa1, then extended through 0161bab to Wrapper, Growth and Algebra and their imports. The reviewer ran module builds, kernel replay for those three modules and the combined checker (145 public theorems, 18 modules). They reported no custom axiom, proof hole or unsafe declaration. The audited sets used only Lean's standard logical axioms. They accepted the canonical wrapper witness, the numerical correspondence and the conditional comparison gap. Their objections changed the following claims and code.
+
+1. Wrapper.Step.cut has pure bodies and arguments. It reaches a genuine normal form, but its rules alone cannot establish confluence of the full published system. The paper sets out the separate transfer from Definition 12. Counting contractions in any memory reduction was rejected.
+2. At 0161bab the interpretive score is indexed by a typing derivation. Showing that each term has a derivation does not prove independence. At b442507 the added score_unique proves the stronger result across all contexts and result types, using the unique raw trace. No uniqueness of Curry types is assumed. score_decreases, raw_eval, raw_score and raw_decreases now give the direct step theorems.
+3. Probe.compare_rank assumes a strict rank and an explicit numerical growth restriction. It compares two activated terms given a sufficient bound on the source. It contains no formal encoding, complexity class or hardness theorem. The paper supplies those separate arguments, including the type graph, sweep bound and normal-form Boolean problem.
+
+## Integrator's recheck
+
+After the amendments, 1f51599 includes an exact audit of 163 public theorems in 20 modules. Mixed.Step covers β and η in all contexts. The explicit shift in η prevents capture. Eval.isolated needs a realizable trace. Invoking just Tr.Good would have been a gap. The theorem price_used supplies the missing rigidity. These details were read against the actual definitions, including the zero-budget truncation and the observation that omits the argument of a visible used cut.
+
+A passing kernel check establishes the Lean statements relative to the given syntax, definitions and standard environment. Source interpretation, literature priority and complexity classifications require their own checks.

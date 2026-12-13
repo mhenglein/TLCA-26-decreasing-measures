@@ -1,47 +1,15 @@
-# Experiments
+# Independent bounded checks
 
-Register each reproducible experiment as an `Exxx` record and add its runner to
-`experiments/manifest.json`. Keep executable code in this directory and compact
-outputs in `results/`.
-
-The manifest has this shape:
-
-```json
-{
-  "version": 1,
-  "experiments": [
-    {
-      "id": "E001",
-      "command": ["{python}", "experiments/foo.py"],
-      "timeout_seconds": 60,
-      "mode": "acceptance"
-    }
-  ]
-}
-```
-
-Every `id` must have a matching `Exxx` registry record. Use `acceptance` for a
-gate that must return `PASS`, and `diagnostic` for a probe whose `UNKNOWN`
-result is useful but inconclusive. The command must print one final JSON line
-on stdout with `status` (`PASS`, `FAIL`, or `UNKNOWN`) and `summary`.
-
-```json
-{"status":"PASS","summary":"all fixtures matched","cases":12}
-```
-
-The runner treats a non-zero process exit as `FAIL` and a bounded timeout as
-`UNKNOWN` after terminating the child. Acceptance requires `PASS`. Diagnostic
-`UNKNOWN` is recorded as `INCONCLUSIVE`; it never becomes an overall `PASS`.
-Any `FAIL` fails the experiment gate.
-
-Run the manifest into a new, empty directory:
+Both programs use Python 3.12 and the standard library. They run deterministically. From the repository root run the following commands.
 
 ```sh
-python3 scripts/experiments.py --output work/experiment-run
+python3.12 experiments/check.py
+python3.12 experiments/probes.py
 ```
 
-The default `python3 scripts/check.py` skips research experiments with
-`NOT_RUN`; use `--experiments` to execute them. Do not convert a timeout,
-memory limit, or incomplete corpus into `NO`. Save the exact command, input
-coverage, seeds, environment, commit, limits, independent checker, and what
-the result does not establish.
+- [E001](records/E001.md) checks all typable terms with at most ten nodes and at most one free name. It compares full β graphs, a trace evaluator, typed memory sweeps and a structural higher-order interpretation. It also tests full η contraction.
+- [E002](records/E002.md) checks comparison probes, including a single initial redex. It calculates actual path maxima, without using the trace or the memory count.
+
+The [manifest](manifest.json) schedules both as acceptance tests with a separate 120-second limit each. Every stored field in the [baselines](../results) is compared. The graph bound is 200,000 memoized states per fresh call in E001 and across the shared E002 memo. A graph cap, exception, mismatch or timeout prevents acceptance. A timeout is inconclusive. No seed, downloads or external datasets are used.
+
+These are independent of the Lean source. Some Python components share term constructors, unification and ordinary capture-avoiding substitution. The memory code has separate shift, substitution and simplification. Agreement cannot exclude a shared misunderstanding of definitions. Neither experiment proves a general theorem.

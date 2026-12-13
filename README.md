@@ -1,100 +1,37 @@
-# Frontier research template
+# TLCA 26. How simple can a termination measure be?
 
-This repository is a starter for a hard, open research problem. It keeps the
-scientific state, attempted routes, evidence, reviews, and reproducibility
-checks in one clone that humans and agents can share.
+**The original wrapper count can be exponentially larger than the longest reduction.** For a term with longest β path of length n, the maximum is 2ⁿ − 1. For n ≥ 2 the second largest is 3 · 2ⁿ⁻² − 1. At length four the maximum is 15, then 11. No term has 12, 13 or 14.
 
-It is a new implementation inspired by the structure and working practices of
-[subtype-entailment](https://github.com/mhenglein/subtype-entailment), especially
-its stable research records, explicit uncertainty, independent checking, and
-fresh-clone reproduction. The reference snapshot was commit
-`7df2216127d065e952e6b639a4074608df78ba7c`.
+[Read the seven-page paper](paper/paper.pdf) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
 
-## Start a new problem
+## What changes when you can see argument use?
 
-Use [Use this template](https://github.com/mhenglein/frontier-research-template/generate)
-to create your own remote repository. If you are inspecting the starter itself,
-clone it read-only; do not push project work back to the template repository.
-Use Python 3.11 or newer. The default macOS `python3` can still be 3.9, so
-check `python3 --version` first.
+Barenbaum and Sottile's [original measure W](https://doi.org/10.4230/LIPIcs.FSCD.2023.11) saves an extra copy even when the argument survives. Our trace prices Fₖ reveal whether a binder is used at the first k head contractions on each path. A visible use lets us skip that extra copy. Every price strictly decreases on **every** β step, including inside a lambda.
 
-```sh
-git clone https://github.com/YOUR-ACCOUNT/YOUR-PROBLEM.git my-problem
-cd my-problem
-python3 --version
-python3 scripts/check.py
-python3 scripts/research.py new A "First discriminating investigation"
-```
+| Example with I = λx.x | Longest path L | W = F₀ | F₁ | F₂ | F₃ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| I⁴ x | 4 | 15 | 8 | 5 | 4 |
+| (λa.I a)(I² x) | 4 | 11 | 8 | 5 | 4 |
+| (λz.x)(I³ y) | 4 | 8 | 8 | 5 | 4 |
+| f (I² x) (I² y) | 4 | 6 | 4 | 4 | 4 |
 
-Then edit `research/problem.md`, commit the problem statement, and create the
-first issue or workstream before doing substantial research.
+For precisely the pruned observations in the paper, Fₖ is pointwise least among all natural ranks using only that information. Its worst value at length n is **min(k,n) + 2^max(n−k,0) − 1**. The limit is L. Exact ranks already existed, including de Vrijer's and [Sottile's modified wrapper count](https://cristiansottile.ar/sottile_phd-thesis.pdf). The project isolates the price of hiding use. It also proves agreement between W and one specific non-exact higher-order algebra.
 
-The repository can also be used as a GitHub template. Template settings do not
-transfer to a repository created from it, so enable Issues, Actions, and the
-research checks after the first workflow run. This template does not claim that
-branch protection or required reviews are active.
+## What remains hard?
 
-## The working model
+The paper gives a reduction showing that comparing two input terms by any strict natural rank of elementary growth in size and L is **TOWER-hard**. The time scale involves exponential towers of increasing height. Each input can have a single initial redex, at the root. The theorem charges construction and comparison together. It leaves open arbitrary ordinal codes and unrestricted growth. The [trade-off notes](notes/tradeoffs.md) spell out the models.
 
-`research/problem.md` defines the question and its scope. `STATE.md` is the
-short current frontier. `research/registry.json` is the canonical metadata for
-approaches (`Axxx`), claims (`Cxxx`), experiments (`Exxx`), and conjectures
-(`Qxxx`). `research/INDEX.md` is generated from that registry and is navigation,
-not a second source of truth.
+A separate natural number counts all cuts and neutral argument positions. It decreases under both β and η contraction. The project makes no System T claim.
 
-Each record names an owner, status, dependencies, evidence, reviews, and one
-next step. Use `UNKNOWN` when a bounded search does not decide the question.
-Record failed and inconclusive attempts so future work does not repeat them.
+## Verify from a clean checkout
+
+Use Git, Python 3.12, Lean 4.33.1 and Lake. No extra Python or Lean packages are required.
 
 ```sh
-python3 scripts/research.py build
-python3 scripts/research.py check
-python3 scripts/research.py lookup A001  # after creating A001
-python3 scripts/check.py
+output_root="$(mktemp -d)"
+python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
 ```
 
-`scripts/reproduce.py` makes a clean temporary clone of the exact committed
-checkout, reruns the base checks and registered experiments, and writes a
-machine-readable receipt. Add `--formal` to include the pinned Lean audit:
+Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) records each public theorem's exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
 
-Commit your problem setup and new records before running reproduction.
-
-```sh
-python3 scripts/reproduce.py --output /tmp/research-reproduction
-# With the pinned Lean toolchain installed:
-python3 scripts/reproduce.py --output /tmp/research-reproduction-formal --formal
-```
-
-The default checks skip registered research experiments with `NOT_RUN`. This
-keeps a fresh clone useful before a project has configured its experiment
-environment. See [the experiment protocol](docs/reproduction.md).
-
-Optional formal support lives under `formal/` and is documented in
-`formal/README.md`. If the pinned Lean toolchain is installed, run:
-
-```sh
-python3 scripts/check_formal.py
-```
-
-Formal checking is evidence for the checked declarations. It does not replace
-an ordinary mathematical readback of definitions, quantifiers, hypotheses, or
-the route from the input to the conclusion.
-
-## First contribution
-
-Read `AGENTS.md`, `research/problem.md`, and `STATE.md`. Search the registry and
-existing approach records before opening a new route. Choose one exact question,
-write a short proof outline or falsification plan, and claim only the files you
-will edit. Use a named branch and separate worktree for implementation. Have an
-independent person or checker review important claims before moving them to
-`established` or `refuted`.
-
-The project is progressing when it discharges a named obligation, rules out a
-route, or improves the evidence for a claim. Commit counts, agent agreement,
-and green syntax checks are useful signals but are not scientific results.
-
-## License
-
-The template is intended to be released under the MIT License. The repository's
-`LICENSE` file is the legal source for that grant; add or retain it when you
-publish a derived project.
+This is AI-assisted working research. The [original question](https://tlca.di.unito.it/opltlca/opltlcasu33.html) leaves “easy” open. These model-specific results and internal reviews do not settle priority or every interpretation of that question. The [source map](sources/README.md) lists prior work, including the separate license for the included FSCD paper.

@@ -1,4 +1,348 @@
 {
   "version": 1,
-  "records": []
+  "records": [
+    {
+      "id": "A001",
+      "title": "Identify and compare the original wrapper count",
+      "status": "completed",
+      "path": "research/approaches/A001.md",
+      "owner": "unassigned",
+      "next_step": "Which other interpretations agree on every typed source term?",
+      "depends_on": [],
+      "evidence": [
+        "sources/README.md",
+        "notes/wrapper.md",
+        "notes/algebra.md",
+        "paper/paper.tex"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "A002",
+      "title": "Quantify the cost of hiding argument use",
+      "status": "completed",
+      "path": "research/approaches/A002.md",
+      "owner": "unassigned",
+      "next_step": "Can a total adaptive query budget have an equally sharp lower bound?",
+      "depends_on": [],
+      "evidence": [
+        "notes/route.md",
+        "notes/rigidity.md",
+        "notes/mixed.md",
+        "paper/paper.tex"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "A003",
+      "title": "Separate encoding, order and application",
+      "status": "completed",
+      "path": "research/approaches/A003.md",
+      "owner": "unassigned",
+      "next_step": "Can comparison be elementary if the numerical growth restriction is removed?",
+      "depends_on": [],
+      "evidence": [
+        "notes/comparison.md",
+        "notes/tradeoffs.md",
+        "paper/paper.tex"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "C001",
+      "title": "Totality and the exact path equations",
+      "status": "established",
+      "path": "research/claims/C001.md",
+      "owner": "unassigned",
+      "next_step": "How far do the same trace tests extend beyond simple types?",
+      "depends_on": [
+        "A002"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Syntax.lean",
+        "formal/FrontierResearch/Basis.lean",
+        "formal/FrontierResearch/Length.lean",
+        "formal/FrontierResearch/Extrema.lean"
+      ],
+      "reviews": [
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C002",
+      "title": "The original W is the zero-budget count",
+      "status": "established",
+      "path": "research/claims/C002.md",
+      "owner": "unassigned",
+      "next_step": "Can the typed sweep itself be implemented with a certified height bound?",
+      "depends_on": [
+        "A001",
+        "C001"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Wrapper.lean",
+        "paper/paper.tex",
+        "sources/README.md"
+      ],
+      "reviews": [
+        "reviews/lean.md",
+        "reviews/reduction.md"
+      ]
+    },
+    {
+      "id": "C003",
+      "title": "Correspondence with the non-exact star algebra",
+      "status": "established",
+      "path": "research/claims/C003.md",
+      "owner": "unassigned",
+      "next_step": "Do the operational costs match under a specified sharing policy?",
+      "depends_on": [
+        "C002"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Algebra.lean",
+        "sources/README.md",
+        "paper/paper.tex"
+      ],
+      "reviews": [
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C004",
+      "title": "Strict descent and pointwise least price for each observation",
+      "status": "established",
+      "path": "research/claims/C004.md",
+      "owner": "unassigned",
+      "next_step": "What changes when the observation also records types or source size?",
+      "depends_on": [
+        "C001"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Inverse.lean",
+        "formal/FrontierResearch/Descent.lean",
+        "formal/FrontierResearch/Observation.lean",
+        "formal/FrontierResearch/Extrema.lean",
+        "paper/paper.tex"
+      ],
+      "reviews": [
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C005",
+      "title": "Sharp envelopes and both equality tests",
+      "status": "established",
+      "path": "research/claims/C005.md",
+      "owner": "unassigned",
+      "next_step": "What is the entire attainable spectrum at fixed length?",
+      "depends_on": [
+        "C002",
+        "C004"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Envelope.lean",
+        "formal/FrontierResearch/Extrema.lean",
+        "formal/FrontierResearch/Observation.lean",
+        "paper/paper.tex"
+      ],
+      "reviews": [
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C006",
+      "title": "Exact second-largest wrapper count",
+      "status": "supported",
+      "path": "research/claims/C006.md",
+      "owner": "unassigned",
+      "next_step": "Can the remaining gaps be predicted without enumerating terms?",
+      "depends_on": [
+        "C005"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Rigidity.lean",
+        "paper/paper.tex"
+      ],
+      "reviews": [
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C007",
+      "title": "One natural rank for full beta and eta contraction",
+      "status": "supported",
+      "path": "research/claims/C007.md",
+      "owner": "unassigned",
+      "next_step": "Can unused neutral positions be excluded while retaining strict η descent?",
+      "depends_on": [
+        "C001"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Mixed.lean",
+        "formal/FrontierResearch/Support.lean",
+        "paper/paper.tex"
+      ],
+      "reviews": [
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C008",
+      "title": "Hardness of comparing two terms by rank",
+      "status": "supported",
+      "path": "research/claims/C008.md",
+      "owner": "unassigned",
+      "next_step": "Is there any elementary comparison algorithm for ranks of unrestricted growth?",
+      "depends_on": [
+        "A003",
+        "C005",
+        "C007"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Comparison.lean",
+        "formal/FrontierResearch/Amplify.lean",
+        "formal/FrontierResearch/Growth.lean",
+        "paper/paper.tex",
+        "sources/README.md"
+      ],
+      "reviews": [
+        "reviews/reduction.md",
+        "reviews/lean.md"
+      ]
+    },
+    {
+      "id": "C009",
+      "title": "Exponential incomparability under common arguments",
+      "status": "supported",
+      "path": "research/claims/C009.md",
+      "owner": "unassigned",
+      "next_step": "Can one fix the common type independently of the vector length?",
+      "depends_on": [
+        "C008"
+      ],
+      "evidence": [
+        "paper/paper.tex",
+        "notes/tradeoffs.md"
+      ],
+      "reviews": [
+        "reviews/reduction.md"
+      ]
+    },
+    {
+      "id": "C010",
+      "title": "Every memory contraction increases wrapper count by exactly one",
+      "status": "refuted",
+      "path": "research/claims/C010.md",
+      "owner": "unassigned",
+      "next_step": "Which strategies realize exactly one new wrapper per contraction?",
+      "depends_on": [
+        "A001"
+      ],
+      "evidence": [
+        "experiments/check.py",
+        "notes/wrapper.md"
+      ],
+      "reviews": [
+        "reviews/reduction.md"
+      ]
+    },
+    {
+      "id": "E001",
+      "title": "Full beta graphs, memory sweeps and algebra",
+      "status": "completed",
+      "path": "experiments/records/E001.md",
+      "owner": "unassigned",
+      "next_step": "Which spectra arise with more free names?",
+      "depends_on": [
+        "A001",
+        "A002"
+      ],
+      "evidence": [
+        "experiments/check.py",
+        "results/E001.json"
+      ],
+      "reviews": [
+        "reviews/reduction.md"
+      ]
+    },
+    {
+      "id": "E002",
+      "title": "Normal vectors and single-redex probes",
+      "status": "completed",
+      "path": "experiments/records/E002.md",
+      "owner": "unassigned",
+      "next_step": "How much smaller can discriminating stacks be made?",
+      "depends_on": [
+        "A003"
+      ],
+      "evidence": [
+        "experiments/probes.py",
+        "results/E002.json"
+      ],
+      "reviews": [
+        "reviews/reduction.md"
+      ]
+    },
+    {
+      "id": "Q001",
+      "title": "Comparison without a numerical growth restriction",
+      "status": "open",
+      "path": "research/questions/Q001.md",
+      "owner": "unassigned",
+      "next_step": "Try to construct a fast order, or force the two orders using only reachability.",
+      "depends_on": [
+        "C008"
+      ],
+      "evidence": [
+        "notes/tradeoffs.md"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "Q002",
+      "title": "Observation under a global adaptive budget",
+      "status": "open",
+      "path": "research/questions/Q002.md",
+      "owner": "unassigned",
+      "next_step": "Specify what unqueried branches retain and test whether longest representatives are attainable.",
+      "depends_on": [
+        "C004"
+      ],
+      "evidence": [
+        "notes/route.md"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "Q003",
+      "title": "Full spectrum and typed memory verification",
+      "status": "open",
+      "path": "research/questions/Q003.md",
+      "owner": "unassigned",
+      "next_step": "Check whether the placement of all length-preserving subterms gives a finite recurrence.",
+      "depends_on": [
+        "C006"
+      ],
+      "evidence": [
+        "notes/rigidity.md"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "Q004",
+      "title": "Priority and independent replication",
+      "status": "open",
+      "path": "research/questions/Q004.md",
+      "owner": "unassigned",
+      "next_step": "Compare the precise statements with further earlier functional interpretations and independent expert readings.",
+      "depends_on": [
+        "A001"
+      ],
+      "evidence": [
+        "sources/README.md"
+      ],
+      "reviews": []
+    }
+  ]
 }
