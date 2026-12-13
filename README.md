@@ -2,7 +2,7 @@
 
 **The original wrapper count can be exponentially larger than the longest reduction.** For a term with longest β path of length n, the maximum is 2ⁿ − 1. For n ≥ 2 the second largest is 3 · 2ⁿ⁻² − 1. At length four the maximum is 15, then 11. No term has 12, 13 or 14.
 
-[Read the working paper](paper/paper.pdf) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
+[Working paper (PDF)](paper/paper.pdf) · [Editable LaTeX](paper/paper.tex) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
 
 ## What changes when you can see argument use?
 
@@ -22,6 +22,14 @@ For precisely the pruned observations in the paper, Fₖ is pointwise least amon
 The paper gives a reduction showing that comparing two input terms by any strict natural rank of elementary growth in size and L is **TOWER-hard**. The time scale involves exponential towers of increasing height. Each input can have a single initial redex, at the root. The theorem charges construction and comparison together. It leaves open arbitrary ordinal codes and unrestricted growth. The [trade-off notes](notes/tradeoffs.md) spell out the models.
 
 A separate natural number counts all cuts and neutral argument positions. It decreases under both β and η contraction. The project makes no System T claim.
+
+## Build the working paper
+
+Run this command from the repository root with Tectonic 0.17.0. The [source](paper/paper.tex) includes the bibliography. See the [build notes](paper/README.md) for the timestamp and package requirements.
+
+```sh
+SOURCE_DATE_EPOCH=1797167924 tectonic --untrusted paper/paper.tex
+```
 
 ## Verify from a clean checkout
 
