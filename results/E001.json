@@ -1,8 +1,8 @@
 {
   "status": "PASS",
   "summary": "all bounded typed terms matched exhaustive beta lengths, trace envelopes, degree-sweep W, and strict descent",
-  "max_size": 8,
-  "typed_cases": 1586,
+  "max_size": 10,
+  "typed_cases": 22560,
   "cases_by_size": {
     "1": 1,
     "2": 2,
@@ -11,23 +11,128 @@
     "5": 30,
     "6": 88,
     "7": 307,
-    "8": 1146
+    "8": 1146,
+    "9": 4236,
+    "10": 16738
   },
-  "corpus_sha256": "4fb64d8c2aa4cbee39cdf73e381656d6677b2bcb4972d58452464b3ffab996f7",
+  "corpus_sha256": "8ca7ad1ee8f88928596e9594f36662ea5aae06490701e095c6e012c44f6d194a",
   "max_path_states": 200000,
-  "negative_controls": {
+  "fixtures": {
     "identity_n4": {
+      "size": 13,
       "length": 4,
-      "costs": [15, 8, 5, 4]
+      "w": 15,
+      "costs": [
+        15,
+        8,
+        5,
+        4
+      ],
+      "height": 0,
+      "beta_edges": 1,
+      "eta_edges": 0
     },
-    "duplicate_length": 1,
-    "erase_length": 5
+    "duplicate": {
+      "size": 12,
+      "length": 3,
+      "w": 4,
+      "costs": [
+        4,
+        3,
+        3,
+        3
+      ],
+      "height": 0,
+      "beta_edges": 2,
+      "eta_edges": 0
+    },
+    "erase": {
+      "size": 13,
+      "length": 4,
+      "w": 8,
+      "costs": [
+        8,
+        8,
+        5,
+        4
+      ],
+      "height": 0,
+      "beta_edges": 2,
+      "eta_edges": 0
+    },
+    "last_use": {
+      "size": 10,
+      "length": 3,
+      "w": 4,
+      "costs": [
+        4,
+        3,
+        3,
+        3
+      ],
+      "height": 0,
+      "beta_edges": 2,
+      "eta_edges": 1
+    },
+    "runner_n4": {
+      "size": 13,
+      "length": 4,
+      "w": 11,
+      "costs": [
+        11,
+        8,
+        5,
+        4
+      ],
+      "height": 0,
+      "beta_edges": 2,
+      "eta_edges": 1
+    },
+    "through_memory": {
+      "size": 10,
+      "length": 3,
+      "w": 4,
+      "costs": [
+        4,
+        3,
+        3,
+        3
+      ],
+      "height": 0,
+      "beta_edges": 1,
+      "eta_edges": 0
+    }
+  },
+  "beta_edges": 20376,
+  "eta_edges": 2827,
+  "spectrum": {
+    "0": [
+      0
+    ],
+    "1": [
+      1
+    ],
+    "2": [
+      2,
+      3
+    ],
+    "3": [
+      3,
+      4,
+      5,
+      7
+    ],
+    "4": [
+      5
+    ]
   },
   "checked": [
     "all beta successors and longest paths",
     "W from an independent lambda-m degree sweep",
     "trace costs k=0,1,2,3",
-    "recursive Good, Tight, and Peak implications",
+    "Good, both equality criteria, and the upper gap",
+    "non-exact higher-order algebra equals W",
+    "weak decrease and strict size drop for eta",
     "strict descent for every enumerated beta step"
   ],
   "limitations": "bounded finite corpus only; this is not a completeness proof or a novelty proof"

@@ -15,13 +15,12 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
-import sys
-from typing import Any, Callable, Iterable
+from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "results" / "E001.json"
-MAX_SIZE = 8
+MAX_SIZE = 10
 MAX_PATHS = 200_000
 
 
@@ -38,10 +37,6 @@ def L(b: Term) -> Term:
 
 def A(f: Term, a: Term) -> Term:
     return ("a", f, a)
-
-
-def is_var(t: Term) -> bool:
-    return t[0] == "v"
 
 
 def lam_body(t: Term) -> Term:
@@ -83,15 +78,6 @@ def subst_top(body: Term, argument: Term) -> Term:
     # `subst_rec` already removes the redex binder by decrementing indices
     # above it.  A final global shift would also remove surrounding binders.
     return subst_rec(body, 0, argument)
-
-
-def occurs0(t: Term) -> bool:
-    tag = t[0]
-    if tag == "v":
-        return t[1] == 0
-    if tag == "l":
-        return occurs_at(t[1], 1)
-    return occurs0(t[1]) or occurs0(t[2])
 
 
 def occurs_at(t: Term, wanted: int) -> bool:
@@ -192,36 +178,9 @@ def fresh(counter: list[int]) -> Ty:
     return value
 
 
-def infer(t: Term, env: list[Ty], free: Ty, counter: list[int]) -> Ty:
-    if t[0] == "v":
-        return free if t[1] == "F" else env[t[1]]
-    if t[0] == "l":
-        dom = fresh(counter)
-        cod = infer(t[1], [dom, *env], free, counter)
-        return Ty("arr", dom, cod)
-    arg = infer(t[2], env, free, counter)
-    result = fresh(counter)
-    unify(infer(t[1], env, free, counter), Ty("arr", arg, result))
-    return result
-
-
 def type_height(t: Ty) -> int:
     t = prune(t)
     return 0 if t.tag in {"base", "var"} else 1 + max(type_height(t.value), type_height(t.right))
-
-
-def annotate(t: Term, env: list[Ty], free: Ty, counter: list[int]) -> tuple[Term, Ty]:
-    if t[0] == "v":
-        return t, free if t[1] == "F" else env[t[1]]
-    if t[0] == "l":
-        dom = fresh(counter)
-        body, cod = annotate(t[1], [dom, *env], free, counter)
-        return ("l", type_height(Ty("arr", dom, cod)), body), Ty("arr", dom, cod)
-    f, ft = annotate(t[1], env, free, counter)
-    a, at = annotate(t[2], env, free, counter)
-    result = fresh(counter)
-    unify(ft, Ty("arr", at, result))
-    return ("a", f, a), result
 
 
 def infer_collect(t: Term, env: list[Ty], free: Ty, counter: list[int],
@@ -383,7 +342,7 @@ def peel_lam(t: Term) -> tuple[int, Term, tuple[Term, ...]] | None:
 
 
 def wrap_memory(body: Term, memory: tuple[Term, ...]) -> Term:
-    for saved in memory:
+    for saved in reversed(memory):  # peeled outermost first
         body = ("w", body, saved)
     return body
 
@@ -396,38 +355,6 @@ def m_contract(t: Term) -> Term | None:
         return None
     degree, body, memory = peeled
     return wrap_memory(("w", m_subst_top(body, t[2]), t[2]), memory)
-
-
-PathPart = tuple[str, ...]
-
-
-def find_redex(t: Term, degree: int, path: PathPart = ()) -> tuple[PathPart, Term] | None:
-    candidate = m_contract(t)
-    if candidate is not None and peel_lam(t[1])[0] == degree:
-        return path, candidate
-    tag = t[0]
-    if tag == "l":
-        return find_redex(t[2], degree, path + ("b",))
-    if tag in {"a", "w"}:
-        first = find_redex(t[1], degree, path + ("f",))
-        if first is not None:
-            return first
-        return find_redex(t[2], degree, path + ("a",))
-    return None
-
-
-def replace(t: Term, path: PathPart, replacement: Term) -> Term:
-    if not path:
-        return replacement
-    child, *rest = path
-    rest = tuple(rest)
-    if t[0] == "l":
-        return ("l", t[1], replace(t[2], rest, replacement))
-    if t[0] == "a":
-        return A(replace(t[1], rest, replacement) if child == "f" else t[1],
-                 replace(t[2], rest, replacement) if child == "a" else t[2])
-    return ("w", replace(t[1], rest, replacement) if child == "f" else t[1],
-            replace(t[2], rest, replacement) if child == "a" else t[2])
 
 
 def max_redex_degree(t: Term) -> int:
@@ -446,17 +373,28 @@ def max_redex_degree(t: Term) -> int:
 
 
 def m_simplify_degree(t: Term, degree: int) -> Term:
-    while True:
-        found = find_redex(t, degree)
-        if found is None:
-            return t
-        path, replacement = found
-        t = replace(t, path, replacement)
+    # Definition 5 tests the original head. A newly exposed redex waits.
+    if t[0] == "v":
+        return t
+    if t[0] == "l":
+        return ("l", t[1], m_simplify_degree(t[2], degree))
+    left = m_simplify_degree(t[1], degree)
+    right = m_simplify_degree(t[2], degree)
+    swept = (t[0], left, right)
+    head = peel_lam(t[1]) if t[0] == "a" else None
+    if head and head[0] == degree:
+        out = m_contract(swept)
+        if out is None:
+            raise AssertionError("the original redex disappeared")
+        return out
+    return swept
 
 
 def m_simplify(t: Term) -> Term:
     for degree in range(max_redex_degree(t), 0, -1):
         t = m_simplify_degree(t, degree)
+        if max_redex_degree(t) >= degree:
+            raise AssertionError(("sweep did not eliminate degree", degree, t))
     return t
 
 
@@ -475,19 +413,6 @@ def memory_w(t: Term) -> int:
     return wrappers(m_simplify(t))
 
 
-def m_from_term(t: Term) -> Term:
-    tag = t[0]
-    if tag == "l":
-        return ("l", t[1], m_from_term(t[2]))
-    if tag == "a":
-        return A(m_from_term(t[1]), m_from_term(t[2]))
-    return t
-
-
-def canonical_term(t: Term) -> str:
-    return repr(t)
-
-
 def identity_term(n: int) -> Term:
     result: Term = V("F")
     for _ in range(n):
@@ -495,72 +420,133 @@ def identity_term(n: int) -> Term:
     return result
 
 
+# A structural fold using de Vrijer's non-exact higher-order algebra.
+# It neither contracts redexes nor builds traces. Arrow values are (function, number).
+def star(x):
+    return x if isinstance(x, int) else x[1]
+
+
+def canon(ty: Ty, n: int):
+    ty = prune(ty)
+    return (lambda x: canon(ty.right, n + star(x)), n) if ty.tag == "arr" else n
+
+
+def add(x, k: int):
+    return x+k if isinstance(x, int) else (lambda arg: add(x[0](arg), k), x[1]+k)
+
+
+def algebra(t: Term) -> int:
+    counter = [0]
+    free = fresh(counter)
+    types = {}
+    infer_collect(t, [], free, counter, (), types)
+
+    def fold(s, path, env):
+        if s[0] == "v":
+            return canon(free, 0) if s[1] == "F" else env[s[1]]
+        if s[0] == "a":
+            return fold(s[1], path+("f",), env)[0](fold(s[2], path+("a",), env))
+
+        def body(x):
+            return fold(s[1], path+("b",), [x, *env])
+
+        return (lambda x: add(body(x), star(x)+1), star(body(canon(types[path].value, 0))))
+
+    return star(fold(t, (), []))
+
+
+def eta_steps(t: Term) -> set[Term]:
+    if t[0] == "v":
+        return set()
+    if t[0] == "a":
+        return {A(u, t[2]) for u in eta_steps(t[1])} | {A(t[1], v) for v in eta_steps(t[2])}
+    b = t[1]
+    steps = {L(u) for u in eta_steps(b)}
+    if b[0] == "a" and b[2] == V(0) and not occurs_at(b[1], 0):
+        steps.add(shift(b[1], -1))
+    return steps
+
+
 def check_case(t: Term, annotated: Term, height: int) -> dict[str, Any]:
     length = longest(t)
-    d = trace(annotated)
+    d = trace(t)
+    if tr_len(d) != length or not tr_good(d):
+        raise AssertionError(("length or Good", t, length, d))
     values = [tr_cost(d, k) for k in range(4)]
-    sm = m_from_term(annotated)
-    w = memory_w(sm)
-    if w != values[0]:
-        raise AssertionError(("W/trace", t, w, values[0]))
-    if not (length <= values[0] <= 2**length - 1 if length else values[0] == 0):
-        raise AssertionError(("envelope", t, length, values[0]))
-    if values[0] == length and not tr_tight(d):
-        raise AssertionError(("tight false", t, d))
-    if values[0] + 1 == 2**tr_len(d):
-        if not tr_peak(d):
-            raise AssertionError(("peak false", t, d))
+    w = memory_w(annotated)
+    if w != values[0] or w != algebra(t):
+        raise AssertionError(("W/trace/algebra", t, w, values[0], algebra(t)))
+    if (w == length) != tr_tight(d) or (w+1 == 2**length) != tr_peak(d):
+        raise AssertionError(("equality criterion", t, length, w))
+    if w+1 != 2**length and 4*(w+1) > 3*2**length:
+        raise AssertionError(("upper gap", t, length, w))
+    if values != sorted(values, reverse=True):
+        raise AssertionError(("monotonicity", t, values))
     for k, value in enumerate(values):
-        remaining = max(tr_len(d) - k, 0)
-        if not (tr_len(d) <= value <= min(k, tr_len(d)) + (2 ** remaining - 1)):
-            raise AssertionError(("trace envelope", t, k, d, value))
-    for child in beta_steps(t):
-        child_d = trace(annotate(child, [], fresh([0]), [0])[0]) if False else None
-        # Strictness is checked through the independently evaluated child trace.
-        child_info = infer_and_annotate(child)
-        if child_info is None:
-            raise AssertionError(("typed child lost", t, child))
-        child_trace = trace(child_info[0])
-        if not tr_cost(child_trace, 0) < values[0]:
-            raise AssertionError(("not strict", t, child, values[0], tr_cost(child_trace, 0)))
-    return {"size": tsize(t), "length": length, "w": w, "costs": values, "height": height}
+        if not length <= value <= min(k, length) + 2**max(length-k, 0) - 1:
+            raise AssertionError(("envelope", t, k, d, value))
+    beta, eta = beta_steps(t), eta_steps(t)
+    for strict, children in ((True, beta), (False, eta)):
+        for child in children:
+            if infer_and_annotate(child) is None:
+                raise AssertionError(("typed child lost", t, child))
+            child_trace = trace(child)
+            if not strict and tsize(child) >= tsize(t):
+                raise AssertionError(("eta size", t, child))
+            for k, value in enumerate(values):
+                if tr_cost(child_trace, k) + int(strict) > value:
+                    raise AssertionError(("descent", strict, t, child, k))
+    return {"size": tsize(t), "length": length, "w": w, "costs": values, "height": height,
+            "beta_edges": len(beta), "eta_edges": len(eta)}
 
 
 def build_cases() -> list[tuple[Term, Term, int]]:
     cases: list[tuple[Term, Term, int]] = []
-    typable = 0
     for size in range(1, MAX_SIZE + 1):
         for term in all_terms(size, 0):
             info = infer_and_annotate(term)
             if info is not None:
-                typable += 1
                 cases.append((term, info[0], info[1]))
     if not cases:
         raise AssertionError("empty typed corpus")
     return cases
 
 
-def fixture_negative_controls() -> dict[str, Any]:
-    identity = identity_term(4)
-    info = infer_and_annotate(identity)
-    if info is None:
-        raise AssertionError("identity fixture is not typable")
-    d = trace(info[0])
-    if tr_len(d) != 4 or tr_cost(d, 0) != 15 or tr_cost(d, 1) != 8 or tr_cost(d, 2) != 5 or tr_cost(d, 3) != 4:
-        raise AssertionError(("identity family", d, tr_len(d), [tr_cost(d, k) for k in range(4)]))
-    duplicate = A(L(A(A(V("F"), V(0)), V(0))), L(V(0)))
-    di = infer_and_annotate(duplicate)
-    if di is None:
-        raise AssertionError("duplicate fixture is not typable")
-    erase = A(L(V("F")), identity)
-    ei = infer_and_annotate(erase)
-    if ei is None:
-        raise AssertionError("erase fixture is not typable")
-    return {
-        "identity_n4": {"length": longest(identity), "costs": [tr_cost(d, k) for k in range(4)]},
-        "duplicate_length": longest(duplicate),
-        "erase_length": longest(erase),
+def controls() -> dict[str, Any]:
+    f, x = V("F"), V(0)
+    ident = L(x)
+    fixtures = {
+        "identity_n4": (identity_term(4), 4, 15),
+        "duplicate": (A(L(A(A(f, x), x)), A(ident, ident)), 3, 4),
+        "erase": (A(L(f), identity_term(3)), 4, 8),
+        "last_use": (A(L(A(L(f), x)), identity_term(1)), 3, 4),
+        "runner_n4": (A(L(A(ident, x)), identity_term(2)), 4, 11),
+        "through_memory": (A(A(ident, A(ident, ident)), f), 3, 4),
     }
+    out = {}
+    for label, (term, length, w) in fixtures.items():
+        info = infer_and_annotate(term)
+        if info is None:
+            raise AssertionError(("untyped fixture", label))
+        row = check_case(term, *info)
+        if (row["length"], row["w"]) != (length, w):
+            raise AssertionError(("fixture", label, row))
+        out[label] = row
+    if out["identity_n4"]["costs"] != [15, 8, 5, 4]:
+        raise AssertionError("identity schedule")
+    if infer_and_annotate(L(A(x, x))) is not None:
+        raise AssertionError("self-application passed type inference")
+    # A two-step inside-out memory reduction leaves THREE wrappers.
+    info = infer_and_annotate(identity_term(2))[0]
+    inside = m_contract(info[2])
+    outside = m_contract(A(info[1], inside))
+    if wrappers(outside) != 3 or outside != m_simplify(info):
+        raise AssertionError(("copying a saved wrapper", outside))
+    # Distinct payloads catch an accidental reversal of the old memory.
+    old = ("w", ("w", ("l", 1, x), V(1)), V(2))
+    if m_contract(A(old, f)) != ("w", ("w", ("w", f, f), V(1)), V(2)):
+        raise AssertionError("memory order")
+    return out
 
 
 def run() -> dict[str, Any]:
@@ -570,8 +556,8 @@ def run() -> dict[str, Any]:
     for row in rows:
         key = str(row["size"])
         counts[key] = counts.get(key, 0) + 1
-    negatives = fixture_negative_controls()
-    digest = hashlib.sha256("\n".join(canonical_term(c[0]) for c in cases).encode()).hexdigest()
+    fixtures = controls()
+    digest = hashlib.sha256("\n".join(repr(c[0]) for c in cases).encode()).hexdigest()
     return {
         "status": "PASS",
         "summary": "all bounded typed terms matched exhaustive beta lengths, trace envelopes, degree-sweep W, and strict descent",
@@ -580,12 +566,18 @@ def run() -> dict[str, Any]:
         "cases_by_size": counts,
         "corpus_sha256": digest,
         "max_path_states": MAX_PATHS,
-        "negative_controls": negatives,
+        "fixtures": fixtures,
+        "beta_edges": sum(row["beta_edges"] for row in rows),
+        "eta_edges": sum(row["eta_edges"] for row in rows),
+        "spectrum": {str(n): sorted({r["w"] for r in rows if r["length"] == n})
+                     for n in sorted({r["length"] for r in rows})},
         "checked": [
             "all beta successors and longest paths",
             "W from an independent lambda-m degree sweep",
             "trace costs k=0,1,2,3",
-            "recursive Good, Tight, and Peak implications",
+            "Good, both equality criteria, and the upper gap",
+            "non-exact higher-order algebra equals W",
+            "weak decrease and strict size drop for eta",
             "strict descent for every enumerated beta step",
         ],
         "limitations": "bounded finite corpus only; this is not a completeness proof or a novelty proof",
@@ -596,10 +588,8 @@ def main() -> int:
     try:
         result = run()
         baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
-        comparable = {k: result[k] for k in ("max_size", "typed_cases", "cases_by_size", "corpus_sha256", "negative_controls")}
-        expected = {k: baseline.get(k) for k in comparable}
-        if comparable != expected:
-            raise AssertionError({"baseline": expected, "actual": comparable})
+        if result != baseline:
+            raise AssertionError({"baseline": baseline, "actual": result})
         print(json.dumps(result, sort_keys=True))
         return 0
     except Exception as exc:
