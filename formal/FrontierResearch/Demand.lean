@@ -526,4 +526,3 @@ theorem mark {t d} (h : Eval t [] d) :
   | nil => exact ⟨_,e,m,f _ _ (Add.same _) .nil⟩
 
 end FrontierResearch.Paint
-
