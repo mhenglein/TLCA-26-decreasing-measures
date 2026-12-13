@@ -1,5 +1,7 @@
 # Internal review for academic circulation
 
+This record describes the previous typesetting. All page numbers below refer to the pinned PDFs. See the [current publication check](typesetting.md) for the revised presentation.
+
 The initial reading concerned [the published copy at 71a6ba4](https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/71a6ba493955c1325f175c3da22525cdc8aab41c/paper/paper.pdf). Two fresh AI readers worked independently. These are internal reviews. No external reviewer has been contacted.
 
 ## First reading from the paper alone

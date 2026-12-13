@@ -1,50 +1,77 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
-\usepackage[margin=24mm]{geometry}
-\usepackage{xcolor}
-\definecolor{ink}{HTML}{154D69}
-\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
-pdftitle={The wrapper-count spectrum of simply typed lambda terms},
-pdfauthor={TLCA 26 research project}]{hyperref}
+\usepackage{lmodern}
+\usepackage[margin=30mm]{geometry}
+\usepackage{mathtools,amssymb,amsthm}
+\usepackage{microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+\hypersetup{
+  pdftitle={The wrapper-count spectrum of simply typed lambda terms},
+  pdfauthor={TLCA 26 research project},
+  pdfsubject={Attainable wrapper counts at fixed longest beta-reduction length},
+  pdflang={en}
+}
+
+% Keep the identifiers of the published results, including Theorems 6A--6C.
 \newtheorem{thm}{Theorem}
 \newtheorem{lem}[thm]{Lemma}
 \newtheorem{prop}[thm]{Proposition}
 \newtheorem{cor}{Corollary}
 \newtheorem{spec}{Theorem}[thm]
 \renewcommand{\thespec}{\thethm\Alph{spec}}
+\crefname{spec}{Theorem}{Theorems}
+\crefname{thm}{Theorem}{Theorems}
+\crefname{cor}{Corollary}{Corollaries}
+\crefname{prop}{Proposition}{Propositions}
+\newtheorem{claim}{Claim}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
 \newcommand{\W}{\mathcal W}
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\nat}{\mathbb N}
 \newcommand{\D}{\mathsf D}
 \newcommand{\id}{\mathsf I}
 \newcommand{\tower}{\mathsf{TOWER}}
-\setlength{\emergencystretch}{2em}
-\title{\vspace{-12mm}The wrapper-count spectrum of\\ simply typed lambda terms}
+% Link a printed name to a module and line in the reviewed Lean sources.
+\newcommand{\leandecl}[3]{%
+  \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/FrontierResearch/#1.lean\#L#2}{\texttt{#3}}}
+\setlength{\emergencystretch}{1em}
+\setlength{\belowcaptionskip}{.45\baselineskip}
+\clubpenalty=3000
+\widowpenalty=3000
+\displaywidowpenalty=3000
+\title{The wrapper-count spectrum of\\simply typed lambda terms}
 \author{TLCA 26 research project}
 \date{Working paper for review, 13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Which values of Barenbaum and Sottile's original wrapper count can
-occur at a given longest $\beta$-reduction length? We prove that the
-entire spectrum is decidable. If length $n$ and count $w$ occur
+We prove that it is decidable whether a simply typed lambda term
+can have a prescribed longest $\beta$-reduction length and a prescribed
+value of Barenbaum and Sottile's original wrapper count. If length $n$ and count $w$ occur
 together, a possibly open term with at most $9w^2+18w+1$ syntax
 nodes realizes both. We trace the positions needed by the computation,
 compress the remaining syntax and bound the types needed for a finite
 search. Every accepted pair also has a closed witness when the result
-type may vary. The test is expensive. We give direct formulas for
-the entire upper half and a sharp gap just below it. At length six,
+type may vary. In the explicit search the type list grows doubly
+exponentially in the size bound. We characterize the entire upper half of the spectrum
+by a formula and prove a sharp gap just below it. At length six,
 counts 29 and 31 occur but 30 does not. Lean checks the spectrum
 theorems using full reduction paths and a formal version of the
 published memory sweeps.
 \end{abstract}
 
-\section{Which counts can occur?}\label{intro}
-Four nested identity functions take exactly four steps to normalize.
-A decreasing measure can assign the same term a value of fifteen.
-Which other values can that measure take at length four, or at any
-fixed length $n$? We study the sets
+\section{Introduction}\label{intro}
+Four nested applications of the identity to a variable take exactly
+four $\beta$-steps to normalize. The original wrapper count assigns
+this term the value fifteen. How large can the discrepancy be, and
+which intermediate values occur? For each $n\in\nat$ we study the
+\emph{wrapper-count spectrum}
 \[
               S_n=\{\,\W(t): t\text{ simply typable},\ L(t)=n\,\}.
 \]
@@ -53,19 +80,20 @@ the original wrapper count of Barenbaum and Sottile
 \cite[Def.~12]{bs}. Both numbers must come from the \emph{same} term.
 No bound on input size, type height or number of variables is assumed.
 
-\paragraph{Main result (Theorems~\ref{gap}--\ref{test}).}
+\paragraph{Main results.}
 There is a terminating test for $w\in S_n$ for all $n,w\in\nat$.
 It suffices to search open terms of size at most $b(w)=9w^2+18w+1$
 in a finite context constructed from $b(w)$. The answer is the
 same for closed terms and for terms in any fixed typing context,
 provided the result type may vary. The size bound applies before closing.
-We have $S_0=\{0\}$ and $S_n\subseteq[n,2^n-1]$. More precisely,
+Theorems~\ref{gap}--\ref{test} give the upper-half formula, a sharp
+gap below it and the test. We have $S_0=\{0\}$ and $S_n\subseteq[n,2^n-1]$. More precisely,
 \begin{align*}
  S_n\cap[2^{n-1},2^n-1]&=\{2^{n-1}+2^i-1:0\le i<n\} &&(n\ge1),\\
  S_{m+5}\cap[15\cdot2^m-1,16\cdot2^m-1]
      &=\{15\cdot2^m-1,16\cdot2^m-1\} &&(m\ge0).
 \end{align*}
-At length six the lower interval is $[29,31]$ and only its endpoints
+For $n=6$ and $m=1$, the lower interval is $[29,31]$ and only its endpoints
 occur. The upper interval gives $32,33,35,39,47,63$.
 
 \paragraph{Why a bound is needed.}
@@ -74,7 +102,7 @@ Enumerating source terms finds witnesses but gives no stopping rule for
 a missing count. We first compute both numbers on one finite tree. We
 then mark at most $w^2+2w$ positions needed to preserve that computation.
 Fresh variables replace the unused structure without introducing a redex.
-The marking argument is the main step in Theorem~\ref{small}. Theorem~\ref{test}
+The marking argument is the main step in \Cref{small}. \Cref{test}
 bounds the remaining types and variables and gives the test and its cost.
 
 \subsection{Terms and the original measure}
@@ -89,6 +117,7 @@ types and the encoding of names. A step replaces $(\lambda x.b)u$
 by the capture-avoiding substitution $b[x:=u]$ anywhere, including
 under a lambda. We allow open terms. A normal term has no such redex.
 
+\begin{definition}[Wrapper count]\label{def:wrappers}
 To compute $\W$, fix a typing. A wrapper $v\{u\}$ stores a term $u$
 of any type and has the type of $v$. A list $P$ of wrappers acts
 from left to right, so $v\{a\}\{b\}$ stores $a$ first. The memory
@@ -102,10 +131,11 @@ child height. From the largest redex degree down to one, perform one
 sweep per degree. Recursively sweep all children, then apply the rule at
 an application exactly when the \emph{original} operator exposes a
 lambda of that degree after stripping its outer wrappers. Count every
-wrapper in the result, including those in saved terms. Theorem~\ref{match}
-proves that this number is independent of the typing.
+wrapper in the result, including those in saved terms.
+\end{definition}
+\Cref{match} proves that this number is independent of the typing.
 
-\paragraph{Example.}
+\begin{example}[Identities and erasure]\label{ex:identities}
 Let $\id=\lambda x.x$ at the needed type and
 $\id^{j+1}t=\id(\id^jt)$, with $\id^0t=t$. For $z:o$, the only positive
 degree in $\id(\id z)$ is one. The sweep first gives $z\{z\}$ inside.
@@ -119,20 +149,20 @@ identity doubles the previous count and adds one. Four nested identities
 have length four and count fifteen. Replacing the outermost identity
 by an eraser $(\lambda x.z)$ gives length four and count eight.
 The other three identities can still be reduced before erasure.
+\end{example}
 
 \subsection{Relation to prior work}
 G\"odel's question, submitted by Barendregt \cite{tlca}, asks for an
-easy ordinal assignment decreasing at every step. A natural rank is
-such an assignment into $\nat$, defined on terms independently of
-their reduction history. Its value must dominate every finite path
-length. Defining the rank by the height of the reduction tree would
+easy ordinal assignment decreasing at every step. A \emph{strict natural
+rank} maps terms to $\nat$ independently of history and decreases
+strictly at each $\beta$-step. It bounds every finite path length. Defining the rank by the height of the reduction tree would
 presuppose termination. We construct a finite evaluation without this
 assumption, then measure how far one particular rank can exceed $L$.
 
 Gandy's higher-type method \cite{gandy} predates de Vrijer's exact
 estimate and his simpler non-exact construction \cite{vrijer}.
 Dershowitz \cite{nd} presents a numerical interpretation with a
-Haskell implementation and a Rocq proof. Theorem~\ref{match}
+Haskell implementation and a Rocq proof. \Cref{match}
 identifies its canonical numerical output with the original $\W$.
 The longest-path equations are classical
 \cite[Def.~3.25 and Prop.~3.26]{perp}. Barenbaum and Sottile
@@ -145,36 +175,46 @@ example and proves $\widehat{\W}=L$ for a \emph{modified} saving rule
 (Def.~4.2.20 and Thm.~4.2.33). For that rule the spectrum would
 be just $\{n\}$. Here we keep every save in the original definition.
 
-\paragraph{Road map.}
+\paragraph{Structure of the proof.}
 Sections~\ref{trace}--\ref{transfer} derive the equations used for
 $L$ and $\W$. Sections~\ref{range} and \ref{whole} prove the spectrum
 results. We also study the effect of revealing some use information
 in the evaluation tree. Section~\ref{comparison} asks a separate
 complexity question about comparing two \emph{given} terms by a rank.
-Its hardness theorem does not concern membership in $S_n$.
+This leaves the optimal complexity of membership in $S_n$ open. The reduction and the
+related incomparability proof appear in Appendix~\ref{app:comparison}.
 
 \section{A finite trace}\label{trace}
 Write $t\,\vec p$ for successive application to the terms of a list,
 the first entry being the next argument. A neutral term has a variable
-head. A trace is a finite tree made from $0$, ordered pairs and cuts
+head. The trace records what happens at the head of a term.
+At a contraction it retains the argument as a separate child, even
+if that argument survives in the result. Counting that child in
+different ways will give both $\W$ and $L$.
+
+\begin{definition}[Evaluation trace]\label{def:trace}
+A trace is a finite tree made from $0$, ordered pairs and cuts
 with a bit. Write $E(t,S)$ for the trace at head $t$ with stack $S$.
 The following are inductive rules. Each right side must exist before
 it gives a derivation of the left side.
-\begin{align*}
- E(x,[]) &= 0,&
- E(x,u::S)&=(E(u,[]),E(x,S)),\\
- E(\lambda x.b,[]) &= E(b,[]),&
- E(f\,u,S)&=E(f,u::S),\\
- E(\lambda x.b,u::S)&=
-   \operatorname{cut}_e(E(b[x:=u],S),E(u,[])),&
- e&=\mathbf 1_{x\in\FV(b)} .
-\end{align*}
+\begin{equation}\label{eq:trace}
+\begin{aligned}
+ E(x,[])              &= 0,\\
+ E(x,u::S)            &= (E(u,[]),E(x,S)),\\
+ E(\lambda x.b,[])    &= E(b,[]),\\
+ E(f\,u,S)            &= E(f,u::S),\\
+ E(\lambda x.b,u::S)  &=
+   \operatorname{cut}_e\bigl(E(b[x:=u],S),E(u,[])\bigr).
+\end{aligned}
+\end{equation}
+Here $e=\mathbf 1_{x\in\FV(b)}$.
 We call the last rule a cut. For the term
 $(\lambda x.b)u\,\vec p$ its residual is $r=b[x:=u]\,\vec p$.
 Its two child traces are the traces of $r$ and $u$ at empty stack.
 The trace of a term means $E(t,[])$. A cut is used when $e=1$
 and erased when $e=0$. Traces ignore names, but the bit distinguishes
 a used binder from an unused one.
+\end{definition}
 
 \begin{lem}\label{exist}
 Every typable term has a unique finite trace.
@@ -197,7 +237,13 @@ premises. Apply the identity substitution. This argument assumes no
 termination of full reduction.
 \end{proof}
 
-\section{How much information is enough?}
+\section{Ranks from partial information}\label{sec:ranks}
+The two children of a used cut can record some of the same work.
+The parameter $k$ controls how far down each path we can see which
+binders were used. We call the resulting count $F_k(t)$ the
+\emph{price} of $t$ at budget $k$.
+
+\begin{definition}[Budget and observation]\label{def:budget}
 For $k\ge0$, count zero on $0$ and sum on pairs. At a cut put
 $j=\max(k-1,0)$ and set
 \[
@@ -213,8 +259,9 @@ pairs. It shows a visible use as a unary cut on $V_j(r)$. All other
 cuts are untagged binary cuts on $V_j(r),V_j(u)$. It omits variable
 names, types and lambda nodes. This restricts information. It puts
 no limit on running time or the total number of queries.
+\end{definition}
 
-\begin{thm}\label{descent}
+\begin{thm}[Descent and attainment]\label{descent}
 Every $F_k$ is a rank. In a step erasing an argument $q$, even inside
 a context, the drop is at least $1+F_k(q)$. The eventual value of $F_k(t)$
 as $k$ grows is exactly $L(t)$.
@@ -324,7 +371,7 @@ the residual. Concatenate paths on a neutral spine and lift under
 lambdas. Thus the stabilized count is the maximum.
 \end{proof}
 
-\begin{thm}\label{optimal}
+\begin{thm}[Optimality for a fixed observation]\label{optimal}
 For any function $f$ from observations to naturals such that $f(V_k(t))$
 is a rank on all simply typed terms,
 \[
@@ -333,7 +380,7 @@ is a rank on all simply typed terms,
 The maximum ranges over typable terms with no fixed context or type.
 \end{thm}
 \begin{proof}
-Counting the observed cuts computes $F_k$, so Theorem~\ref{descent}
+Counting the observed cuts computes $F_k$, so \Cref{descent}
 bounds the lengths. For the reverse, realize the observation at a
 single base type. Encode a neutral list by a fresh variable of the
 corresponding base arity applied to the recursively realized arguments.
@@ -346,8 +393,8 @@ Any natural rank must pay for this path. The decoder need not be
 compositional or computable.
 \end{proof}
 
-\section{Two calculations of the original count}\label{transfer}
-\begin{thm}\label{match}
+\section{Two calculations of the wrapper count}\label{transfer}
+\begin{thm}[Identification of the count]\label{match}
 $F_0(t)=\W(t)$. The same number is the canonical star value of the
 non-exact de Vrijer algebra in Dershowitz's presentation \cite{nd}.
 \end{thm}
@@ -444,11 +491,12 @@ commutes with substitution. The wrapper case substitutes independently
 on both sides. Erasure preserves the exposed-lambda test and all counts.
 Replacing every atom by one base type preserves heights.
 
-\par\smallskip\noindent\textbf{Sweep correspondence.}
+\begin{claim}[Sweep correspondence]\label{claim:sweep}
 Fix a typing of a memory term $t$ with redex degrees at most $d>0$.
 Using that derivation, $\mathsf{Pass}(d-1)$ relates the encoding of
 $t$ to $v$ if and only if $v$ encodes $S_d(t)$ of
 \cite[Def.~5]{bs}.
+\end{claim}
 
 The relation follows the source typing rules. It fixes variables,
 descends under a lambda in the extended context and relates both
@@ -521,7 +569,7 @@ the comparison question in \cite[Sec.~6]{bs}.
 
 
 \section{Sharp bounds and equality}\label{range}
-\begin{thm}\label{bound}
+\begin{thm}[Sharp bounds]\label{bound}
 Put $B_k(n)=\min(k,n)+2^{\max(n-k,0)}-1$. For every $k$,
 \[
  L(t)\le F_k(t)\le B_k(L(t)).
@@ -542,10 +590,10 @@ The upper estimate is $1+2B_0(L(r))=B_0(1+L(r))$. The lower estimate
 follows from descent. Both children of the identity cut are the previous
 trace. At zero budget the cost doubles and adds one. At positive
 budget it adds one to the previous trace's cost at budget one lower.
-This proves the formula by induction. Apply Theorem~\ref{optimal}.
+This proves the formula by induction. Apply \Cref{optimal}.
 \end{proof}
 
-\paragraph{All extremizers for the original count.}
+\begin{remark}[Equality for the original count]\label{rem:extremizers}
 Unapplied lambdas are transparent and variables attain both bounds.
 For the lower equality every neutral argument must attain it. At a cut
 both children must attain it and a used cut must have $L(u)=0$.
@@ -556,8 +604,10 @@ be zero. These recursive conditions are necessary and sufficient.
 Indeed, all losses in the proof are nonnegative, $2^n$ is strictly
 increasing, and $B_0(a+b)-B_0(a)-B_0(b)=(2^a-1)(2^b-1)$.
 The extra increment at an erased cut is one only at zero.
+\end{remark}
 
-\begin{thm}\label{gap}
+\subsection{The upper half of the spectrum}
+\begin{thm}[Upper half]\label{gap}
 At length $N\ge1$ the attainable values of $\W$ in
 $[2^{N-1},2^N-1]$ are exactly
 \[
@@ -578,7 +628,7 @@ $L(fa)\ge L(f)+L(a)$ by concatenating paths. We prove preservation
 of all prices under equality with either child by induction on $m(fa)$.
 
 If $f$ is neutral, the other child has length zero and hence zero
-price by Theorem~\ref{bound}. Prices add. If $f$ is a lambda,
+price by \Cref{bound}. Prices add. If $f$ is a lambda,
 both children can finish before contracting the root, giving strict
 inequality. Otherwise $f$ starts with a head cut with residual $r$.
 As $L(f)>0$, equality is possible only with $L(f)$. The two length
@@ -646,8 +696,11 @@ They give $P=2^n+2^i$ and $L=n+1$. At length five the only counts
 from 16 through 31 are 16, 17, 19, 23 and 31.
 \end{proof}
 
-\begin{center}
-\begin{tabular}{lrrrrr}
+\begin{table}[htbp]
+\centering
+\caption{Four terms of longest length four at successive budgets.}
+\label{tab:budgets}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Term & $L$ & $\W=F_0$ & $F_1$ & $F_2$ & $F_3$\\
 \midrule
@@ -657,8 +710,9 @@ $(\lambda z.x)(\id^3 y)$ & 4 & 8 & 8 & 5 & 4\\
 $f(\id^2 x)(\id^2 y)$ & 4 & 6 & 4 & 4 & 4\\
 \bottomrule
 \end{tabular}
-\end{center}
-For the first row, $\W$ successively takes $0,1,3,7,15$.
+\end{table}
+
+In the first row of Table~\ref{tab:budgets}, $\W$ successively takes $0,1,3,7,15$.
 In the second row the two children contribute $7$ and $3$,
 so $\W=1+7+3=11$. No term of length four has price 12, 13 or 14.
 In the third row an erasing outer cut consumes one level even though it
@@ -666,6 +720,7 @@ keeps the argument, which explains the two eights.
 Sharing repeated subtraces can avoid building exponentially many equal
 copies in the first row. It does not change their multiplicities.
 
+\subsection{Changing the budget}
 \begin{cor}[All later budgets]\label{profiles}
 Fix a context $\Gamma$, allowing the result type to vary.
 For $n,k\ge0$ we have the equality of sets of sequences
@@ -698,7 +753,7 @@ every budget. This proves the construction by structural induction
 and permits iteration. Conversely $\id^k v$ supplies the required
 sequence by the used-cut equation.
 
-Apply Theorem~\ref{gap} at $j=0$ using its closed witnesses.
+Apply \Cref{gap} at $j=0$ using its closed witnesses.
 For instance the top two values at length five and budget one are
 16 and 12.
 \end{proof}
@@ -709,6 +764,7 @@ exclude a value unless we know how large a witness might have to be.
 We first give a uniform exclusion inside the lower half. We then
 give a size bound and a finite test for the whole set.
 
+\subsection{The two largest counts below the upper half}
 \begin{spec}[A gap below half]\label{lower}
 At length $m+5$, for every $m\ge0$, the largest two values of $P$
 at or below half its maximum are
@@ -724,7 +780,7 @@ Lambdas preserve both numbers. At a neutral head use additivity of
 $\W,L$ and $2^a+2^b\le 2^{a+b}+1$. Otherwise there is a head cut
 with argument $y$ and residual $r$. We have
 $P(t)=P(r)+P(y)$ and $P(r)\le2^{n-1}$. For a child $v$ of length
-$n$ use the context argument in Theorem~\ref{gap}. For a shorter
+$n$ use the context argument in \Cref{gap}. For a shorter
 child it suffices that either
 \[
  P(y)\le P(v)\qquad\text{or}\qquad L(y)+L(v)\le n-1.
@@ -737,7 +793,7 @@ This proves the claim by iteration. In particular $D(u)\le D(r)$
 at any used cut, since a shifted copy of its argument occurs in $r$.
 We also have the separate inequality $P(u)\le P(r)$. Indeed
 $\W$ cannot go down from a syntax subterm to its parent, by the
-application inequality in Theorem~\ref{descent} at budget zero
+application inequality in \Cref{descent} at budget zero
 and transparency of lambdas. Index shifts preserve the trace.
 This uses a copy in the \emph{syntax} of the residual.
 
@@ -745,13 +801,13 @@ Set $x=2^m$. Suppose $15x<P<16x$. Induct on the trace.
 At a neutral split discard any zero-length side by induction.
 At a positive split or an erased cut the lengths sum to at most $m+5$
 and each is at most $m+4$. If one is $m+4$, its shifted value
-is $16x$ or at most $12x$ by Theorem~\ref{gap}, and the other
+is $16x$ or at most $12x$ by \Cref{gap}, and the other
 contributes at most two. Otherwise the sum is at most $8x+4x$.
 Neither split works. At a used cut let $R=P(r)$ and $U=P(u)$.
 Equal lengths give $R=U$ and the smaller instance by halving
 (for $m=0$ there is no intermediate integer). Otherwise
 $L(u)\le m+3$, $U\le R$ and $U=8x$ or $U\le6x$.
-Thus $R>8x$. Theorem~\ref{gap} gives $R=8x+2^i$.
+Thus $R>8x$. \Cref{gap} gives $R=8x+2^i$.
 
 If $R=12x$, then $3x<U<4x$. This forces $L(u)=m+3$,
 since at length at most $m+2$ we have $U=4x$ or $U\le3x$.
@@ -770,6 +826,7 @@ endpoint start with $(\lambda a.\id\,z)(\id\,z)$ of length three
 and $P=4$, then double $m+2$ times. Abstract $z$ to close both terms.
 \end{proof}
 
+\subsection{Compressing a witness}
 \begin{spec}[Small witnesses]\label{small}
 If $(L,\W)=(n,w)$ is attainable, a simply typed term of size at most
 \[
@@ -778,11 +835,12 @@ If $(L,\W)=(n,w)$ is attainable, a simply typed term of size at most
 attains it. This size counts open syntax. The witness may use new
 free variables. It can have the original result type.
 \end{spec}
-\begin{proof}
-We mark the syntax needed for the computation, then compress
-the rest while preserving typability.
+The proof separates two tasks. First we mark enough positions to
+preserve the computation. Then we replace the rest of the syntax
+by small terms with fresh free variables. A final simulation shows
+that the replacements preserve both numbers.
 
-\emph{Marked evaluation.}
+\begin{definition}[Marked evaluation]\label{def:marked}
 A marking is a subset of the constructor positions of a term,
 distinguished by their paths from the root. We write $x^c$, $\lambda^c$
 and $@^c$ for a variable occurrence, lambda and application with bit
@@ -808,26 +866,31 @@ $(n_a,w_a)=B(u,[])$. There are no other rules. In particular,
 a lambda with pending arguments requires both the lambda bit and
 the first stack bit. Write $C(t,S)$ for the ordinary pair computed
 from $E(t,S)$ by the stabilized and zero-budget counts, in that order.
-At empty stack this is $(L(t),\W(t))$ by
-Theorems~\ref{descent} and \ref{match}.
+By Theorems~\ref{descent} and~\ref{match}, we have
+$C(t,[])=(L(t),\W(t))$.
+\end{definition}
 
-\emph{Demand lemma.}
+\begin{claim}[Demand]\label{claim:demand}
 Each ordinary trace demands a set of positions on its initial head
 and stack. On the same syntax \emph{every} marking containing this
 set permits a marked run with the original two numbers.
-For the demands alone, let $M$ count all marks. Let $Q$ count
+Write $w$ for the ordinary zero-budget count. For the demands
+alone, let $M$ count all marks. Let $Q$ count
 marked applications, marked free occurrences and each lambda that
 is marked or binds a marked occurrence, once each. Sum over head
 and arguments, adding marked stack bits to both counts.
-Then $Q\le M$. Each item has its own mark or, for an unmarked
-lambda, a marked occurrence it binds. These positions are distinct.
-Both counts are subadditive under union. Any fragment with a mark
-has $Q\ge1$ on its own. We maintain
+The set can be chosen so that
 \[
                   Q\le2w,\qquad M\le w^2+2w.
 \]
+\end{claim}
+\begin{proof}
+First $Q\le M$. Each item has its own mark or, for an unmarked
+lambda, a marked occurrence it binds. These positions are distinct.
+Both counts are subadditive under union. Any fragment with a mark
+has $Q\ge1$ on its own.
 
-Prove this by induction on the given evaluation derivation.
+We induct on the given evaluation derivation.
 A bare variable demands nothing. At a variable with first stack
 argument $u$, take the disjoint demands for $u$ at the empty stack
 and the same variable with the tail. Leave the first stack bit
@@ -884,8 +947,9 @@ over \emph{all} supersets. This argument uses no assumption about
 the numerical cost of an individual copy. The argument's own
 demands are included in the union, so the second induction
 hypothesis also applies. The cut rule gives the stated pair.
+\end{proof}
 
-\emph{Representations.}
+\paragraph{Representations.}
 We now compress the demanded marking itself. Use names to make the
 binding conditions explicit. Keep a set $X$ of enclosing binder names,
 all distinct, and an infinite reserve of free names disjoint from them.
@@ -923,7 +987,12 @@ Application takes the union of free names, and keeping a lambda removes
 just its binder. The deletion premise excludes the removed binder
 from the payload already. This proves the assertion by induction.
 
-\emph{Typing and size.}
+\begin{claim}[Typing and size]\label{claim:size}
+For $M$ marks on a typed term there is a ready representation
+of the original type with at most $9M+1$ nodes in a possibly
+new typing context.
+\end{claim}
+\begin{proof}
 At each node choose an empty piece, a payload of some simple type,
 or a ready term of the required type. For a ready child use its term
 unchanged. To make an empty or stored piece ready at type $A$, choose
@@ -947,8 +1016,9 @@ marked occurrence it binds. Only a variable mark can pay twice
 ($4+5$). Distinct binders cannot use the same occurrence.
 With $M$ marks this gives charge at most $9M$ and size at most
 $9M+1$ after filling the root. The result has the original type.
+\end{proof}
 
-\emph{Substitution.}
+\begin{claim}[Substitution]\label{claim:subst}
 Use the full relation, including the option to retain an unmarked
 lambda. Suppose $b\sim_{X\cup\{x\}}v$ and
 $u\sim_X\langle t\rangle$, where $x$ is fresh for the argument and
@@ -957,6 +1027,8 @@ the free heads. Then
         b[x\Leftarrow u]\ \sim_X\ v[x:=t].
 \]
 Substitution on a piece keeps its tag and acts on its payload, if any.
+\end{claim}
+\begin{proof}
 Before descending, rename each intervening binder fresh for the
 argument, its representation and all free heads. The claim holds
 under these extra binders. Indeed a representation can be weakened
@@ -978,15 +1050,18 @@ the argument as above, then use the body induction and restore the
 lambda. Under a deleted lambda the payload lacked its bound name
 before substitution and the argument cannot introduce it. The
 same deletion and sealing are therefore valid. These are all clauses.
+\end{proof}
 
-\emph{Simulation.}
+\paragraph{Reading a piece.}
 For evaluation only, read $\bot,[t],\langle t\rangle$ as
-$h,h\,t,t$ respectively, written $|v|_{\rm ev}$. This use of a
-free head is unrelated to the size estimate. A stack representation
-keeps the bits and represents each argument separately, with a ready
-term required at every marked entry. Split the represented stack
-as $A\,B'$ where $A$ is the longest initial segment with all bits
-one. Write $\bar A$ for its list of ready terms. For any
+$h,h\,t,t$ respectively, written $|v|_{\rm ev}$. This reading does not affect size.
+Represent each stack entry, keeping its bit and requiring a ready
+term if marked. Split the result as $A\,B'$. The maximal marked
+prefix $A$ carries terms $\bar A$. The suffix $B'$ is empty or starts
+with a zero bit. Read $B(p,S)$ in the order length, wrapper count.
+
+\begin{claim}[Simulation]\label{claim:simulation}
+For any
 $p\sim_X v$ and such a representation of $S$, we claim
 \[
  B(p,S)=C(|v|_{\rm ev},\bar A)
@@ -995,8 +1070,9 @@ $p\sim_X v$ and such a representation of $S$, we claim
 \]
 The sum is over positions. The claim includes existence of every
 ordinary evaluation on the right.
-
-For the proof note that a neutral head with an appended list adds
+\end{claim}
+\begin{proof}
+First note that a neutral head with an appended list adds
 the separate costs of the list entries. This follows from the
 variable rule for $E$ after pushing the old spine. Conversely,
 inverting that rule recovers all those evaluations from an evaluation
@@ -1037,7 +1113,7 @@ identity. The discarded binder does not occur in the payload.
 With indices, undo its weakening by a left inverse renaming.
 \item With a nonempty stack only a marked lambda facing a marked
 entry can run. Both are represented by ready terms, say
-$\lambda x.s$ and $t$. Substitution gives the representation
+$\lambda x.s$ and $t$. Claim~\ref{claim:subst} gives the representation
 $\langle s[x:=t]\rangle$ of the residual head. The residual
 induction supplies an ordinary pair $(i,j)$ for that head with
 the remaining marked prefix, plus the unchanged suffix sum $(l,a)$.
@@ -1048,12 +1124,18 @@ $e$. The ordinary cut plus the suffix costs
           (1+i+(1-e)i',\,1+j+j')+(l,a).
 \]
 This is the marked rule with residual pair $(i+l,j+a)$.
-In particular the suffix is counted exactly once.
+In particular the suffix is counted exactly once.\qedhere
 \end{itemize}
-Use the ready root at empty stack. Its two coordinates are the given
+\end{proof}
+
+\begin{proof}[Proof of \Cref{small}]
+Take precisely the marks supplied by Claim~\ref{claim:demand}.
+Apply Claim~\ref{claim:size} and use the ready root at empty stack
+in Claim~\ref{claim:simulation}. Its two coordinates are the given
 $n,w$, and the two size estimates give $9(w^2+2w)+1$.
 \end{proof}
 
+\subsection{A finite test for every pair}
 \begin{spec}[Full spectrum]\label{test}
 For every $n\ge0$, the following finite procedure returns exactly
 the attainable $\W$ values at length $n$ in \emph{any} fixed
@@ -1095,7 +1177,7 @@ and every immediate subterm fits $s-1$. Intermediate output types
 need not themselves be in $K$.
 
 \emph{Evaluator.}
-Compute $E_f(t,S)$ by the five rules of Section~\ref{trace}, with
+Compute $E_f(t,S)$ by the five rules in~\eqref{eq:trace}, with
 failure propagated from either premise. The variable, list, lambda
 at empty stack, and application rules pass the same $f$ to every
 premise. At the remaining rule use
@@ -1124,7 +1206,7 @@ the total number of cuts is at most $w$. We test both computed
 numbers for equality with $n,w$.
 
 \emph{Type trimming and completeness.}
-Start with the open witness from Theorem~\ref{small}.
+Start with the open witness from \Cref{small}.
 Let $D$ consist of all arrow types used as the conclusion of a
 lambda rule or the operator type of an application rule in its typing.
 There are at most $b$ entries. Define
@@ -1169,40 +1251,43 @@ the trace by the empty-stack rule. The result has no free positions.
 It admits the same typing in every other context by weakening and
 exchange, or by induction on typing since no variable occurrence
 can inspect the outer context. This may increase both size and type
-height. Finally Theorem~\ref{bound} gives the initial range, including
-$S_0=\{0\}$, and Corollary~\ref{profiles} transports the list to
+height. Finally \Cref{bound} gives the initial range, including
+$S_0=\{0\}$, and \Cref{profiles} transports the list to
 the other budgets.
 \end{proof}
 
-\paragraph{Running the test.}
-The Lean function \texttt{Spectrum.spectrum} filters the integers
+\subsection{Computing the first spectra}
+The implementation filters the integers
 from $0$ to $2^n-1$. It first excludes values below $n$, uses
-Theorem~\ref{gap} at and above $2^{n-1}$ for $n>0$, rejects the
-interior of the gap in Theorem~\ref{lower}, then accepts any
+\Cref{gap} at and above $2^{n-1}$ for $n>0$, rejects the
+interior of the gap in \Cref{lower}, then accepts any
 count in the following witness list. All undecided cases go to
 the finite search.
 Erasing a fresh normal argument sends $(n,w)$ to $(n+1,w+1)$.
 An identity sends it to $(n+1,2w+1)$. Starting at $(0,0)$,
 build the next list from the previous one by both rules, adding
-the lower endpoint of Theorem~\ref{lower} at each length at least five.
-For example, at length five the two maps on the length-four list
+the lower endpoint of \Cref{lower} at each length at least five.
+
+\begin{example}[Small spectra]\label{ex:small}
+At length five the two maps on the length-four list
 cover every count from $5$ to $15$ except $14$. Tripling $P=5$
-supplies $14$. Combining with Theorem~\ref{gap} proves completeness
+supplies $14$. Combining with \Cref{gap} proves completeness
 here without the fallback. The full lists
 at lengths four and five are
 \[
  \{4,5,6,7,8,9,11,15\},\qquad
  \{5,6,\ldots,17,19,23,31\}.
 \]
-The general search space is large even for small inputs. A fast arithmetic description of the entire
-lower half remains open. The small cases also warn against simple
+The general search space is large even for small inputs. A fast
+arithmetic description of the entire lower half remains open.
+The small cases also warn against simple
 digit tests. For example $P=15$ has four binary ones, yet the
 tripling witness above needs only five steps. A rule requiring
 $\lfloor\log_2 P\rfloor$ plus the number of ones minus one
 would require six.
+\end{example}
 
-
-\paragraph{Cost of the explicit search.}
+\subsection{Cost of the explicit search}
 The cutoff is a bound on syntax, not on the running time of the
 decision procedure. Put $d_i=|K_i|$. Then $d_0=1$,
 $d_{i+1}=1+d_i^2$, so for $b\ge1$
@@ -1240,7 +1325,8 @@ Here $w$ is the \emph{value} of the count. This is an ordinary
 algorithmic estimate, not a claim about optimal complexity or
 a verified cost model of the Lean runtime.
 
-\section{A comparison lower bound independent of traces}\label{comparison}
+\section{Comparison and mixed reduction}\label{comparison}
+\subsection{Comparing the ranks of two given terms}
 Use unannotated simply typable terms (Curry syntax) with ordinary
 finite variable encodings. Let $E_0(x)=x$, $E_{k+1}(x)=2^{E_k(x)}$
 and $T_n=E_n(1)$. A function is elementary here if its
@@ -1265,7 +1351,146 @@ at the root, whose binder occurs once. The premise covers every fixed elementary
 two parameters, by increasing $k,c$. For $L,\W$, unpruned mass and each fixed $F_j$ comparison is
 $\tower$-complete.
 \end{thm}
+
+The reduction turns a Boolean choice into a comparison of two
+terms. The cold branch has a short longest reduction. The hot branch
+has a reduction long enough to exceed the rank bound on the cold one.
+Appendix~\ref{app:comparison} gives the construction and the upper
+bound for the stated ranks.
+
+\paragraph{Consequences and limits.}
+An elementary-time encoder with elementary-time comparison of its
+outputs would contradict the time hierarchy for the ranks above.
+The lower bound concerns the combined cost of encoding and
+comparison. Comparing two given binary integers remains easy. Even without the growth premise the linear-size hot
+applications force non-elementary explicit binary output length.
+Compact ordinal codes with unboundedly many predecessors need not
+obey either numerical bound. A representation which simply stores the
+source term makes encoding easy and leaves comparison to the decoder.
+
+\subsection{Incomparability under application}
+\begin{prop}\label{width}
+For a rank as in \Cref{hard}, compare terms of a common type by
+$u\preceq v$ if $R(u\,\vec a)\le R(v\,\vec a)$ for every well-typed
+stack of closed normal arguments. For every $m\ge1$ there are $2^m$
+pairwise incomparable closed normal terms of size $4m+2$ at a common
+type (which may depend on $m$ and the rank).
+\end{prop}
+
+The proof in Section~\ref{app:width} tests a position at which two
+Boolean vectors differ. It uses the same two functions
+as the comparison reduction, in opposite orders.
+
+\subsection{Mixed contraction}
+\begin{prop}\label{mixed}
+The unpruned mass, counting one per cut and one per argument at a
+variable head, strictly decreases under full $\beta\eta$ contraction.
+\end{prop}
 \begin{proof}
+Use $\lambda x.f x\to_\eta f$ with $x\notin\FV(f)$ and allow
+steps in all contexts. Induct on mass and secondarily on the trace
+derivation. A head
+$\beta$-step removes a cut. At an unapplied $\lambda x.f x$ with $x$
+fresh, the application inequality for mass gives $m(fx)>m(f)$.
+With a pending argument the $\eta$-step has the same target as a head
+$\beta$-step. In a cut, a step in the body or a trailing argument
+induces a step in the residual, regardless of the tag. For a step in
+the supplied argument, reduce every substituted copy in the residual,
+then the separate argument. Each intermediate residual still has lower
+mass than the original cut. There may be no copies, but the separate
+argument pays at least one. Neutral and lambda cases follow directly.
+For example $\lambda x.f x$ and $f$ both have zero wrappers for a
+variable $f$, while the masses are one and zero. System T would need
+an additional argument for recursor steps.
+\end{proof}
+
+\section{Formal verification and limits}\label{verification}
+\subsection{Statements and assumptions}
+The \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/tree/c670b36ca9e0aff314ced235508169f96cb2a37a/formal}{Lean 4.33.1 development}
+uses raw terms with de Bruijn indices. Typing, full $\beta$ paths,
+evaluation and memory sweeps are separate inductive relations.
+The
+\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/FrontierResearch/Spectrum.lean}{main declarations}
+are in \texttt{FrontierResearch.Spectrum}. The function
+\leandecl{Spectrum}{350}{Spectrum.spectrum} implements the list calculation of
+Section~\ref{whole}.
+The theorem \leandecl{Spectrum}{389}{attainable\_iff} states, for every context
+$\Gamma$ and all natural $n,w$,
+\[
+ w\in\mathsf{spectrum}\ n\ \iff\
+ \exists t\,A,\quad \mathsf{Has}\ \Gamma\,t\,A\ \land\
+ \mathsf{Longest}\ t\,n\ \land\ \mathsf{WValue}\ t\,w.
+\]
+Here \texttt{Longest} includes an attaining path and an upper
+bound on every path. The predicate \texttt{WValue} requires a completed
+typed sweep with the stated count. It quantifies over its own
+degree bound and typing of $t$, which may differ from the displayed
+$\Gamma,A$. By \leandecl{Sweep}{311}{wrapper\_value}, every such
+sweep gives the same count. The theorem
+\leandecl{Spectrum}{377}{coordinates} connects both predicates on
+a given typed term to the two counts on its trace.
+
+For \Cref{lower}, \leandecl{Lower}{220}{Lower.gap} excludes the interior
+of the interval. The two witnesses come from
+\leandecl{Lower}{286}{Lower.endpoints}. The claims in the proof of
+\Cref{small} explain the construction behind
+\leandecl{Demand}{520}{Paint.mark} and
+\leandecl{Shrink}{694}{Paint.shrink}. Their combination in
+\leandecl{Spectrum}{13}{small} preserves the original result type
+before closure. The theorem \leandecl{Spectrum}{400}{small\_iff}
+gives the open size cutoff for the Boolean test.
+The theorem \leandecl{Spectrum}{412}{closed\_pair\_iff} gives a
+closed witness for the same pair. Closing can change its size and
+type, so the quadratic bound applies only to the open construction.
+From the
+\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/SpectrumExamples.lean}{example file}
+one can check the statements and execute the displayed lists.
+
+\paragraph{Scope of the checks.}
+Lean also checks existence, descent, attainment, the observation and
+profile results, the equality tests and gaps, confluence and the
+numerical algebra identity. It checks the selection, amplification,
+source bound and numerical separation used in \Cref{hard},
+and the mixed descent of \Cref{mixed}.
+The correspondence between the published annotated sweeps and the
+formal relation in \Cref{match} is an ordinary mathematical
+argument. So are the comparison with published code, the running
+time estimates, the one-redex construction and the width argument.
+We import Boolean hardness from \cite{nguyen}. The proof audit
+reports only propositional extensionality, quotient soundness and
+classical choice across the public theorems.
+The Lean kernel, standard environment and toolchain remain trusted.
+
+\subsection{Reproduction}
+The \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/main/docs/review.md}{reproduction guide}
+gives commands and expected outputs for Python 3.12.5 and Lean 4.33.1.
+The development uses no external Lean packages. From the root of a
+clean checkout, run
+\begin{quote}
+\verb|python3.12 scripts/check_formal.py|
+\end{quote}
+This builds the library, checks the axiom inventory and replays the
+compiled modules. The executable examples and bounded experiments
+are separate checks.
+
+\subsection{Open questions}
+The proof gives a decision procedure for the original count. A
+practical arithmetic description of the lower half, an optimal
+witness bound and comparison without the growth hypothesis remain
+open. The result does not select a unique meaning of simplicity in
+TLCA~26. Neither arithmetic optimality nor chronological priority
+is assumed in any proof.
+
+\paragraph{Authorship and use of AI.}
+The project name identifies this review copy. Codex agents developed
+the mathematical arguments, Lean proofs, experiments and manuscript.
+Separate AI readers checked the exposition and the formal statements.
+These internal checks are distinct from external peer review.
+
+\appendix
+\section{Proofs for the comparison results}\label{app:comparison}
+\subsection{The comparison reduction}
+\begin{proof}[Proof of \Cref{hard}]
 We use the following external hardness theorem from Nguy\~{\^e}n
 \cite[Thm.~3.1 and Lem.~3.13]{nguyen}. Given a closed simply typed
 term $B:o\to o\to o$, it is $\tower$-hard to decide if $B$ is
@@ -1403,28 +1628,11 @@ For $N=s+L+6$, $\W<2^L$ gives
 $\log_2 P\le N E_2(N)\le E_3(N)$, so $m(t)\le E_5(N)$.
 The source tower bound applies to any typable input. These estimates
 give membership in $\tower$ and justify the growth premise for mass.
-For the other prices use Theorem~\ref{bound}.
-
+For the other prices use \Cref{bound}.
 \end{proof}
 
-\paragraph{Consequences and limits.}
-An elementary-time encoder with elementary-time comparison of its
-outputs would contradict the time hierarchy for the ranks above.
-This says nothing adverse about comparing two already supplied binary
-integers. Even without the growth premise the linear-size hot
-applications force non-elementary explicit binary output length.
-Compact ordinal codes with unboundedly many predecessors need not
-obey either numerical bound. A representation which simply stores the
-source term makes encoding easy and leaves comparison to the decoder.
-
-\begin{prop}\label{width}
-For a rank as in Theorem~\ref{hard}, compare terms of a common type by
-$u\preceq v$ if $R(u\,\vec a)\le R(v\,\vec a)$ for every well-typed
-stack of closed normal arguments. For every $m\ge1$ there are $2^m$
-pairwise incomparable closed normal terms of size $4m+2$ at a common
-type (which may depend on $m$ and the rank).
-\end{prop}
-\begin{proof}
+\subsection{Testing a Boolean vector}\label{app:width}
+\begin{proof}[Proof of \Cref{width}]
 Encode a bit vector by $\lambda p.p\,b_1\cdots b_m$ with Church
 Booleans $b_i=\lambda a.\lambda b.a$ or $\lambda a.\lambda b.b$.
 Each adds three nodes and one application to the two nodes of
@@ -1444,82 +1652,8 @@ compositional summary determining the rank must distinguish these
 vectors, even though all are normal.
 \end{proof}
 
-\begin{prop}\label{mixed}
-The unpruned mass, counting one per cut and one per argument at a
-variable head, strictly decreases under full $\beta\eta$ contraction.
-\end{prop}
-\begin{proof}
-Use $\lambda x.f x\to_\eta f$ with $x\notin\FV(f)$ and allow
-steps in all contexts. Induct on mass and secondarily on the trace
-derivation. A head
-$\beta$-step removes a cut. At an unapplied $\lambda x.f x$ with $x$
-fresh, the application inequality for mass gives $m(fx)>m(f)$.
-With a pending argument the $\eta$-step has the same target as a head
-$\beta$-step. In a cut, a step in the body or a trailing argument
-induces a step in the residual, regardless of the tag. For a step in
-the supplied argument, reduce every substituted copy in the residual,
-then the separate argument. Each intermediate residual still has lower
-mass than the original cut. There may be no copies, but the separate
-argument pays at least one. Neutral and lambda cases follow directly.
-For example $\lambda x.f x$ and $f$ both have zero wrappers for a
-variable $f$, while the masses are one and zero. System T would need
-an additional argument for recursor steps.
-\end{proof}
-
-\section{Verification and limits}\label{verification}
-The \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/tree/c670b36ca9e0aff314ced235508169f96cb2a37a/formal}{Lean 4.33.1 development}
-uses raw terms with de Bruijn indices. Typing, full $\beta$ paths,
-evaluation and memory sweeps are separate inductive relations.
-The
-\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/FrontierResearch/Spectrum.lean}{main declarations}
-are in \texttt{FrontierResearch.Spectrum}.
-The theorem \texttt{attainable\_iff} states, for every context
-$\Gamma$ and all natural $n,w$,
-\[
- w\in\mathsf{spectrum}\ n\ \iff\
- \exists t\,A,\quad \mathsf{Has}\ \Gamma\,t\,A\ \land\
- \mathsf{Longest}\ t\,n\ \land\ \mathsf{WValue}\ t\,w.
-\]
-Here \texttt{Longest} includes an attaining path and an upper bound
-on every path. \texttt{WValue} requires a completed typed sweep and
-its wrapper count. The theorem \texttt{coordinates} connects the
-same two predicates on a given typed term to its trace.
-The theorem \texttt{small\_iff} gives the open size cutoff for the
-Boolean test, and \texttt{closed\_pair\_iff} gives a closed witness
-with those two numbers. The stronger construction \texttt{small}
-preserves the original result type before closure. From the
-\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/SpectrumExamples.lean}{example file}
-one can check the statements and execute the displayed lists.
-
-\paragraph{Scope of the checks.}
-Lean also checks existence, descent, attainment, the observation and
-profile results, the equality tests and gaps, confluence and the
-numerical algebra identity. It checks the selection, amplification,
-source bound and numerical separation used in Theorem~\ref{hard},
-and the mixed descent of Proposition~\ref{mixed}.
-The correspondence between the published annotated sweeps and the
-formal relation in Theorem~\ref{match} is an ordinary mathematical
-argument. So are the comparison with published code, the running
-time estimates, the one-redex construction and the width argument.
-We import Boolean hardness from \cite{nguyen}. The proof audit
-reports only propositional extensionality, quotient soundness and
-classical choice across the public theorems.
-The Lean kernel, standard environment and toolchain remain trusted.
-
-The proof gives a decision procedure for the original count. A
-practical arithmetic description of the lower half, an optimal
-witness bound and comparison without the growth hypothesis remain
-open. The result does not select a unique meaning of simplicity in
-TLCA~26. Neither arithmetic optimality nor chronological priority
-is assumed in any proof.
-
-\paragraph{Provenance.}
-The project name identifies this review copy. Codex agents developed
-the mathematical arguments, Lean proofs, experiments and manuscript.
-Separate AI readers checked the exposition and the formal statements.
-These internal checks are distinct from external peer review.
-
-\begin{thebibliography}{9}\small\setlength{\itemsep}{3pt}
+\begin{thebibliography}{9}
+\small
 \bibitem{tlca} H. Barendregt, submitter.
 \href{https://tlca.di.unito.it/opltlca/opltlcasu33.html}{TLCA Problem 26},
 attributed to K. G\"odel, 2014.

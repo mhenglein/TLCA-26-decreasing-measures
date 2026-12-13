@@ -2,9 +2,13 @@
 
 Start with the [working paper](../paper/paper.pdf), [proof map](../formal/README.md) and [independent reading record](../reviews/academic.md). Theorems 6A–6C give the lower gap, quadratic witness bound and complete test. [Spectrum.lean](../formal/FrontierResearch/Spectrum.lean) ends with the four direct statements. See [the sweep correspondence](../notes/sweep-map.md) for the translation of the published measure.
 
-## Verified review copy
+## Current manuscript
 
-[Download the review archive](https://github.com/mhenglein/TLCA-26-decreasing-measures/archive/88a33193f0d371509919cc5a5f9f684e71e4e117.zip) at commit `88a33193f0d371509919cc5a5f9f684e71e4e117`. The [receipt](../results/spectrum-review.json) lists SHA-256 hashes of the extracted files. The PDF, LaTeX and Lean sources match those on the integrated commit recorded in [issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15). The receipt was added after the archive was checked, so it sits outside that archive. The clean clone and the downloaded archive both passed the checks below. The rebuilt PDF matched byte for byte.
+[Read the PDF](../paper/paper.pdf), [edit the source](../paper/paper.tex) or [download the standalone LaTeX package](https://github.com/mhenglein/TLCA-26-decreasing-measures/raw/main/paper/paper-source.zip). The [publication check](../reviews/typesetting.md) records the comparison with the previous article. [Issue 16](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/16) pins the integrated commit and the public readback. The [complete repository archive](https://github.com/mhenglein/TLCA-26-decreasing-measures/archive/refs/heads/main.zip) also includes the verification scripts, Lean proofs and experiments.
+
+## Previous review copy
+
+[Download the previous review archive](https://github.com/mhenglein/TLCA-26-decreasing-measures/archive/88a33193f0d371509919cc5a5f9f684e71e4e117.zip) at commit `88a33193f0d371509919cc5a5f9f684e71e4e117`. The [receipt](../results/spectrum-review.json) lists SHA-256 hashes of the extracted files. The PDF, LaTeX and Lean sources match those on the integrated commit recorded in [issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15). The receipt was added after the archive was checked, so it sits outside that archive. The clean clone and downloaded archive both passed the checks documented at that revision. The rebuilt PDF matched byte for byte.
 
 ## Environment
 
@@ -12,7 +16,7 @@ Run from the repository root on a machine with Git, Python 3.12.5 and Lean 4.33.
 
 ## Check the archive
 
-In an extracted source archive use the following commands. The tests use Git for temporary fixtures. They do not need a repository around the extracted files.
+In the extracted full repository archive use the following commands. The tests use Git for temporary fixtures. They do not need a repository around the extracted files.
 
 ```sh
 export LEAN_NUM_THREADS=2
@@ -26,6 +30,10 @@ The expected results are 36 tooling tests, a pass for [E001](../experiments/reco
 [The example file](../formal/SpectrumExamples.lean) prints the main propositions and checks the lists through five, the three queries at length six and the bounded generator at size one. Its last line should be `[true, false, true]`. This file is a separate executable check, outside the library theorem count. The [independent witness examples](../notes/spectrum.md) use full β graphs and typed sweeps.
 
 ## Rebuild the reading copy
+
+From the current repository root use `python3.12 scripts/build_paper.py --check`. It builds from a fresh extraction of the source package, checks for TeX warnings and compares the PDF and ZIP bytes. Add `--offline` to use cached packages only. Omit `--check` to regenerate both published files.
+
+The [standalone package](../paper/paper-source.zip) needs only Tectonic. Extract it in an empty directory and run the command in `BUILD.txt`. To compare the PDF with the checked-in copy directly from a full source tree, use the following commands.
 
 ```sh
 pdf_copy="$(mktemp)"

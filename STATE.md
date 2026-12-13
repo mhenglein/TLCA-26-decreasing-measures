@@ -6,7 +6,11 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 
 [Q003](research/questions/Q003.md) is resolved by [C014](research/claims/C014.md). Theorems 6A–6C give a uniform lower-half gap, a quadratic bound on witness size as a function of W, and a terminating test for every pair (L, W). The proof covers open and closed terms with a varying result type. Read the [Lean statement](formal/FrontierResearch/Spectrum.lean), [examples and failed shortcuts](notes/spectrum.md) and [independent reviews](reviews/spectrum.md). The general test can require enormous resources. We computed the complete lists through length five and selected length-six queries.
 
-## Review copy
+## Current manuscript
+
+[Issue 16](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/16) covers the journal layout, [LaTeX package](paper/paper-source.zip) and [verification record](reviews/typesetting.md). The article retains the result numbers. Appendix A now contains the proofs of Theorem 7 and Proposition 8. The formal library is unchanged. The [proposed faster certificate check](notes/spectrum-cost.md) remains outside this paper.
+
+## Earlier review copy
 
 [Issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15) records the review package. The [formal statements](formal/FrontierResearch/Spectrum.lean#L375) now combine full β paths and relational memory sweeps on the same term. The proof of the translation from the published definition, and the running time estimate for the explicit search, are on paper. See [review findings](reviews/academic.md), [reproduction](docs/review.md) and [publication decisions](docs/publication.md). No external review or priority determination has occurred.
 
@@ -26,7 +30,7 @@ Issue 1 recorded the original integration on codex/tlca26-core. The basis, envel
 
 ## Required for every paper update
 
-For each project paper, publish the editable LaTeX, any local dependencies and the matching PDF together on public `main`. Link both files directly from the root README and keep its build command current. Build from clean source, inspect the PDF, then verify both public links and file contents on GitHub before closing the task. Keep prior work, Lean coverage and open questions distinct. See [issue 14](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/14).
+Follow the [permanent publication standard](AGENTS.md#permanent-publication-standard) for every paper, companion and appendix. For each project paper, publish the editable LaTeX, any local dependencies and the matching PDF together on public `main`. Link both files directly from the root README and keep its build command current. Build from clean source, inspect the PDF, then verify both public links and file contents on GitHub before closing the task. Keep prior work, Lean coverage and open questions distinct. See [issue 14](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/14).
 
 ## Frontier
 
