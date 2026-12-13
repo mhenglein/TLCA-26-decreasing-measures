@@ -72,6 +72,13 @@ class FormalCheckTests(unittest.TestCase):
             "lean-toolchain",
         ):
             shutil.copy2(ROOT / "formal" / name, root / "formal" / name)
+        # The fake Lake implements one synthetic theorem, independent of research changes.
+        (root / "formal/FrontierResearch.lean").write_text(
+            "namespace FrontierResearch\ntheorem infrastructure_smoke (p : Prop) : p → p := id\nend FrontierResearch\n")
+        (root / "formal/AxiomAudit.lean").write_text(
+            "import FrontierResearch\n\n#print axioms FrontierResearch.infrastructure_smoke\n")
+        (root / "formal/audit.json").write_text(json.dumps({"version": 1, "declarations": [{
+            "name": "FrontierResearch.infrastructure_smoke", "module": "FrontierResearch", "allowed_axioms": []}]}))
         fake_bin = root / "fake-bin"
         fake_bin.mkdir()
         lake = fake_bin / "lake"
@@ -143,6 +150,14 @@ class FormalCheckTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("command failed (7): lake build", result.stdout)
 
+    def test_rejects_unregistered_theorem_and_dependency(self) -> None:
+        for line in ("theorem missing : True := True.intro", "import Unverified"):
+            with self.fixture() as (root, environment):
+                with (root / "formal/FrontierResearch.lean").open("a") as source:
+                    source.write(line + "\n")
+                result = self.run_check(root, environment)
+                self.assertNotEqual(result.returncode, 0)
+
     def test_rejects_unexpected_axiom(self) -> None:
         with self.fixture(lake_mode="unexpected-axiom") as (root, environment):
             result = self.run_check(root, environment)
@@ -165,6 +180,8 @@ class FormalCheckTests(unittest.TestCase):
                 }
             )
             audit_path.write_text(json.dumps(inventory), encoding="utf-8")
+            with (root / "formal/AxiomAudit.lean").open("a") as audit:
+                audit.write("#print axioms ExtraModule.infrastructure_smoke\n")
             log = root / "lake.log"
             environment["FAKE_LAKE_LOG"] = str(log)
             result = self.run_check(root, environment)
