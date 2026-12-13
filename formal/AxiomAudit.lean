@@ -241,3 +241,7 @@ import FrontierResearch
 #print axioms FrontierResearch.Spectrum.closed_iff
 #print axioms FrontierResearch.Spectrum.spectrum_iff
 #print axioms FrontierResearch.Spectrum.budget_iff
+#print axioms FrontierResearch.Spectrum.coordinates
+#print axioms FrontierResearch.Spectrum.attainable_iff
+#print axioms FrontierResearch.Spectrum.small_iff
+#print axioms FrontierResearch.Spectrum.closed_pair_iff

@@ -372,4 +372,53 @@ theorem budget_iff (Γ : Nat → Ty) (k n w : Nat) :
     obtain ⟨d,h,l,rfl⟩ := (spectrum_iff Γ _ _).mp p
     exact ⟨_,h,l,rfl⟩
 
+/-- For a given typed term, the two trace coordinates specify the longest
+    full β-path and the number of saves after descending memory sweeps. -/
+theorem coordinates {Γ t A d} (ht : Has Γ t A) (e : Eval t [] d) (n w : Nat) :
+    (Longest t n ∧ WValue t w) ↔ d.len = n ∧ d.cost 0 = w := by
+  have l := e.longest syntaxLaws
+  rw [wrapper_value ht e w]
+  constructor
+  · rintro ⟨h,g⟩
+    exact ⟨Nat.le_antisymm (h.2 _ l.1) (l.2 _ h.1),g.symm⟩
+  · rintro ⟨rfl,rfl⟩
+    exact ⟨l,rfl⟩
+
+/-- Direct spectrum statement. The same term must have both properties.
+    The typing context is fixed. The result type is quantified inside. -/
+theorem attainable_iff (Γ : Nat → Ty) (n w : Nat) :
+    w ∈ spectrum n ↔ ∃ t A, Has Γ t A ∧ Longest t n ∧ WValue t w := by
+  rw [spectrum_iff Γ]
+  constructor
+  · rintro ⟨d,⟨t,A,h,e⟩,l,c⟩
+    exact ⟨_,_,h,(coordinates h e n w).mpr ⟨l,c⟩⟩
+  · rintro ⟨t,A,h,l,c⟩
+    obtain ⟨d,e⟩ := total h
+    exact ⟨d,⟨_,_,h,e⟩,(coordinates h e n w).mp ⟨l,c⟩⟩
+
+/-- The quadratic bound is for an open term in a possibly new context. -/
+theorem small_iff (n w : Nat) :
+    test n w = true ↔ ∃ Δ t A, Has Δ t A ∧ nodes t ≤ 9*(w*w+2*w)+1 ∧
+      Longest t n ∧ WValue t w := by
+  rw [test_iff (fun _ => .base), ← bounded_iff, check_iff]
+  constructor
+  · rintro ⟨Δ,t,A,d,h,b,e,l,c⟩
+    exact ⟨_,_,_,h,b,(coordinates h e n w).mpr ⟨l,c⟩⟩
+  · rintro ⟨Δ,t,A,h,b,l,c⟩
+    obtain ⟨d,e⟩ := total h
+    exact ⟨_,_,_,_,h,b,e,(coordinates h e n w).mp ⟨l,c⟩⟩
+
+/-- Closing the witness may change its type and size. -/
+theorem closed_pair_iff (n w : Nat) :
+    test n w = true ↔ ∃ t A, (∀ Γ, Has Γ t A) ∧ (∀ i, occurs i t = false) ∧
+      Longest t n ∧ WValue t w := by
+  rw [closed_iff]
+  constructor
+  · rintro ⟨t,A,d,h,v,e,l,c⟩
+    exact ⟨_,_,h,v,(coordinates (h (fun _ => .base)) e n w).mpr ⟨l,c⟩⟩
+  · rintro ⟨t,A,h,v,l,c⟩
+    have ht := h (fun _ => .base)
+    obtain ⟨d,e⟩ := total ht
+    exact ⟨_,_,_,h,v,e,(coordinates ht e n w).mp ⟨l,c⟩⟩
+
 end FrontierResearch.Spectrum

@@ -1858,6 +1858,42 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "FrontierResearch.Spectrum.coordinates",
+      "module": "FrontierResearch.Spectrum",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Spectrum.attainable_iff",
+      "module": "FrontierResearch.Spectrum",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Spectrum.small_iff",
+      "module": "FrontierResearch.Spectrum",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Spectrum.closed_pair_iff",
+      "module": "FrontierResearch.Spectrum",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ]
 }
