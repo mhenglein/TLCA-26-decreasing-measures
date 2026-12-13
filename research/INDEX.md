@@ -76,6 +76,10 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: Can we avoid generating types and terms on the residual cases?
 
+- [C015: A proposed polynomial check for a given witness](../notes/spectrum-cost.md) (supported)
+  - Owner: unassigned
+  - Next: Mechanize the substitution invariant and count visited calls of the shared evaluator.
+
 ## Experiments
 
 - [E001: Full beta graphs, memory sweeps and algebra](../experiments/records/E001.md) (completed)

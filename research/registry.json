@@ -355,6 +355,25 @@
       ]
     },
     {
+      "id": "C015",
+      "title": "A proposed polynomial check for a given witness",
+      "status": "supported",
+      "path": "notes/spectrum-cost.md",
+      "owner": "unassigned",
+      "next_step": "Mechanize the substitution invariant and count visited calls of the shared evaluator.",
+      "depends_on": [
+        "C001",
+        "C002",
+        "C014"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Spectrum.lean",
+        "experiments/check.py",
+        "results/E001.json"
+      ],
+      "reviews": []
+    },
+    {
       "id": "E001",
       "title": "Full beta graphs, memory sweeps and algebra",
       "status": "completed",
