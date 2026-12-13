@@ -133,6 +133,7 @@
     "Good, both equality criteria, and the upper gap",
     "non-exact higher-order algebra equals W",
     "weak decrease and strict size drop for eta",
+    "strict mass descent for beta and eta",
     "strict descent for every enumerated beta step"
   ],
   "limitations": "bounded finite corpus only; this is not a completeness proof or a novelty proof"

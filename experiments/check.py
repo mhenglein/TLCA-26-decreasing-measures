@@ -275,6 +275,12 @@ def tr_cost(d: tuple[Any, ...], k: int) -> int:
     return 1 + tr_cost(d[2], max(k - 1, 0)) + (0 if d[1] and k else tr_cost(d[3], max(k - 1, 0)))
 
 
+def tr_mass(d):
+    if d[0] == "z":
+        return 0
+    return 1 + tr_mass(d[-2]) + tr_mass(d[-1])
+
+
 def tr_good(d: tuple[Any, ...]) -> bool:
     if d[0] == "z":
         return True
@@ -491,6 +497,8 @@ def check_case(t: Term, annotated: Term, height: int) -> dict[str, Any]:
             if infer_and_annotate(child) is None:
                 raise AssertionError(("typed child lost", t, child))
             child_trace = trace(child)
+            if tr_mass(child_trace) >= tr_mass(d):
+                raise AssertionError(("mixed descent", t, child))
             if not strict and tsize(child) >= tsize(t):
                 raise AssertionError(("eta size", t, child))
             for k, value in enumerate(values):
@@ -578,6 +586,7 @@ def run() -> dict[str, Any]:
             "Good, both equality criteria, and the upper gap",
             "non-exact higher-order algebra equals W",
             "weak decrease and strict size drop for eta",
+            "strict mass descent for beta and eta",
             "strict descent for every enumerated beta step",
         ],
         "limitations": "bounded finite corpus only; this is not a completeness proof or a novelty proof",
