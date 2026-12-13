@@ -3,7 +3,19 @@
   "experiments": [
     {
       "id": "E001",
-      "command": ["{python}", "experiments/check.py"],
+      "command": [
+        "{python}",
+        "experiments/check.py"
+      ],
+      "timeout_seconds": 120,
+      "mode": "acceptance"
+    },
+    {
+      "id": "E002",
+      "command": [
+        "{python}",
+        "experiments/probes.py"
+      ],
       "timeout_seconds": 120,
       "mode": "acceptance"
     }
