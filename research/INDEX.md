@@ -26,7 +26,7 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [C002: The original W is the zero-budget count](../research/claims/C002.md) (established)
   - Owner: unassigned
-  - Next: Can the typed sweep itself be implemented with a certified height bound?
+  - Next: Can the type unification graph bound also be proved in Lean?
 
 - [C003: Correspondence with the non-exact star algebra](../research/claims/C003.md) (established)
   - Owner: unassigned
@@ -80,7 +80,7 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: Specify what unqueried branches retain and test whether longest representatives are attainable.
 
-- [Q003: Full spectrum and typed memory verification](../research/questions/Q003.md) (open)
+- [Q003: Full spectrum at a fixed maximum length](../research/questions/Q003.md) (open)
   - Owner: unassigned
   - Next: Check whether the placement of all length-preserving subterms gives a finite recurrence.
 

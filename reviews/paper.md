@@ -1,0 +1,16 @@
+# Mathematical review and responses, 13 December 2026
+
+An independent Codex reviewer read the working TeX through the version at 9f0cdf2 without consulting Lean or earlier reviews. The integrator recorded the review here. Verdict on that version was **major proof expansions needed**. No numerical counterexample was found. This was a request for stronger ordinary arguments, independent of the executable checks.
+
+| Issue | Resolution in the revised paper |
+| --- | --- |
+| The substitution bonus lacked an explicit quantifier. The descent argument compressed away loss of the final occurrence. | Theorem 2 now quantifies separately over each variable. The mass induction distinguishes neutral syntax before substitution from the possibly non-neutral result. The residual argument tracks the erased term with its local binders and pays for both the erased label and newly charged argument. |
+| The sweep proof needed a bound on the argument as well as the body. The parallel relation, triangle and pending saves were implicit. | Theorem 4 now gives the simultaneous invariant, specifies the parallel cases, explains the triangle, and adds the frame-count induction. Commit 7b8d129 also supplies an independent full kernel-checked development. |
+| The higher-order relation was only sketched. | Theorem 4 specifies the full set carriers, star and arrow clauses, renaming closure, transport under expansion, and the two abstraction obligations. An order on all semantic functions is unnecessary for this equality proof. |
+| The subterm statement lacked a context convention. | Theorem 6 now requires exactly one hole. The proof cannot discard the hole in the syntax of the context. The reviewer checked the second-largest example. |
+| The Boolean activation lemma, decision model and membership argument needed detail. | Theorem 7 gives the typed trailing-stack invariant, distinguishes a reduction to a yes-set from a decision algorithm, and uses ordinary Curry syntax. The evaluator computes the length directly from both children. Its visited syntax, arithmetic cost and an elementary upper bound on mass are made explicit. |
+| The reviewer tentatively counted two new nodes when packaging the only redex. | The count remains three. The original head N still occurs once as the operand. The new application, lambda and variable occurrence p are all additional nodes. E002 checks all three on the finite test family. |
+| Common types for the Boolean vectors, the η rule and complexity of the mixed measure needed spelling out. | Proposition 8 names the selector and bit types. Proposition 9 uses explicit freshness and explains the residual cases. Theorem 7 bounds the mass. The reviewer accepted the width test and the one-root construction in substance. |
+| Exactness is prior work. | The opening identifies the exact results and states only numerical agreement at the limit. The source inventory distinguishes the older exact functional, the later exact wrapper variant and the non-exact algebra. |
+
+These checks address mathematical meaning and exposition. A finite experiment cannot discharge the universal claims. The [formal review](lean.md) and [other counterexample checks](reduction.md) have separate scopes.

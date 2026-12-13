@@ -54,7 +54,9 @@ example and proved that his modified measure $\widehat{\W}$ equals $L$
 \cite[Ch.~4, Thm.~4.2.33]{sottile}. The longest-path equations below
 are classical \cite[Prop.~3.26]{perp}. Our questions concern the
 original $\W$, intermediate information and comparison complexity.
-We leave the choice of what counts as easy open.
+Our interpolation restricts access to use information on a trace.
+Its limit agrees numerically with Sottile's exact refinement. We
+do not identify the two procedures.
 
 \paragraph{A trace.}
 Read applications from the head with a list of pending arguments.
@@ -121,34 +123,69 @@ Let $m$ count all pair and cut nodes in the unpruned trace. First prove
  F_k(t\sigma)&\ge F_k(t)+[x\in\FV(t)]F_k(\sigma x),
  &m(t\sigma)&\ge m(t).
 \end{align*}
-Here $\sigma$ is simultaneous and capture avoiding. Induct on the mass
-of the left input, proving application first for each mass. At a variable
-head application appends a pair. At a lambda head apply the substitution
-inequalities to the smaller contractum. When the variable is unused the
-explicit argument charge covers it. With an earlier head cut, peel the
-last argument from the smaller residual and use $F_j\ge F_k$. For
-substitution, a variable is immediate and an unapplied lambda passes
-to the body, decreasing syntax size at equal mass. At a neutral
-application use the application inequalities just proved, then induction
-on the two strictly smaller parts. At a cut the bound variable's use is
-preserved by lifting $\sigma$. A free occurrence of $x$ survives in the
-residual or lies in an erased argument, so one charged child provides
-the bonus. This argument recovers the required smaller traces from the
-given trace.
+The second line holds separately for each variable $x$ and each
+simultaneous capture-avoiding substitution $\sigma$. Renaming
+variables preserves traces by induction on the derivation. Lifting
+under a fresh binder thus preserves each image's cost.
 
-For descent induct on $F_0$ with subsidiary induction on the evaluation
-derivation. At the head cut itself the formula suffices. For a change in
-a trailing argument, use the residual. For a change inside $u$, the
-unused case pays directly. Otherwise contract every substituted copy in
-$r$ in succession. There is at least one. Each starts below the outer
-$F_0$ by induction, and the first pays the required credit. At a step
-in $b$, perform its instance in $r$. If it discards $q$, the
-instantiated credit covers $F_k(q)$ by the substitution inequality.
-If $x$ loses its last occurrence, it occurred in $q$. The same inequality
-then pays \emph{also} for $u$, whose previously omitted branch may now be
-required. Capture-avoiding shifts preserve all costs. Neutral arguments
-and unapplied lambdas follow by induction. This covers full contextual
-reduction.
+Induct simultaneously on the mass of the trace on the left of either
+line, proving application first at each mass. The argument also
+recovers the traces on the right. At a variable head, application
+appends a pair. At $f=\lambda y.b$ the contractum $b[y:=a]$ has
+smaller mass than $fa$. Apply the second line at budget $j$ to
+this contractum, with distinguished variable $y$. It covers $F_j(b)$
+and, if used, $F_j(a)$. Otherwise the separate argument charge covers
+$F_j(a)$. The mass counts both children and the cut. With an earlier
+head cut of $f$, remove the trailing argument from the strictly smaller
+residual by induction. The other child is unchanged. In both cases
+$F_j\ge F_k$ pays the required amount.
+
+For substitution use a subsidiary induction on the syntax of $t$.
+A variable is immediate. At a lambda, pass to the body at equal mass.
+At a neutral application $g a$, the first line for $(g\sigma)(a\sigma)$
+provides two smaller traces, even if $g\sigma$ is a lambda. Add their
+bounds, taking the bonus from one child containing $x$. In the original
+neutral term both application inequalities are equalities. At a
+cut choose its binder fresh for the images of all free variables
+in $t$. The use tag is preserved. The child terms after substitution
+are $r\sigma,u\sigma$ by substitution composition. The induction bounds
+apply at budget $j$. If $x$ occurs in the residual, use its bonus there.
+If it occurred in $t$ but disappears in $r$, the argument was erased
+and $x$ occurs there. Its charge pays the bonus. The same decomposition
+without a bonus proves the mass inequality.
+
+\emph{Residuals and erased work.}
+Label a step $t\to v$ by the erased argument $q$ at its contraction
+site, or by a normal identity for a non-erasing step. Retain the
+label through the surrounding context, with the variables bound at
+the site in scope. Under $\sigma$ the corresponding contraction is a
+step $t\sigma\to v\sigma$ with label $q\tau$, where $\tau$ lifts
+$\sigma$ through the intervening binders. At the root commute
+substitutions using a fresh binder, then lift through each context
+constructor. If $x\in\FV(t)\setminus\FV(v)$, the contraction erased
+its argument and the lost occurrence is in $q$. Indeed a root
+$(\lambda y.c)a$ deletes only free variables of $a$ and only if $y$
+is unused. Each surrounding constructor preserves this implication.
+Thus the second inequality pays both $F_j(q)$ and $F_j(\sigma x)$
+from the instantiated label in this case.
+
+Prove $F_k(v)+F_k(q)<F_k(t)$ for all budgets together by induction
+on $F_0(t)$, secondarily on the trace derivation. A neutral spine
+reduces in one argument and an unapplied lambda passes to its body.
+At the head cut itself use the definition and $F_j\ge F_k$.
+A trailing step is inherited by $r$. If $u$ changes, its separate
+trace accounts for the change when erased. When used, $r$ contains
+one or more disjoint copies up to shifts, one at every free occurrence
+of the binder, by induction on $b$. Contract their steps successively.
+The first pays for the label. Each intermediate residual stays below
+the original $F_0$ by induction, and the separate price cannot increase.
+Finally suppose $b\to c$. Then $r$ takes the instantiated step.
+The residual drop at budget $j$ pays for $q$ by the preceding lemma.
+If the cut changes from used to erased, the same drop also pays
+$F_j(u)$ because the last occurrence of the binder was lost. This
+covers the newly required branch. At zero budget both branches were
+already present. The induction uses smaller residuals or proper
+subderivations.
 
 The finite trace stabilizes when all cuts are visible. Its stabilized
 count decreases on each step (take a common sufficiently large budget).
@@ -195,35 +232,63 @@ It is compatible under every constructor. Definition 12 of \cite{bs}
 counts wrappers after simultaneous simplification by descending redex
 degree, the height of the abstraction type.
 
-Here are the two facts needed to identify the count independently.
-First, a sweep at the current maximum degree $d$ is reachable by
-developing components before the root. Typing is preserved by substitution.
-Substitution of a term of type height below $d$ into terms with no
-redex of degree at least $d$ cannot create such a redex. A newly exposed
-operator through wrappers at a variable site has the substituted type.
-A newly exposed operator at a surrounding application has the result type
-of the contracted abstraction. Both heights are strictly smaller.
-Structural induction on the sweep therefore removes degree $d$ and
-creates no higher one. Second, parallel reduction is diamond. Allow
-componentwise steps and simultaneous contraction of a displayed redex
-after parallel steps in $b,P,u$. Parallel steps commute with substitution
-by induction, since an existing wrapped lambda keeps its shape.
-Every parallel reduct steps in parallel to the complete development of
-the original redexes. In the only overlap, a componentwise step retained
-the wrapped lambda, so contract it now. If already contracted, use
-the substitution lemma and develop the saved copy as well. All other
-cases are componentwise. Parallel steps serialize, giving confluence.
-This reconstructs Propositions 3, 4 and 7 of \cite{bs}.
+We reconstruct the transfer from a reachable normal form to
+Definition 12 (cf.\ \cite[Props.~3, 4, 7]{bs}). Give atoms height zero
+and an arrow height one plus the maximum of its children's heights.
+A save $v\{w\}$ has the type of $v$. Call an operator blocked if
+removing the outer saves does not expose a lambda. For a term with
+all redex degrees at most $d>0$, sweep the children of each constructor
+and contract at an application precisely when its \emph{original}
+operator had an exposed lambda of type height $d$. An exposed lambda
+stays exposed. These contractions are reachable by compatibility and
+preserve typing by typed substitution, extended componentwise to saves.
 
-Now follow the trace with already normalized memories interleaved
-along the pending spine. At a cut, contract through the leading memory
-and normalize the new saved copy independently. This adds $1+F_0(u)$
-to the pending count. Continue with the pure residual. At a variable
-normalize each argument and retain the memories where they sit. At an
-unapplied lambda normalize the body. Induction gives an actual normal
-form with $F_0(t)$ wrappers. Confluence identifies it with the sweep
-result. Counting steps in an arbitrary memory reduction would be wrong,
-since a contraction can copy existing wrappers.
+Induction proves that the result has all redex degrees below $d$ and
+that at result types of height at least $d$, blocked status is unchanged.
+In the contracting case, the swept body and argument both have degrees
+below $d$ and the argument's \emph{type} has height below $d$.
+Substitution under these three hypotheses preserves the degree bound.
+Indeed a blocked term of type height at least $d$ stays blocked under
+this substitution. Check a variable directly, pass through saves, and
+at an application use this property of its operator to exclude a new
+high redex. The contracted result itself has type height below $d$.
+In the noncontracting case an operator of height at least $d$ which
+was blocked stays so by induction. This proves the two assertions.
+Descending to zero therefore yields a normal form.
+
+For confluence allow parallel componentwise steps (variables stay
+fixed) and also $(\lambda x.b)P\,u\Rightarrow b'[x:=u']\{u'\}P'$
+when the body, argument and list entries reduce in parallel to the
+primed forms. Parallel reduction respects simultaneous substitution
+of pointwise parallel images. Induct on the derivation, lifting under
+lambdas. At a contracting root the wrapped lambda stays exposed under
+substitution, so substitution composition gives the same contractum
+and the saved argument has the substituted parallel image as well.
+Define the complete development recursively by developing components
+and contracting just the originally exposed applications, at all
+degrees. Each parallel reduct reduces in parallel to this development.
+For an originally exposed application left uncontracted, apply the
+contracting clause now. If already contracted, use the substitution
+property on the body and apply the argument induction again to the
+saved copy. All other cases are componentwise. This triangle gives
+diamond. Parallel steps serialize by contracting the root last and
+include every single step, hence the full relation is confluent.
+
+To connect the trace to this result, interleave its pending applications
+with arbitrary saves of already normal terms along the left spine.
+A save of $w$ contributes $1+\#(w)$, where $\#$ counts wrappers.
+Induct on the trace to obtain a reachable normal form with count
+$F_0$ plus the sum of these contributions. At a cut, peel the list
+of saves before the first pending application. Contract through that
+list. Normalize the newly saved copy independently by the argument
+induction. This inserts one more normal save worth $1+F_0(u)$
+\emph{inside} the peeled list. Apply the residual induction with that
+enlarged context. At a variable normalize each argument independently.
+The head remains blocked through all the saves and applications.
+With no argument at a lambda normalize the body and retain the outer
+saves. Starting with no saves proves the desired count. Confluence
+identifies this endpoint with the sweep result. A step can copy old
+wrappers, so counting steps of an arbitrary memory reduction would fail.
 
 For the algebra take $D_o=\nat$ and
 $D_{A\to B}=(D_A\to D_B)\times\nat$. Star projects the number and
@@ -234,17 +299,38 @@ The canonical values and abstraction operation are
  c_{A\to B}(n)&=(a\mapsto c_B(n+a^*),n),\\
  \Lambda(f)&=(a\mapsto +_{a^*+1}(f(a)),\ f(c_A(0))^*).
 \end{align*}
-Interpret variables by an environment, application by function projection,
-and abstraction by $\Lambda$. Relate a term to a value when its $F_0$
-equals the star and, at arrows, every renaming applied to any related
-argument gives a term related to the function result. A neutral of
-cost $n$ relates to $c_A(n)$ by induction on type. Any expansion that
-adds $k$ under every renaming and pending stack transports relatedness
-to $+_k$, also by induction on type. A head contraction read backwards
-does exactly this with $k=1+F_0(u)$. Induction on typing now relates
-simultaneous substitution to environment interpretation. The bare lambda
-uses the fresh canonical variable and the applied lambda uses the
-expansion property. Set all variables to $c_A(0)$. This proves the
+Thus $+_k n=n+k$ at base type and
+$+_k(g,n)=(a\mapsto +_k(g(a)),n+k)$ at arrows. Interpret variables
+by an environment, application by function projection and abstraction
+by $\Lambda$. The carriers above are full sets. We need no order on
+them. Define $t\sim_A v$ to require $F_0(t)=v^*$ and, when
+$A=X\to Y$, also
+\[
+ \forall\rho,u,a\quad u\sim_X a\ \Longrightarrow\
+     (\rho t)u\sim_Y \pi_1(v)(a)
+\]
+for every variable renaming $\rho$. This is recursive on type, and
+closed under renaming by composition. At every type a neutral of
+cost $n$ relates to $c_A(n)$ by induction, since appending a related
+argument adds its star to the cost and preserves neutrality.
+
+Suppose replacing $t$ by $s$ adds $k$ to the cost after every renaming
+and every pending argument list for which the former trace exists,
+also producing the latter trace. Then $t\sim_A v$ implies
+$s\sim_A +_k v$. The empty list gives the star equality. At arrows
+prepend the new related argument to the test list, composing renamings,
+and use the induction at $Y$. A head expansion from $b[x:=u]$ to
+$(\lambda x.b)u$ has precisely this property with $k=1+F_0(u)$.
+
+Now substitute terms related pointwise to an environment. Induct on
+typing to relate the result to its interpretation. Application uses
+the arrow clause with identity renaming. For abstraction, the star
+uses the body induction with a fresh variable related to $c_X(0)$.
+For the arrow clause rename the original substitution, extend it
+with the given related argument and apply the body induction. The
+head expansion property then gives exactly $\Lambda$'s function
+component. Set all variables to $c_A(0)$ at their respective types.
+This proves the
 asserted identity for this algebra, answering a specific instance of
 the comparison question in \cite[Sec.~6]{bs}.
 \end{proof}
@@ -292,8 +378,8 @@ For $n=L(t)\ge2$ the second largest possible value of $\W$ is
 $3\cdot2^{n-2}-1$. Both of the top two values occur at order one.
 \end{thm}
 \begin{proof}
-First, if a subterm accounts for the entire length, it also accounts
-for every $F_k$. It suffices to check immediate subterms. A lambda
+For a context $C$ with exactly one hole, if $L(C[u])=L(u)$
+then $F_k(C[u])=F_k(u)$ for all $k$. It suffices to check immediate subterms. A lambda
 is transparent. For $f u$ split on the head of $f$. A neutral adds the
 prices, and a zero-length term has zero price by Theorem~\ref{bound}.
 A lambda forces strictly more steps than $L(f)+L(u)$, since we can
@@ -322,13 +408,17 @@ $n-1,n-2$ and both child prices are maximal.
 Term & $L$ & $\W=F_0$ & $F_1$ & $F_2$ & $F_3$\\
 \midrule
 $\id^4 x$ & 4 & 15 & 8 & 5 & 4\\
+$(\lambda a.\id\,a)(\id^2 x)$ & 4 & 11 & 8 & 5 & 4\\
 $(\lambda z.x)(\id^3 y)$ & 4 & 8 & 8 & 5 & 4\\
 $f(\id^2 x)(\id^2 y)$ & 4 & 6 & 4 & 4 & 4\\
 \bottomrule
 \end{tabular}
 \end{center}
-For instance an erasing outer cut consumes one level even though it
-must keep the argument. This explains the two eights on the second row.
+For the first row, $\W$ successively takes $0,1,3,7,15$.
+In the second row the two children contribute $7$ and $3$,
+so $\W=1+7+3=11$. No term of length four has price 12, 13 or 14.
+In the third row an erasing outer cut consumes one level even though it
+keeps the argument, which explains the two eights.
 Sharing repeated subtraces can avoid building exponentially many equal
 copies in the first row. It does not change their multiplicities.
 
@@ -338,6 +428,10 @@ finite variable encodings. Let $E_0(x)=x$, $E_{k+1}(x)=2^{E_k(x)}$
 and $T_n=E_n(1)$. The complexity class $\tower$ allows time bounded
 by towers of elementary height. We use elementary many-one reductions,
 with a polynomial construction on the Curry Boolean instances.
+Typability is a promise, or can be checked by unification. Hardness means a reduction
+to the set of yes instances. The algorithmic lower bound applies to
+any total comparison procedure on promised pairs. Hardness by itself
+does not assert decidability for an arbitrary rank.
 \begin{thm}\label{hard}
 Let $R$ be any strict natural rank with
 \[
@@ -370,12 +464,22 @@ of normal terms for atomic variables preserves length by trace
 induction. Such a variable has no pending arguments and contributes
 zero either way. Under binders leave newly bound variables unchanged.
 At a cut, substitution commutes with contraction and preserves the
-binder's use bit by freshness. Now carry $D$ at the end of the head
-stack. Until an atomic variable is reached, the head is an application
-or an applied lambda, since the original result type is atomic.
-At each cut the separately evaluated argument has unchanged length
-by the previous observation. Only the ultimate selected variable
-receives $D$. The path to this variable identifies it by confluence.
+binder's use bit by freshness. More precisely, for a typed head and stack $f\,\vec u:o$
+in an all-atomic context there is a variable $i$ reached by head
+steps such that
+\[
+ L((f\sigma)(\vec u\sigma)D)=L(f\,\vec u)+L((\sigma i)D)
+\]
+whenever the images are normal and the activation is typable.
+Induct on the original evaluation derivation with this stack.
+Atomic typing rules out a bare lambda, and at a variable the original
+stack must be empty. At a cut the separately evaluated argument has
+unchanged length by the preceding observation.
+Application moves one argument to the front of the stack. A cut
+leaves the substituted stack tail ending in $D$ unchanged and uses
+the induction on the residual, which still has atomic type. Thus
+$D$ never enters a separately evaluated argument. Confluence only
+identifies the variable reached with the Boolean answer.
 
 \emph{Amplification.}
 Let $A_0=o\to o$, $A_{i+1}=A_i\to A_i$ and let
@@ -435,21 +539,31 @@ the choice of $h$. For the two orders $(X,Y)$ of $H_h,C_h$ use
 \]
 All arguments are closed normal forms and the head binder occurs once.
 The only possible first step gives the corresponding probe, so the
-package adds exactly one to its length and three to its size. The
-enlarged constant pays for both on the cold side. The transformation
+package adds exactly one to its length and three to its size (the new root application,
+lambda and occurrence of $p$). The enlarged constant pays for both on the cold side. The transformation
 needs no explicit types. Its output size is linear in the source node
 count for fixed $k,c$, with polynomial bit cost for indices.
 
 \emph{Upper bound.}
-The trace has $\W$ cuts. Between cuts it only scans syntax,
-and each new residual has size at most the square of its parent's
-size plus a constant. There are at most $2\W+1$ pieces when stopped
-at cuts. Even iterating this size bound $\W$ times adds only a fixed
-number of exponential levels over the preceding tower bound (use
-$(s+2)^{2^{O(\W+1)}}$). A direct trace evaluator and binary summation
-therefore lie in $\tower$. By Theorem~\ref{bound}, substituting
-$\W\le2^L-1$ in the piece count and size estimates also bounds the
-mass by an elementary function of $s,L$, as required.
+Compute a trace recursively from the head with a stack, making
+capture-avoiding copies at a cut. Return the length, the unpruned
+count, the mass, and the prices through the requested fixed budget,
+using the displayed recursions on the two child results.
+There are $\W$ cuts. If the computation stops at each cut and resumes
+on its two children, there are $2\W+1$ pieces. A piece scans disjoint
+syntax until the next cuts. Each child term including its stack has
+at most the square of its parent's node count, since substitution
+into a body of size $b$ uses at most $b$ copies of the argument.
+Thus each piece has size at most $P=(s+2)^{2^\W}$. At most $P$
+neutral positions occur per piece, hence
+$m(t)\le\W+(2\W+1)P$. Index shifts, copying and binary summation
+take polynomial time in total visited syntax and input bit length.
+For $N=s+L+6$, $\W<2^L$ gives
+$\log_2 P\le N E_2(N)\le E_3(N)$, so $m(t)\le E_5(N)$.
+The source tower bound applies to any typable input. These estimates
+give membership in $\tower$ and justify the growth premise for mass.
+For the other prices use Theorem~\ref{bound}.
+
 \end{proof}
 
 \paragraph{Consequences and limits.}
@@ -474,7 +588,8 @@ Encode a bit vector by $\lambda p.p\,b_1\cdots b_m$ with Church
 Booleans $b_i$. Supply four arguments, the projection
 $\lambda x_1\ldots x_m.x_j$, the two functions $H_h,C_h$ in either
 order, and $\D_h$. Each Boolean selects between the functions at
-their common type. The projection consumes $m$ such Booleans.
+their common type. Writing $S=A_{h+2}\to A_0$ and $Q=S\to S\to S$, each bit has
+type $Q$ and the projection takes $m$ inputs of type $Q$ to $Q$.
 By the length equations the test takes $1+m+2$ steps plus the chosen
 activation length, since all supplied arguments are normal. At fixed
 $m$ the cold length is $m+4$ and the syntax size is linear in $h$.
@@ -491,7 +606,9 @@ The unpruned mass, counting one per cut and one per argument at a
 variable head, strictly decreases under full $\beta\eta$ contraction.
 \end{prop}
 \begin{proof}
-Induct on mass and secondarily on the trace derivation. A head
+Use $\lambda x.f x\to_\eta f$ with $x\notin\FV(f)$ and allow
+steps in all contexts. Induct on mass and secondarily on the trace
+derivation. A head
 $\beta$-step removes a cut. At an unapplied $\lambda x.f x$ with $x$
 fresh, the application inequality for mass gives $m(fx)>m(f)$.
 With a pending argument the $\eta$-step has the same target as a head
@@ -510,12 +627,11 @@ an additional argument for recursor steps.
 The accompanying Lean development proves trace existence and uniqueness,
 descent, attainment, the equality criteria, the second largest value, optimality,
 mixed descent, and a concrete wrapper normal form with the algebra's count. It also proves passive
-selection, typed amplification, size bounds and the numerical separation
-given the source bound. The full memory confluence and sweep argument,
-the mapping of the algebra to the published code, Boolean source
-identification, the one-redex transformation, and complexity and width
-claims are
-ordinary mathematics. These results do not settle all interpretations
+selection, typed amplification, size bounds and numerical separation
+given the source bound. It proves full memory confluence, typed relational
+sweeps and their size bound. The identification of published definitions
+with these relations, the type graph, the Boolean source problem, the
+one-redex transformation, complexity and width are ordinary mathematics. These results do not settle all interpretations
 of TLCA 26. Codex agents developed the arguments, code and text.
 Internal agent review does not establish priority or external peer review.
 

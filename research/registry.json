@@ -65,7 +65,8 @@
         "formal/FrontierResearch/Extrema.lean"
       ],
       "reviews": [
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -74,7 +75,7 @@
       "status": "established",
       "path": "research/claims/C002.md",
       "owner": "unassigned",
-      "next_step": "Can the typed sweep itself be implemented with a certified height bound?",
+      "next_step": "Can the type unification graph bound also be proved in Lean?",
       "depends_on": [
         "A001",
         "C001"
@@ -82,11 +83,14 @@
       "evidence": [
         "formal/FrontierResearch/Wrapper.lean",
         "paper/paper.tex",
-        "sources/README.md"
+        "sources/README.md",
+        "formal/FrontierResearch/Confluence.lean",
+        "formal/FrontierResearch/Sweep.lean"
       ],
       "reviews": [
         "reviews/lean.md",
-        "reviews/reduction.md"
+        "reviews/reduction.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -105,7 +109,8 @@
         "paper/paper.tex"
       ],
       "reviews": [
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -126,7 +131,8 @@
         "paper/paper.tex"
       ],
       "reviews": [
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -147,7 +153,8 @@
         "paper/paper.tex"
       ],
       "reviews": [
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -165,7 +172,8 @@
         "paper/paper.tex"
       ],
       "reviews": [
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -184,7 +192,8 @@
         "paper/paper.tex"
       ],
       "reviews": [
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -204,11 +213,13 @@
         "formal/FrontierResearch/Amplify.lean",
         "formal/FrontierResearch/Growth.lean",
         "paper/paper.tex",
-        "sources/README.md"
+        "sources/README.md",
+        "formal/FrontierResearch/Sweep.lean"
       ],
       "reviews": [
         "reviews/reduction.md",
-        "reviews/lean.md"
+        "reviews/lean.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -226,7 +237,8 @@
         "notes/tradeoffs.md"
       ],
       "reviews": [
-        "reviews/reduction.md"
+        "reviews/reduction.md",
+        "reviews/paper.md"
       ]
     },
     {
@@ -316,7 +328,7 @@
     },
     {
       "id": "Q003",
-      "title": "Full spectrum and typed memory verification",
+      "title": "Full spectrum at a fixed maximum length",
       "status": "open",
       "path": "research/questions/Q003.md",
       "owner": "unassigned",

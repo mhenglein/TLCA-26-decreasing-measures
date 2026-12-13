@@ -2,7 +2,7 @@
 
 **The original wrapper count can be exponentially larger than the longest reduction.** For a term with longest β path of length n, the maximum is 2ⁿ − 1. For n ≥ 2 the second largest is 3 · 2ⁿ⁻² − 1. At length four the maximum is 15, then 11. No term has 12, 13 or 14.
 
-[Read the seven-page paper](paper/paper.pdf) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
+[Read the working paper](paper/paper.pdf) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
 
 ## What changes when you can see argument use?
 
@@ -32,6 +32,6 @@ output_root="$(mktemp -d)"
 python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
 ```
 
-Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) records each public theorem's exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
+Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) covers 210 public theorems in 22 library modules and records their exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
 
 This is AI-assisted working research. The [original question](https://tlca.di.unito.it/opltlca/opltlcasu33.html) leaves “easy” open. These model-specific results and internal reviews do not settle priority or every interpretation of that question. The [source map](sources/README.md) lists prior work, including the separate license for the included FSCD paper.
