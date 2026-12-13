@@ -168,4 +168,38 @@ theorem correspondence {Γ t A} (d : Der Γ t A) :
   have q : 1 ≤ 2^e.len := Nat.one_le_pow _ _ (by omega)
   simp [Tr.bound] at p; omega
 
+/-- Different contexts, result types and derivations give the same score. -/
+theorem score_unique {Γ Δ t A B} (d : Der Γ t A) (f : Der Δ t B) : score d = score f := by
+  obtain ⟨_,h,e,_⟩ := correspondence d
+  obtain ⟨_,q,p,_⟩ := correspondence f
+  rw [e,p,h.unique q]
+
+/-- The total extension outside the domain of evaluation is arbitrary.
+    Evaluation on a typing derivation itself is structural and uses no choice. -/
+noncomputable def raw (t : T) : Nat := by
+  classical
+  exact if h : ∃ e, Eval t [] e then (Classical.choose h).cost 0 else 0
+
+theorem raw_eval {t e} (h : Eval t [] e) : raw t = e.cost 0 := by
+  have w : ∃ v, Eval t [] v := ⟨e,h⟩
+  rw [raw,dif_pos w,(Classical.choose_spec w).unique h]
+
+theorem raw_score {Γ t A} (d : Der Γ t A) : raw t = score d := by
+  obtain ⟨_,h,e,_⟩ := correspondence d
+  rw [raw_eval h,e]
+
+theorem raw_decreases {Γ t A u} (h : Has Γ t A) (g : Beta t u) : raw u < raw t := by
+  obtain ⟨_,p⟩ := total h
+  obtain ⟨_,q,_,v⟩ := p.descend syntaxLaws g
+  rw [raw_eval p,raw_eval q]
+  exact v 0
+
+theorem score_decreases {Γ Δ t u A B} (d : Der Γ t A) (f : Der Δ u B) (g : Beta t u) :
+    score f < score d := by
+  obtain ⟨_,p,e,_⟩ := correspondence d
+  obtain ⟨_,q,r,_⟩ := correspondence f
+  obtain ⟨_,s,_,v⟩ := p.descend syntaxLaws g
+  rw [e,r,q.unique s]
+  exact v 0
+
 end FrontierResearch.Algebra
