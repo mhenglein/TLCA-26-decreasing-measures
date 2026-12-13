@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "summary": "all bounded typed terms matched exhaustive beta lengths, trace envelopes, degree-sweep W, and strict descent",
+  "max_size": 8,
+  "typed_cases": 1586,
+  "cases_by_size": {
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 9,
+    "5": 30,
+    "6": 88,
+    "7": 307,
+    "8": 1146
+  },
+  "corpus_sha256": "4fb64d8c2aa4cbee39cdf73e381656d6677b2bcb4972d58452464b3ffab996f7",
+  "max_path_states": 200000,
+  "negative_controls": {
+    "identity_n4": {
+      "length": 4,
+      "costs": [15, 8, 5, 4]
+    },
+    "duplicate_length": 1,
+    "erase_length": 5
+  },
+  "checked": [
+    "all beta successors and longest paths",
+    "W from an independent lambda-m degree sweep",
+    "trace costs k=0,1,2,3",
+    "recursive Good, Tight, and Peak implications",
+    "strict descent for every enumerated beta step"
+  ],
+  "limitations": "bounded finite corpus only; this is not a completeness proof or a novelty proof"
+}
