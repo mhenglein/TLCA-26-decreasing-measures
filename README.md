@@ -23,6 +23,8 @@ The question comes from [TLCA 26](https://tlca.di.unito.it/opltlca/opltlcasu33.h
 
 ## Check the result
 
+[Download the review package (ZIP)](https://github.com/mhenglein/TLCA-26-decreasing-measures/archive/88a33193f0d371509919cc5a5f9f684e71e4e117.zip) · [Verification receipt](results/spectrum-review.json)
+
 With Git, Python 3.12.5 and Lean 4.33.1 with Lake, run from a clean checkout.
 
 ```sh

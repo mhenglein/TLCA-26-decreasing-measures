@@ -33,6 +33,10 @@ The mathematical reader reconstructed the revised proof from the PDF alone. They
 
 These local clarifications followed the second reading. They leave the formal statements and proofs unchanged.
 
+## Final check of the changes
+
+The paper-only reader checked [the revised PDF at 88a3319](https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/88a33193f0d371509919cc5a5f9f684e71e4e117/paper/paper.pdf) at pages 6, 11, 13–14 and 16. They found the correspondence, the count of copies, the simulation and the explicit search bound resolved. They judged the core proof ready for external review. The typeset expression for the maximum call size was checked at enlarged scale. The formal sources are unchanged since the independent statement check.
+
 ## Evidence and limits
 
 The [reproduction guide](../docs/review.md) separates the theorem audit, executable examples, bounded experiments and paper build. [Issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15) records the exact integrated revision and verification. The [source search](../sources/README.md) is limited. Authorship, external review and [submission decisions](../docs/publication.md) remain separate.

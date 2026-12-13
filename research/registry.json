@@ -346,7 +346,8 @@
         "formal/FrontierResearch/Spectrum.lean",
         "paper/paper.tex",
         "notes/spectrum.md",
-        "formal/SpectrumExamples.lean"
+        "formal/SpectrumExamples.lean",
+        "results/spectrum-review.json"
       ],
       "reviews": [
         "reviews/spectrum.md",

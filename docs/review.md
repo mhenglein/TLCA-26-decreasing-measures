@@ -2,6 +2,10 @@
 
 Start with the [working paper](../paper/paper.pdf), [proof map](../formal/README.md) and [independent reading record](../reviews/academic.md). Theorems 6A–6C give the lower gap, quadratic witness bound and complete test. [Spectrum.lean](../formal/FrontierResearch/Spectrum.lean) ends with the four direct statements. See [the sweep correspondence](../notes/sweep-map.md) for the translation of the published measure.
 
+## Verified review copy
+
+[Download the review archive](https://github.com/mhenglein/TLCA-26-decreasing-measures/archive/88a33193f0d371509919cc5a5f9f684e71e4e117.zip) at commit `88a33193f0d371509919cc5a5f9f684e71e4e117`. The [receipt](../results/spectrum-review.json) lists SHA-256 hashes of the extracted files. The PDF, LaTeX and Lean sources match those on the integrated commit recorded in [issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15). The receipt was added after the archive was checked, so it sits outside that archive. The clean clone and the downloaded archive both passed the checks below. The rebuilt PDF matched byte for byte.
+
 ## Environment
 
 Run from the repository root on a machine with Git, Python 3.12.5 and Lean 4.33.1 available on the path. We used Git 2.50.1, Lake 5.0.0-src+819816b from the pinned Lean distribution and Tectonic 0.17.0. The library uses the standard Lean environment without external packages. Python uses only its standard library. No GitHub token is needed. The first TeX build can download packages.
