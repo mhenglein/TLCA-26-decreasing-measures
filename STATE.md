@@ -7,7 +7,7 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 - The longest β path and the original W are different. Both have prior constructions. We reconstructed the longest-path equations and W from a finite trace built without assuming full β termination. The formal transfer now covers the unrestricted memory relation, confluence and descending typed sweeps. The [priority map](sources/README.md) credits the prior exact measures.
 - The numerical interpretation in Dershowitz's presentation agrees with the unpruned cut count for every typing, including across different types. The [Lean review](reviews/lean.md) led to explicit derivation-independence and descent statements.
 - The hierarchy, exact upper and lower equality tests and pointwise optimality for the specified observation are proved in Lean. We also proved the second-largest value and a separate natural βη rank. See C001–C007.
-- C008–C009 concern comparison and incomparability. Lean verifies selection, typing, amplification and the conditional gap. The complexity classification and application to normal vectors use ordinary proofs.
+- C008–C009 concern comparison and incomparability. Lean verifies selection, typing, amplification, type trimming, the source bound and the numerical gap under the rank growth condition. The complexity classification and application to normal vectors use ordinary proofs.
 - C010 is false. A memory step can duplicate existing wrappers. The [reduction review](reviews/reduction.md) records this and other failed shortcuts.
 
 ## Verification and ownership

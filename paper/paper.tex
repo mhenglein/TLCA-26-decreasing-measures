@@ -499,18 +499,23 @@ $I^{T_{h+1}}z$ before any of these identity steps need be taken.
 For $h=1$ the chain is $\D_1\D_0 I z$ and exposes four identities.
 
 \emph{Bounding the source.}
-For $s=|t|$ take $n=5s+5$. A type constraint graph needs one vertex
-per subterm, one per binder or free variable and at most one new arrow
-vertex per application or abstraction, plus the base type. Unify equal
-nodes and matching arrow children. A cycle through an arrow is impossible
-by typability. Assigning unconstrained leaves the base type gives type
-heights at most $3s+1$. Thus at most $3s+1$ wrapper sweeps suffice.
+For $s=|t|$ take $n=5s+5$. Take any typing and collect at most
+$s$ arrow types, one conclusion type per lambda and one operator
+type per application. Trim every type uniformly. Retain the outer
+constructor of a collected arrow and trim its two children recursively.
+Replace every uncollected type by $o$. This preserves the typing rules,
+since both rules needing an arrow see its constructor and equal types
+are trimmed alike. Along a branch each retained arrow has strictly
+smaller original height than its parent, so no collected type can
+repeat. Thus all redex degrees are at most $s$. No expanded types
+are required by the reduction.
 One sweep sends size $m$ to size at most $2^m-1$. Indeed size plus
 one after a binary constructor is bounded by the product of the
 children's output sizes plus one each. At a contracted application
 with simplified body size $b$, memory overhead $p$, and argument size
 $a$, the new size plus one is at most $ba+a+p+2\le(b+p+2)(a+1)$.
-Unary and variable cases are immediate. Hence $L(t)\le\W(t)\le T_n$.
+Unary and variable cases are immediate. Since $s\le T_{s+5}$ and
+at most $s$ sweeps suffice,  $L(t)\le\W(t)\le T_n$.
 
 \emph{Separation.}
 Choose $h=n+2k+c+16$ and compare the probes for the two assignments
@@ -626,11 +631,11 @@ an additional argument for recursor steps.
 \paragraph{Verification and scope.}
 The accompanying Lean development proves trace existence and uniqueness,
 descent, attainment, the equality criteria, the second largest value, optimality,
-mixed descent, and a concrete wrapper normal form with the algebra's count. It also proves passive
-selection, typed amplification, size bounds and numerical separation
-given the source bound. It proves full memory confluence, typed relational
-sweeps and their size bound. The identification of published definitions
-with these relations, the type graph, the Boolean source problem, the
+mixed descent, and a concrete wrapper normal form with the algebra's count. It proves passive
+selection, typed amplification, type trimming, the source bound and the
+numerical separation for ranks satisfying the growth condition. It also
+proves full memory confluence, typed relational sweeps and their size bound. The identification of published definitions
+with these relations, the Boolean source problem, the
 one-redex transformation, complexity and width are ordinary mathematics. These results do not settle all interpretations
 of TLCA 26. Codex agents developed the arguments, code and text.
 Internal agent review does not establish priority or external peer review.
@@ -658,4 +663,3 @@ is TOWER-complete even for safe lambda-terms}.
 \emph{LMCS} 20(3), 21, 2024.
 \end{thebibliography}
 \end{document}
-

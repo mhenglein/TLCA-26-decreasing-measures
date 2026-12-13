@@ -54,6 +54,11 @@ import FrontierResearch
 #print axioms FrontierResearch.var_red
 #print axioms FrontierResearch.fundamental
 #print axioms FrontierResearch.total
+#print axioms FrontierResearch.Wrappers.trim_height
+#print axioms FrontierResearch.Wrappers.constraints
+#print axioms FrontierResearch.Wrappers.compact
+#print axioms FrontierResearch.Wrappers.path_cap
+#print axioms FrontierResearch.Probe.compare_typed
 #print axioms FrontierResearch.Passive.lift
 #print axioms FrontierResearch.passive_length
 #print axioms FrontierResearch.selector

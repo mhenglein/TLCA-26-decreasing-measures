@@ -32,6 +32,6 @@ output_root="$(mktemp -d)"
 python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
 ```
 
-Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) covers 210 public theorems in 22 library modules and records their exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
+Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) covers 215 public theorems in 23 library modules and records their exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
 
 This is AI-assisted working research. The [original question](https://tlca.di.unito.it/opltlca/opltlcasu33.html) leaves “easy” open. These model-specific results and internal reviews do not settle priority or every interpretation of that question. The [source map](sources/README.md) lists prior work, including the separate license for the included FSCD paper.

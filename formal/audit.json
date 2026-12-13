@@ -404,6 +404,51 @@
       ]
     },
     {
+      "name": "FrontierResearch.Wrappers.trim_height",
+      "module": "FrontierResearch.Compact",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Wrappers.constraints",
+      "module": "FrontierResearch.Compact",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Wrappers.compact",
+      "module": "FrontierResearch.Compact",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Wrappers.path_cap",
+      "module": "FrontierResearch.Compact",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Probe.compare_typed",
+      "module": "FrontierResearch.Compact",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Passive.lift",
       "module": "FrontierResearch.Comparison",
       "allowed_axioms": [
