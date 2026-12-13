@@ -124,8 +124,9 @@ Let $m$ count all pair and cut nodes in the unpruned trace. First prove
  &m(t\sigma)&\ge m(t).
 \end{align*}
 The second line holds separately for each variable $x$ and each
-simultaneous capture-avoiding substitution $\sigma$. Renaming
-variables preserves traces by induction on the derivation. Lifting
+simultaneous capture-avoiding substitution $\sigma$ for which the
+left side has a trace. Omit the bonus term when $x$ is absent.
+Renaming preserves traces by induction on the derivation. Lifting
 under a fresh binder thus preserves each image's cost.
 
 Induct simultaneously on the mass of the trace on the left of either
@@ -154,38 +155,60 @@ If it occurred in $t$ but disappears in $r$, the argument was erased
 and $x$ occurs there. Its charge pays the bonus. The same decomposition
 without a bonus proves the mass inequality.
 
-\emph{Residuals and erased work.}
-Label a step $t\to v$ by the erased argument $q$ at its contraction
-site, or by a normal identity for a non-erasing step. Retain the
-label through the surrounding context, with the variables bound at
-the site in scope. Under $\sigma$ the corresponding contraction is a
-step $t\sigma\to v\sigma$ with label $q\tau$, where $\tau$ lifts
-$\sigma$ through the intervening binders. At the root commute
-substitutions using a fresh binder, then lift through each context
-constructor. If $x\in\FV(t)\setminus\FV(v)$, the contraction erased
-its argument and the lost occurrence is in $q$. Indeed a root
-$(\lambda y.c)a$ deletes only free variables of $a$ and only if $y$
-is unused. Each surrounding constructor preserves this implication.
-Thus the second inequality pays both $F_j(q)$ and $F_j(\sigma x)$
-from the instantiated label in this case.
+\emph{Residual lemma.}
+Write $t\xrightarrow{q}v$ with $q$ the erased argument, using a
+normal identity as label for a non-erasing step. Keep the label in
+scope at its contraction site. Put $r_d(w)=d[x:=w]\,\vec p$.
+Two facts hold for every budget $j$.
+\begin{enumerate}
+\item If $u\xrightarrow{q}v$, then $r_b(u)$ reaches $r_b(v)$ in
+exactly one copied step per free occurrence of $x$ in $b$, each
+with label of cost $F_j(q)$.
+\item If $b\xrightarrow{q}c$, then $r_b(u)\xrightarrow{q'}r_c(u)$
+with
+\[
+ F_j(q')\ \ge\ F_j(q)+[x\in\FV(b)\setminus\FV(c)]F_j(u).
+\]
+\end{enumerate}
+For the first fact induct on $b$. A variable gives zero or one step.
+Concatenate the paths in the two children of an application, leaving
+the other child fixed each time. Under a binder lift the path by
+renaming, preserving the label trace. Append the same stack throughout.
+For the second fact commute substitution with the root contraction,
+choosing the binder fresh, and lift through the surrounding context.
+Thus $q'$ is $q$ with the substitution lifted to the site. A root
+$(\lambda y.d)a$ can lose a free variable only in $a$ and only if
+$y$ is unused. This implication passes through each surrounding
+constructor. Hence if $x$ disappears, its local representative occurs
+free in $q$ and its image is a renaming of $u$. The substitution
+inequality applied to $q$ proves the bound in both cases.
 
+\emph{Descent.}
 Prove $F_k(v)+F_k(q)<F_k(t)$ for all budgets together by induction
 on $F_0(t)$, secondarily on the trace derivation. A neutral spine
 reduces in one argument and an unapplied lambda passes to its body.
-At the head cut itself use the definition and $F_j\ge F_k$.
-A trailing step is inherited by $r$. If $u$ changes, its separate
-trace accounts for the change when erased. When used, $r$ contains
-one or more disjoint copies up to shifts, one at every free occurrence
-of the binder, by induction on $b$. Contract their steps successively.
-The first pays for the label. Each intermediate residual stays below
-the original $F_0$ by induction, and the separate price cannot increase.
-Finally suppose $b\to c$. Then $r$ takes the instantiated step.
-The residual drop at budget $j$ pays for $q$ by the preceding lemma.
-If the cut changes from used to erased, the same drop also pays
-$F_j(u)$ because the last occurrence of the binder was lost. This
-covers the newly required branch. At zero budget both branches were
-already present. The induction uses smaller residuals or proper
-subderivations.
+At the head cut use the definition and $F_j\ge F_k$.
+A trailing step is inherited by $r$. In the remaining cases both
+$r$ and $u$ have strictly smaller $F_0$ than the cut.
+
+If $u\xrightarrow{q}v$ and there are $d>0$ copies, the first part of
+the lemma and induction give
+\[
+ F_j(r_b(u))-F_j(r_b(v))\ \ge\ d(1+F_j(q)).
+\]
+Indeed the induction at budget zero strictly lowers $F_0$ at each
+copied step, keeping the next step within the induction hypothesis.
+The separate charge, if present, also drops by at least $1+F_j(q)$
+by induction on $u$. When $d=0$ the residual stays fixed and this
+charge is always present.
+
+If $b\xrightarrow{q}c$, the second part and induction give
+\[
+ F_j(r_b(u))-F_j(r_c(u))\ \ge\
+ 1+F_j(q)+[x\in\FV(b)\setminus\FV(c)]F_j(u).
+\]
+Only loss of the last use at positive budget adds a charge $F_j(u)$.
+Subtracting it still leaves at least $1+F_j(q)\ge1+F_k(q)$.
 
 The finite trace stabilizes when all cuts are visible. Its stabilized
 count decreases on each step (take a common sufficiently large budget).
@@ -378,17 +401,26 @@ For $n=L(t)\ge2$ the second largest possible value of $\W$ is
 $3\cdot2^{n-2}-1$. Both of the top two values occur at order one.
 \end{thm}
 \begin{proof}
-For a context $C$ with exactly one hole, if $L(C[u])=L(u)$
-then $F_k(C[u])=F_k(u)$ for all $k$. It suffices to check immediate subterms. A lambda
-is transparent. For $f u$ split on the head of $f$. A neutral adds the
-prices, and a zero-length term has zero price by Theorem~\ref{bound}.
-A lambda forces strictly more steps than $L(f)+L(u)$, since we can
-normalize both before contracting. If $f$ has an earlier head cut,
-equality with $L(u)$ is impossible by superadditivity of $L$ on
-applications. Equality with $L(f)$ forces equality for the residual
-with and without the trailing $u$. Apply induction on trace mass to
-that residual. The head tag and separate argument charge agree.
-Thus at a used cut with $L(r)=L(u)$ we have $\W(r)=\W(u)$.
+For a context $C$ with one hole, $L(C[u])=L(u)$ implies
+$F_k(C[u])=F_k(u)$ for every $k$. Indeed length cannot decrease
+along the path from the hole to the root, since steps lift through
+each constructor. Equality must hold at each edge. A lambda is
+transparent. For an application $f a$ we have
+$L(fa)\ge L(f)+L(a)$ by concatenating paths. We prove preservation
+of all prices under equality with either child by induction on $m(fa)$.
+
+If $f$ is neutral, the other child has length zero and hence zero
+price by Theorem~\ref{bound}. Prices add. If $f$ is a lambda,
+both children can finish before contracting the root, giving strict
+inequality. Otherwise $f$ starts with a head cut with residual $r$.
+As $L(f)>0$, equality is possible only with $L(f)$. The two length
+equations for $fa$ and $f$ start with the same cut and the same
+separate charge, so $L(ra)=L(r)$. Since $ra$ is the residual of
+$fa$, $m(ra)<m(fa)$. Induction gives $F_j(ra)=F_j(r)$ at every
+budget $j$, and restoring the common cut gives $F_k(fa)=F_k(f)$.
+In particular, at a used cut with $L(r)=L(u)$ choose one substituted
+copy of $u$ in $r$ as the hole. Renaming preserves the trace, so
+$\W(r)=\W(u)$.
 
 Write $P=\W+1$. Induct on the trace to show $P=2^n$ or
 $4P\le3\cdot2^n$. A used cut with equal child lengths doubles the
@@ -514,8 +546,9 @@ one after a binary constructor is bounded by the product of the
 children's output sizes plus one each. At a contracted application
 with simplified body size $b$, memory overhead $p$, and argument size
 $a$, the new size plus one is at most $ba+a+p+2\le(b+p+2)(a+1)$.
-Unary and variable cases are immediate. Since $s\le T_{s+5}$ and
-at most $s$ sweeps suffice,  $L(t)\le\W(t)\le T_n$.
+Unary and variable cases are immediate. From $s\le T_{s+5}$ each
+sweep raises this height bound by one. At most $s$ sweeps suffice,
+so $L(t)\le\W(t)\le T_{2s+5}\le T_n$.
 
 \emph{Separation.}
 Choose $h=n+2k+c+16$ and compare the probes for the two assignments
@@ -535,10 +568,17 @@ Curry input.
 Before the construction, replace each original application $uv$ in
 $B$ by $i_j\,u'\,v'$, using a distinct fresh variable for the
 identity on the type of $u$. The primed children are translated
-recursively. Then $N=\lambda i_1\ldots i_m.B'$ is a closed normal form
-and $B_0=N\,I_1\cdots I_m$ with the appropriate identities is
-convertible to $B$. Use $t=B_0\,x\,y$ and replace $c$ by $c+4$ in
-the choice of $h$. For the two orders $(X,Y)$ of $H_h,C_h$ use
+recursively. Every application in $B'$ is variable-headed, so
+$N=\lambda i_1\ldots i_m.B'$ is closed and normal. Then
+$B_0=N\,I_1\cdots I_m$ with the appropriate identities has the same
+Boolean type as $B$ and reduces to it. Its size is $|B|+6m$.
+Each application adds a variable and application in the translation,
+one lambda in $N$ and an application to a two-node identity.
+Restart the construction with
+$t=B_0\,x\,y$, $s=|t|$ and $n=5s+5$. The trimming and sweep argument
+applied to this enlarged source gives $L(t)\le T_n$ again. Now use
+$c+4$ throughout the separation estimates, including the choice of $h$.
+For the two orders $(X,Y)$ of $H_h,C_h$ use
 \[
  (\lambda p.p\, I_1\cdots I_m\, X\, Y\, D)\,N .
 \]
@@ -590,7 +630,9 @@ type (which may depend on $m$ and the rank).
 \end{prop}
 \begin{proof}
 Encode a bit vector by $\lambda p.p\,b_1\cdots b_m$ with Church
-Booleans $b_i$. Supply four arguments, the projection
+Booleans $b_i=\lambda a.\lambda b.a$ or $\lambda a.\lambda b.b$.
+Each adds three nodes and one application to the two nodes of
+$\lambda p.p$. Supply four arguments, the projection
 $\lambda x_1\ldots x_m.x_j$, the two functions $H_h,C_h$ in either
 order, and $\D_h$. Each Boolean selects between the functions at
 their common type. Writing $S=A_{h+2}\to A_0$ and $Q=S\to S\to S$, each bit has

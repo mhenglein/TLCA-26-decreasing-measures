@@ -14,3 +14,16 @@ An independent Codex reviewer read the working TeX through the version at 9f0cdf
 | Exactness is prior work. | The opening identifies the exact results and states only numerical agreement at the limit. The source inventory distinguishes the older exact functional, the later exact wrapper variant and the non-exact algebra. |
 
 These checks address mathematical meaning and exposition. A finite experiment cannot discharge the universal claims. The [formal review](lean.md) and [other counterexample checks](reduction.md) have separate scopes.
+
+## Second mathematical reading
+
+A different Codex reviewer read the revised manuscript through 820876f without opening the Lean files. They accepted the type-trimming argument after its addition and found no conflict with the numerical claims in their small cases. They requested four further checks.
+
+- **Theorem 2.** The new residual lemma separates copies of an argument step from a step in the body. The former gives a sum over all copies. The latter carries the lost variable into the erased label and gives the extra argument cost in the same inequality. Decrease at budget zero justifies applying induction at every intermediate copy.
+- **Theorem 6.** Equality propagates along every edge from the hole to the root by contextual closure. We give the induction on application mass for all budgets, including why appending a trailing argument preserves the head charge and lowers the mass in the recursive call.
+- **Theorem 7.** The identity translation changes the source size. We now explicitly reset the term, size and tower bound and reapply the trimming argument before choosing the amplification height. The increase by four in the constant covers only the final package. The new text checks every translated application has a variable head.
+- **Proposition 8.** The reviewer proposed 5m + 2. Under the stated node convention each Church Boolean has exactly three nodes, two abstractions and one variable. One application per bit and two nodes for the outer abstraction and its head give 4m + 2. E002 checks this count on expanded terms. The proposition now spells out the count.
+
+These are changes to the ordinary arguments. No Lean statement, code or experimental baseline changed.
+
+The second reader then rechecked the modified arguments and found the material objections resolved. They agreed on the expanded Boolean count. I made their remaining suggested arithmetic step explicit, from s sweeps to height 2s + 5. I also recorded the linear size formula for the translated Boolean. A separate [issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) check covers 667 closed Boolean sources through ten nodes and both argument orders at height zero. It is a bounded check of the identity translation, outside the two acceptance experiments.
