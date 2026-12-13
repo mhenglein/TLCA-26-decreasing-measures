@@ -19,6 +19,8 @@ Search and inspection date 13 December 2026. The paper uses full contextual β r
 
 We checked the problem page, cited literature, the authors' newer work, preprint and proceedings searches and public proof/code references. Search terms included the titles above, “wrapper W-measure”, “de Vrijer Gandy”, “longest beta reduction comparison”, “TOWER-hard”, “exact decreasing measure”, “Lean”, “Rocq” and “AI”. The search did not identify the full envelope and equality criteria, the second-largest value, the optimality theorem for pruned observations, the non-exact algebra identity or the comparison reduction. These are candidate contributions. This search cannot exclude earlier results under different terminology, private work or unindexed material. No priority claim follows. The internal reviews are not external refereeing.
 
+A further search on 13 December 2026 paired the authors’ names with “spectrum”, “attainable”, “wrapper”, “longest” and “small witnesses”. It returned the [original paper](https://doi.org/10.4230/LIPIcs.FSCD.2023.11) and related publications. It did not identify the shortfall theorem or the quadratic witness cutoff in this project. This is a limited search. Independent priority checking remains open under [Q004](../research/questions/Q004.md).
+
 ## Copies and hashes
 
 [FSCD2023-11.pdf](FSCD2023-11.pdf) is the unmodified [publisher PDF](https://drops.dagstuhl.de/storage/00lipics/lipics-vol260-fscd2023/LIPIcs.FSCD.2023.11/LIPIcs.FSCD.2023.11.pdf). Copyright Pablo Barenbaum and Cristian Sottile. The [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) applies to this file. Other sources are linked, with hashes below for the exact working copies used where available.

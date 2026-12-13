@@ -142,7 +142,7 @@
       "status": "established",
       "path": "research/claims/C005.md",
       "owner": "unassigned",
-      "next_step": "What is the entire attainable spectrum at fixed length?",
+      "next_step": "Can the witness size bound in C014 be reduced?",
       "depends_on": [
         "C002",
         "C004"
@@ -164,7 +164,7 @@
       "status": "established",
       "path": "research/claims/C006.md",
       "owner": "unassigned",
-      "next_step": "Can the remaining gaps be predicted without enumerating terms?",
+      "next_step": "How many high values can be classified by the shortfall argument?",
       "depends_on": [
         "C005"
       ],
@@ -288,7 +288,7 @@
       "status": "established",
       "path": "research/claims/C012.md",
       "owner": "unassigned",
-      "next_step": "Which lower-half counts can occur when the head residual is itself below its maximum?",
+      "next_step": "Can shortfall monotonicity exclude further lower-half values?",
       "depends_on": [
         "C005",
         "C006",
@@ -300,6 +300,55 @@
       ],
       "reviews": [
         "reviews/upper.md"
+      ]
+    },
+    {
+      "id": "C013",
+      "title": "A sharp gap immediately below half",
+      "status": "established",
+      "path": "research/claims/C013.md",
+      "owner": "unassigned",
+      "next_step": "Which additional bands admit arithmetic descriptions?",
+      "depends_on": [
+        "C005",
+        "C006",
+        "C012"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Lower.lean",
+        "paper/paper.tex",
+        "notes/spectrum.md"
+      ],
+      "reviews": [
+        "reviews/spectrum.md"
+      ]
+    },
+    {
+      "id": "C014",
+      "title": "A finite characterization of the full wrapper spectrum",
+      "status": "established",
+      "path": "research/claims/C014.md",
+      "owner": "unassigned",
+      "next_step": "Can we avoid generating types and terms on the residual cases?",
+      "depends_on": [
+        "C001",
+        "C002",
+        "C005",
+        "C011",
+        "C012",
+        "C013"
+      ],
+      "evidence": [
+        "formal/FrontierResearch/Paint.lean",
+        "formal/FrontierResearch/Demand.lean",
+        "formal/FrontierResearch/Shrink.lean",
+        "formal/FrontierResearch/Finite.lean",
+        "formal/FrontierResearch/Spectrum.lean",
+        "paper/paper.tex",
+        "notes/spectrum.md"
+      ],
+      "reviews": [
+        "reviews/spectrum.md"
       ]
     },
     {
@@ -372,19 +421,22 @@
     {
       "id": "Q003",
       "title": "Full spectrum at a fixed maximum length",
-      "status": "open",
+      "status": "resolved",
       "path": "research/questions/Q003.md",
       "owner": "unassigned",
-      "next_step": "What replaces hereditary maximality when the count falls below half the shifted maximum?",
+      "next_step": "Find a faster arithmetic test for the lower half.",
       "depends_on": [
-        "C006",
-        "C012"
+        "C012",
+        "C013",
+        "C014"
       ],
       "evidence": [
-        "notes/rigidity.md",
-        "formal/FrontierResearch/Upper.lean"
+        "research/claims/C014.md",
+        "formal/FrontierResearch/Spectrum.lean"
       ],
-      "reviews": []
+      "reviews": [
+        "reviews/spectrum.md"
+      ]
     },
     {
       "id": "Q004",

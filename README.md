@@ -1,54 +1,45 @@
 # TLCA 26. How simple can a termination measure be?
 
-**At length five, only five wrapper counts from 16 to 31 can occur.** They are 16, 17, 19, 23 and 31. All five occur even on closed terms of order one.
+[Read the working paper (PDF)](paper/paper.pdf) · [Edit the LaTeX](paper/paper.tex) · [Lean proof](formal/FrontierResearch/Spectrum.lean) · [Proof map](formal/README.md)
 
-For every longest β path length N ≥ 1, the maximum is 2ᴺ − 1. The [upper half of the spectrum](research/claims/C012.md) contains exactly N values. Theorem 6 characterizes them all. For N ≥ 2 the second largest is 3 · 2ᴺ⁻² − 1.
+Gödel's [question, submitted by Henk Barendregt](https://tlca.di.unito.it/opltlca/opltlcasu33.html), asks for a simple rank that falls at every β step. We study how much a rank can overestimate the longest reduction length $L$.
 
-$$
-\{W(t) : L(t)=N,\ W(t)\ge 2^{N-1}\}
-=\{2^{N-1}+2^i-1 : 0\le i<N\}.
-$$
+**The full spectrum is decidable.** For every length $n$ and proposed count $w$, our [Lean test](formal/FrontierResearch/Spectrum.lean) decides whether any simply typed term has $L=n$ and $W=w$. Every accepted pair also occurs on a closed term. Here $W$ is [Barenbaum and Sottile's original wrapper count](https://doi.org/10.4230/LIPIcs.FSCD.2023.11). Earlier exact ranks include de Vrijer's and [Sottile's modified measure](https://cristiansottile.ar/sottile_phd-thesis.pdf).
 
-[Working paper (PDF)](paper/paper.pdf) · [Editable LaTeX](paper/paper.tex) · [Proof map](formal/README.md) · [Research state](STATE.md) · [Claims and questions](research/INDEX.md) · [Sources and priority](sources/README.md)
+## What is new?
 
-## What changes when you can see argument use?
+- **Theorem 6A** gives a sharp gap below half the maximum of $W+1$. At length six, 29 and 31 occur as wrapper counts. **30 is impossible**.
+- **Theorems 6B and 6C** replace an unbounded search by a finite one. If $(n,w)$ occurs, some open witness has at most $9w^2+18w+1$ syntax nodes. The [full result](research/claims/C014.md) includes both directions and every observation budget.
+- For $n\ge 1$, exactly $n$ counts occur in the upper half. They are $2^{n-1}+2^i-1$ for $0\le i<n$. Together with the new results this gives the following complete examples.
 
-Barenbaum and Sottile's [original measure W](https://doi.org/10.4230/LIPIcs.FSCD.2023.11) saves an extra copy even when the argument survives. Our trace prices Fₖ reveal whether a binder is used at the first k head contractions on each path. A visible use lets us skip that extra copy. Every price strictly decreases on **every** β step, including inside a lambda.
+| Longest length | All possible wrapper counts |
+| ---: | --- |
+| 0 | 0 |
+| 3 | 3, 4, 5, 7 |
+| 4 | 4–9, 11, 15 |
+| 5 | 5–17, 19, 23, 31 |
 
-| Example with I = λx.x | Longest path L | W = F₀ | F₁ | F₂ | F₃ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| I⁴ x | 4 | 15 | 8 | 5 | 4 |
-| (λa.I a)(I² x) | 4 | 11 | 8 | 5 | 4 |
-| (λz.x)(I³ y) | 4 | 8 | 8 | 5 | 4 |
-| f (I² x) (I² y) | 4 | 6 | 4 | 4 | 4 |
+**What remains open?** The general search can be very large. A fast arithmetic classification of the lower half would be useful. The project also leaves open unrestricted comparison of compact ordinal codes and the broader meaning of “simple”. The [research state](STATE.md), [claims](research/INDEX.md) and [priority notes](sources/README.md) distinguish proofs, limits and prior work. This is AI-assisted research with internal review.
 
-For precisely the pruned observations in the paper, Fₖ is pointwise least among all natural ranks using only that information. Its worst value at length n is **min(k,n) + 2^max(n−k,0) − 1**. The limit is L. Exact ranks already existed, including de Vrijer's and [Sottile's modified wrapper count](https://cristiansottile.ar/sottile_phd-thesis.pdf). The project isolates the price of hiding use. It also proves agreement between W and one specific non-exact higher-order algebra.
+## How the measure changes
 
-There is also a rule for **every attainable cost**. Fix the typing context and allow the result type to vary. At length n + k the possible Fₖ values are exactly k plus the possible W values at length n. For instance, at length five and budget one the highest two are 16 and 12. Corollary 1 proves this for [all later budgets at once](research/claims/C011.md).
+Four nested identities take four steps and leave fifteen wrappers. At a contraction, the original measure counts an extra copy of the argument even when it survives. Our prices $F_k$ can see whether the binder is used at the first $k$ contractions along each trace path. They skip this extra copy on a visible use.
 
-## What remains hard?
+For the precise observation in the paper, each $F_k$ is the least possible natural rank and strictly decreases at every β step. Its worst value is $\min(k,n)+2^{\max(n-k,0)}-1$. At length $n+k$, the possible $F_k$ values are exactly $k$ plus the possible $W$ values at length $n$. See [the proof of the translation](research/claims/C011.md) and the separate [comparison lower bound](research/claims/C008.md).
 
-The paper gives a reduction showing that comparing two input terms by any strict natural rank of elementary growth in size and L is **TOWER-hard**. The time scale involves exponential towers of increasing height. Each input can have a single initial redex, at the root. The theorem charges construction and comparison together. It leaves open arbitrary ordinal codes and unrestricted growth. The [trade-off notes](notes/tradeoffs.md) spell out the models.
+## Reproduce
 
-A separate natural number counts all cuts and neutral argument positions. It decreases under both β and η contraction. The project makes no System T claim.
-
-## Build the working paper
-
-Run this command from the repository root with Tectonic 0.17.0. The [source](paper/paper.tex) includes the bibliography. See the [build notes](paper/README.md) for the timestamp and package requirements.
-
-```sh
-SOURCE_DATE_EPOCH=1797170097 tectonic --untrusted paper/paper.tex
-```
-
-## Verify from a clean checkout
-
-Use Git, Python 3.12, Lean 4.33.1 and Lake. No extra Python or Lean packages are required.
+Use Git, Python 3.12, Lean 4.33.1 and Lake in a clean checkout. No additional Python or Lean packages are required.
 
 ```sh
 output_root="$(mktemp -d)"
 python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
 ```
 
-Read the receipt for the exact revision, source hashes, experiment outcomes and formal result. For individual checks see [experiments](experiments/README.md) and [formal verification](formal/README.md). The [audit](formal/audit.json) covers 225 public theorems in 25 library modules and records their exact standard axioms. [Rebuild the PDF](paper/README.md) separately.
+See the [quick examples](notes/spectrum.md), [experiment commands](experiments/README.md) and [axiom inventory](formal/audit.json). The audit covers 241 public theorems across 31 library modules.
 
-This is AI-assisted working research. The [original question](https://tlca.di.unito.it/opltlca/opltlcasu33.html) leaves “easy” open. These model-specific results and internal reviews do not settle priority or every interpretation of that question. The [source map](sources/README.md) lists prior work, including the separate license for the included FSCD paper.
+Build the PDF from the repository root with Tectonic 0.17.0. The [source](paper/paper.tex) contains the bibliography. See the [build notes](paper/README.md) for requirements.
+
+```sh
+SOURCE_DATE_EPOCH=1797173445 tectonic --untrusted paper/paper.tex
+```

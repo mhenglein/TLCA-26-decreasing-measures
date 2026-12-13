@@ -38,11 +38,11 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [C005: Sharp envelopes and both equality tests](../research/claims/C005.md) (established)
   - Owner: unassigned
-  - Next: What is the entire attainable spectrum at fixed length?
+  - Next: Can the witness size bound in C014 be reduced?
 
 - [C006: Exact second-largest wrapper count](../research/claims/C006.md) (established)
   - Owner: unassigned
-  - Next: Can the remaining gaps be predicted without enumerating terms?
+  - Next: How many high values can be classified by the shortfall argument?
 
 - [C007: One natural rank for full beta and eta contraction](../research/claims/C007.md) (established)
   - Owner: unassigned
@@ -66,7 +66,15 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [C012: Exact upper half of the wrapper spectrum](../research/claims/C012.md) (established)
   - Owner: unassigned
-  - Next: Which lower-half counts can occur when the head residual is itself below its maximum?
+  - Next: Can shortfall monotonicity exclude further lower-half values?
+
+- [C013: A sharp gap immediately below half](../research/claims/C013.md) (established)
+  - Owner: unassigned
+  - Next: Which additional bands admit arithmetic descriptions?
+
+- [C014: A finite characterization of the full wrapper spectrum](../research/claims/C014.md) (established)
+  - Owner: unassigned
+  - Next: Can we avoid generating types and terms on the residual cases?
 
 ## Experiments
 
@@ -88,9 +96,9 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: Specify what unqueried branches retain and test whether longest representatives are attainable.
 
-- [Q003: Full spectrum at a fixed maximum length](../research/questions/Q003.md) (open)
+- [Q003: Full spectrum at a fixed maximum length](../research/questions/Q003.md) (resolved)
   - Owner: unassigned
-  - Next: What replaces hereditary maximality when the count falls below half the shifted maximum?
+  - Next: Find a faster arithmetic test for the lower half.
 
 - [Q004: Priority and independent replication](../research/questions/Q004.md) (open)
   - Owner: unassigned

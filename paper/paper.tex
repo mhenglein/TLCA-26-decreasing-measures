@@ -11,6 +11,8 @@ pdfauthor={TLCA 26 research project}]{hyperref}
 \newtheorem{lem}[thm]{Lemma}
 \newtheorem{prop}[thm]{Proposition}
 \newtheorem{cor}{Corollary}
+\newtheorem{spec}{Theorem}[thm]
+\renewcommand{\thespec}{\thethm\Alph{spec}}
 \newcommand{\W}{\mathcal W}
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\nat}{\mathbb N}
@@ -29,7 +31,10 @@ in Barenbaum and Sottile's memory calculus. We prove that their count
 $\W$ is at most $2^L-1$, where $L$ is the longest reduction length.
 We characterize equality at both ends. At length $N\ge1$ exactly
 $N$ counts occur in the upper half of the range. They are
-$2^{N-1}+2^i-1$ for $0\le i<N$. We identify $\W$ with the
+$2^{N-1}+2^i-1$ for $0\le i<N$. We give an exact finite test for
+the entire spectrum. Every attainable pair $(L,\W)=(n,w)$
+has a typed witness of at most $9w^2+18w+1$ syntax nodes.
+We identify $\W$ with the
 canonical numerical component of the non-exact de Vrijer algebra
 presented by Dershowitz. If an observer can see argument use at the
 first $k$ contractions along each trace path, we give the pointwise least
@@ -455,7 +460,7 @@ $P>2^n$ implies $P=2^n+2^i$ for some $0\le i\le n$.
 A zero-length neutral component changes nothing. At a neutral split
 of positive lengths $a,b$,
 $P\le 2^a+2^b-1\le2^{a+b-1}+1$.
-At an erased cut with lengths $a+b=n$,
+At an erased cut $a=L(r)$ and $b=L(u)$ satisfy $a+b=n$, so
 $P\le2^a+2^b\le2^n+1$. Both inequalities follow from
 $(2^s-1)(2^t-1)\ge0$, using $s=a-1,t=b-1$ in the neutral case.
 Thus in either case only $2^n+1$ can exceed the threshold.
@@ -464,7 +469,7 @@ At a used cut put $R=P(r)$ and $U=P(u)$. Then $P=R+U$,
 $L(r)=n$ and $L(u)\le n$. If the lengths are equal, the context
 argument gives $R=U$. For $n=0$ this gives $P=2$. Otherwise
 $R>2^{n-1}$ and doubling its inductive form suffices.
-Now suppose $L(u)<n$. If $R=2^n$, maximality passes to the copy
+Now suppose $L(u)<n$, so $U\le2^{L(u)}\le2^{n-1}$. If $R=2^n$, maximality passes to the copy
 of $u$ in $r$, giving $U=2^{L(u)}$.
 
 In the remaining case $U\le 2^{n-1}$ forces $R>2^{n-1}$.
@@ -539,8 +544,321 @@ sequence by the used-cut equation.
 
 Apply Theorem~\ref{gap} at $j=0$ using its closed witnesses.
 For instance the top two values at length five and budget one are
-16 and 12. The full lower half of the spectrum remains open.
+16 and 12.
 \end{proof}
+
+\section{Every attainable count}\label{whole}
+Write $P(t)=\W(t)+1$. A finite table of small source terms cannot
+exclude a value unless we know how large a witness might have to be.
+We first give a uniform exclusion inside the lower half. We then
+give a size bound and a finite test for the whole set.
+
+\begin{spec}[A gap below half]\label{lower}
+At length $m+5$, for every $m\ge0$, the largest two values of $P$
+at or below half its maximum are
+\[
+             16\cdot2^m \quad\text{and}\quad 15\cdot2^m.
+\]
+Thus at length six the counts $\W=29,31$ both occur and $30$ cannot.
+\end{spec}
+\begin{proof}
+The shortfall $D(t)=2^{L(t)}-P(t)$ is nondecreasing from a subterm
+to its enclosing term. To see this, consider $t=fu$ of length $n$.
+Lambdas preserve both numbers. At a neutral head use additivity of
+$\W,L$ and $2^a+2^b\le 2^{a+b}+1$. Otherwise there is a head cut
+with argument $y$ and residual $r$. We have
+$P(t)=P(r)+P(y)$ and $P(r)\le2^{n-1}$. For a child $v$ of length
+$n$ use the context argument in Theorem~\ref{gap}. For a shorter
+child it suffices that either
+\[
+ P(y)\le P(v)\qquad\text{or}\qquad L(y)+L(v)\le n-1.
+\]
+Indeed in the second case $P(y)+2^{L(v)}\le2^{n-1}+1$.
+When $f$ is a lambda we have $y=u$ and can finish both children
+before the root step. Otherwise $f$ already has this cut, so
+$P(f)\ge P(y)$ and $L(f)\ge1+L(y)$. Use $n\ge L(f)+L(u)$.
+This proves the claim by iteration. In particular $D(u)\le D(r)$
+at any used cut, since a shifted copy of its argument occurs in $r$.
+We also have the separate inequality $P(u)\le P(r)$. Indeed
+$\W$ cannot go down from a syntax subterm to its parent, by the
+application inequality in Theorem~\ref{descent} at budget zero
+and transparency of lambdas. Index shifts preserve the trace.
+This uses a copy in the \emph{syntax} of the residual.
+
+Set $x=2^m$. Suppose $15x<P<16x$. Induct on the trace.
+At a neutral split discard any zero-length side by induction.
+At a positive split or an erased cut the lengths sum to at most $m+5$
+and each is at most $m+4$. If one is $m+4$, its shifted value
+is $16x$ or at most $12x$ by Theorem~\ref{gap}, and the other
+contributes at most two. Otherwise the sum is at most $8x+4x$.
+Neither split works. At a used cut let $R=P(r)$ and $U=P(u)$.
+Equal lengths give $R=U$ and the smaller instance by halving
+(for $m=0$ there is no intermediate integer). Otherwise
+$L(u)\le m+3$, $U\le R$ and $U=8x$ or $U\le6x$.
+Thus $R>8x$. Theorem~\ref{gap} gives $R=8x+2^i$.
+
+If $R=12x$, then $3x<U<4x$. This forces $L(u)=m+3$,
+since at length at most $m+2$ we have $U=4x$ or $U\le3x$.
+But $D(u)\le D(r)$ now requires $U\ge4x$. In the remaining
+case $R\le10x$, so $U>5x$ forces $L(u)=m+3$ and $U=4x+2^j$
+by the same upper-half theorem. We would need
+$3x<2^i+2^j<4x$. Each power is at most $2x$. If both are $2x$
+the sum is $4x$. Otherwise one is at most $x$ and the sum is
+at most $3x$. Both alternatives are impossible.
+
+For attainment, $\id$ acting on a term doubles $P$ in one step
+of additional length. The context $(\lambda a.\id\,a)[\,]$
+triples it in two. Start with $(\lambda a.\id^2 a)z$ of length
+three and $P=5$. Triple once and double $m$ times. For the other
+endpoint start with $(\lambda a.\id\,z)(\id\,z)$ of length three
+and $P=4$, then double $m+2$ times. Abstract $z$ to close both terms.
+\end{proof}
+
+\begin{spec}[Small witnesses]\label{small}
+If $(L,\W)=(n,w)$ is attainable, a simply typed term of size at most
+\[
+                     b(w)=9w^2+18w+1
+\]
+attains it. This size counts open syntax. The witness may use new
+free variables. It can have the original result type.
+\end{spec}
+\begin{proof}
+We give the two parts of the construction. The first traces the
+syntax needed for the computation. The second removes arbitrarily
+long stretches of irrelevant syntax while retaining a typing.
+
+\emph{Marking.}
+Give each variable occurrence, application and lambda a bit.
+An application pushes its bit with its argument. A contraction
+requires both the lambda and that application to be marked.
+When substituting, a marked occurrence takes the marked argument
+as supplied. An unmarked occurrence takes a copy with all bits off.
+A use counts only when at least one occurrence bound by the lambda
+is marked. Keep both cut children for $\W$ as before. No other
+rule reads a bit. Write $(p,S)\Downarrow(n,w)$ for this marked
+run. The numbers add at a neutral list. A cut with child pairs
+$(n_r,w_r),(n_a,w_a)$ yields
+$(1+n_r+(1-e)n_a,1+w_r+w_a)$, where $e$ is the marked use bit.
+A lambda has exactly two rules. With no stack it enters the body.
+With a nonempty stack it must contract. In particular an unmarked
+lambda cannot head a successful run with any pending argument.
+
+\emph{Demand lemma.}
+For every ordinary trace starting with a head and stack, there
+exists a set of positions on that head and stack, called its
+demands, such that \emph{every} marking containing these positions
+on the same syntax permits a marked run with the original two
+numbers. Write $M$ for the number of demanded positions.
+Define $Q$ to count marked applications, lambdas that are marked or
+bind at least one marked occurrence (count each such lambda once),
+and marked free occurrences. On a stack add the measures of the
+arguments, counting each marked stack bit once in each measure.
+Unions are subadditive for both. A fragment with any mark has $Q\ge1$
+when measured on its own. We maintain
+\[
+                  Q\le2w,\qquad M\le w^2+2w.
+\]
+
+Prove this by induction on the given evaluation derivation.
+A bare variable demands nothing. At a variable with first stack
+argument $u$, take the disjoint demands for $u$ at the empty stack
+and the same variable with the tail. Leave the first stack bit
+unconstrained. The neutral rule works for either bit. Both measures
+add and $a^2+b^2\le(a+b)^2$. At an application move the first
+stack bit of the premise back to the application position, leaving
+its argument marks in place. This preserves both measures and
+any enlargement pushes forward to an enlargement of the premise.
+An unapplied lambda needs no bit. If the body has $j$ marked
+occurrences of its bound variable, $M$ stays fixed and $Q$ changes
+by $[j>0]-j\le0$. Lifting the body's run uses the empty-stack rule.
+
+At a contraction let $r,a$ now denote the two child counts $\W$,
+so $w=1+r+a$. Pull the residual demands back through substitution.
+Keep the demands outside inserted copies. For every inserted copy
+with any demand mark the pointer to it, namely the corresponding
+variable occurrence in the body. Undo the index shift on the
+copy's demands and take their union on the argument, together with
+its independent demands from the second child. If the binder was
+used, ensure that one occurrence is marked even when no copy was
+needed. Mark the lambda and its matching application
+(the first stack bit). An erased binder has no pointer in the body
+and no inserted copy in the residual. The two children then supply
+independent demands. At a used binder the chosen use remains
+marked under every enlargement. This ensures the right length
+equation even if the argument does no work.
+
+Here are the details of the accounting. Inserted copies are
+disjoint. Inside each copy, locally bound occurrences keep their
+binders. Its free occurrences stay free under the intervening
+binders, by capture avoidance. Hence at most $Q_r$ copies carry demands. Transferring their demands to the one argument
+costs at most their original total for each measure. New pointers
+all belong to the contracting lambda, already counted once in $Q$.
+Thus
+\[
+ Q\le Q_r+Q_a+2,\qquad M\le M_r+M_a+Q_r+3.
+\]
+The first right side is at most $2w$. The second is at most
+$r^2+2r+a^2+2a+2r+3\le w^2+2w$.
+To verify restoration, examine each position demanded by the
+residual. Outside a copy the corresponding body or tail bit
+is still present. Inside a copy the marked pointer receives the
+argument with the union of all requested bits, shifted back
+under the same binders. Thus the entire residual marking contains
+its demand set. A copy with no requested bit can be completely
+unmarked, because the residual induction hypothesis quantifies
+over \emph{all} supersets. This argument uses no assumption about
+the numerical cost of an individual copy. The argument's own
+demands are included in the union, so the second induction
+hypothesis also applies. The cut rule gives the stated pair.
+
+\emph{Compression.}
+Reserve fresh free heads of any required simple type. A passive
+piece stores either nothing or one term of arbitrary type, called
+its payload. A marked variable is retained. An unmarked variable
+stores nothing. Keep marked applications and lambdas. Keep also an
+unmarked lambda if it binds a marked occurrence. Remove any other
+lambda, lowering indices in the stored result. Its deleted binder
+has no remaining occurrence. At an unmarked application pass along
+a sole payload, or combine two payloads $s,t$ as $h\,s\,t$ with a
+fresh neutral head. Two empty pieces stay empty. At a retained
+constructor or the root, fill a passive piece to the required type
+using a fresh variable for an empty piece or $h\,s$ for a payload.
+Call a filled or retained term ready. A retained term already has the required type. These choices
+preserve typing, since each fresh head can have the indicated
+arguments and result.
+
+Charge zero for an empty piece and $|s|+3$ for a payload or retained
+term $s$. Combining two payloads adds their charges exactly.
+Filling costs at most the charge plus one in actual nodes.
+Retained variables cost four, retained applications at most six
+beyond their children, and retained lambdas at most five.
+A retained unmarked lambda can spend five more units from one
+marked occurrence that it binds. These occurrences are distinct.
+Thus the charge is at most $9M$ and the final size at most $9M+1$.
+
+\emph{Substitution lemma.}
+Write $p\sim v$ for the relation given by the construction rules,
+where $v$ is a retained term, an empty piece or a stored payload. It allows a passive result to remain stored or to be filled.
+It also allows an unmarked lambda to be kept even if its binder
+has no marked use. Only the size proof needs the economical choice.
+An enclosing bound variable occurs in the result exactly when
+it has a marked occurrence in the source. This follows by induction
+on the construction, since the neutral heads are fresh and lowering
+indices removes only an unused binder.
+
+If $b\sim t$ and $u\sim a$ are ready terms for a body and an
+argument, then $b[x:=u]\sim t[x:=a]$, using marked substitution
+on the left and ordinary substitution on the right. More generally
+replace a variable in an arbitrary stored piece, leaving an empty
+piece empty. Induct on the construction under the intervening
+binders. At a marked variable use the supplied filled argument. At an unmarked
+variable the completely unmarked copy can be stored empty or filled
+by the same free variable. Under a deleted binder, weakening the
+lowered payload recovers its previous indices, so substitution
+commutes with this deletion. At a retained binder weaken the
+argument and extend substitution by the new bound variable.
+At a passive combination the fresh head is fixed and substitution
+acts on each payload. Retained application is componentwise.
+
+\emph{Simulation lemma.}
+Suppose $(p,S)\Downarrow(n,w)$, $p\sim v$, and each stack
+entry is independently represented, with all marked entries
+filled to ready terms. For evaluation alone read an empty piece
+as a fresh variable and a stored $t$ as $h\,t$ with fresh $h$.
+Let $A$ be the longest initial segment of marked stack entries,
+and $B$ the remaining entries, including the first unmarked one
+if present. With $C$ the ordinary pair of trace costs on a head
+and stack, we have
+\[
+ C(v,A)+\sum_{a\in B}C(a,[])=(n,w).
+\]
+The sum counts positions, including repetitions. Existence of the
+evaluations on the left is part of the assertion.
+
+Induct on the marked run. At a variable all stack entries contribute
+separately, by the neutral rule and induction on the tail.
+For a marked application the pushed argument joins the initial
+segment, giving precisely the ordinary application rule. At an unmarked application the newly pushed
+entry ends the initial segment immediately. Function and argument
+are therefore priced separately, exactly as in the neutral
+combination. All later arguments are still independent. A removed
+lambda is unmarked, so the rule above forces an empty stack.
+Index shifting preserves both costs. A retained lambda at an
+empty stack simply enters its body. At a contraction the first
+argument belongs to $A$. The substitution lemma supplies a
+representation of the residual. Its evaluation has the remaining
+marked prefix, with the same suffix $B$ added once. The separate
+argument has empty stack. Apply induction to both children and
+the occurrence property to the use test. This proves the simulation at the empty
+stack and finishes the bound.
+\end{proof}
+
+\begin{spec}[Full spectrum]\label{test}
+For every $n\ge0$, the following finite procedure returns exactly
+the attainable $\W$ values at length $n$ in \emph{any} fixed
+context, allowing the result type to vary. It uses its own finite
+search context. Every accepted value has a closed witness.
+\begin{enumerate}
+\item For each integer $n\le w<2^n$, use the bound $b=b(w)$.
+List all types of height at most $b$ over one atom, counting an
+arrow as one plus the larger height. Supply one free variable of
+each listed type.
+\item Generate typed syntax of at most $b$ nodes, allowing binder
+types from this list. Retain $w$ if some generated term has
+trace length $n$ and unpruned cost $w$. Start with fuel $w$. Only descent
+to a cut's residual spends a unit. Reject a run attempting a cut
+with no fuel left.
+\end{enumerate}
+\end{spec}
+\begin{proof}
+All searches are finite. Between contractions the total size of
+head and stack strictly decreases on each recursive call. At a
+contraction spend one unit of fuel on the residual. The separate
+argument already has smaller size. The budget suffices because
+the entire desired trace contains $w$ cuts.
+
+For completeness use Theorem~\ref{small}. Identify all atomic types
+if there are several. This preserves typability. In the typing collect
+each arrow type inspected at a lambda or application. There are
+at most $b$ distinct entries. Recursively keep a type's outer arrow
+only for entries on this list, replacing other types by the atom.
+Equal types change together and every required arrow survives.
+On any retained branch the original types strictly decrease in
+height, giving height at most $b$. Rename free variables by their
+new types in the search context. A type-preserving map of free
+names may identify several variables. It preserves the trace by
+induction on evaluation. Under a lambda extend the map by fixing
+the new binder and shifting all free images past it. No free name
+can become a use of that binder. Substitution commutes with this
+lifted map by structural induction, so the two cut children retain
+their traces and the use bit is unchanged. Application and neutral
+lists simply map the arguments. Thus the finite list includes a
+witness. Conversely every accepted term is typed and has the two
+required numbers. Abstracting all its free positions preserves
+both numbers and makes it available in any context. Apply
+Theorem~\ref{bound} for the range and Corollary~\ref{profiles}
+for all other budgets.
+\end{proof}
+
+\paragraph{Running the test.}
+The Lean function \texttt{Spectrum.spectrum} uses the upper formula,
+the gap and explicit witnesses before starting the finite search.
+Erasing a fresh normal argument sends $(n,w)$ to $(n+1,w+1)$.
+An identity sends it to $(n+1,2w+1)$. Starting at $(0,0)$,
+these rules and the lower endpoint of Theorem~\ref{lower}
+give every lower-half entry through length five. The full lists
+at lengths four and five are
+\[
+ \{4,5,6,7,8,9,11,15\},\qquad
+ \{5,6,\ldots,17,19,23,31\}.
+\]
+The general search space is large even for small inputs. A fast arithmetic description of the entire
+lower half remains open. The small cases also warn against simple
+digit tests. For example $P=15$ has four binary ones, yet the
+tripling witness above needs only five steps. A rule requiring
+$\lfloor\log_2 P\rfloor$ plus the number of ones minus one
+would require six.
+
 
 \section{A comparison lower bound independent of traces}
 Use unannotated simply typable terms (Curry syntax) with ordinary
@@ -736,6 +1054,7 @@ compositional summary determining the rank must distinguish these
 vectors, even though all are normal.
 \end{proof}
 
+\newpage
 \begin{prop}\label{mixed}
 The unpruned mass, counting one per cut and one per argument at a
 variable head, strictly decreases under full $\beta\eta$ contraction.
@@ -761,7 +1080,8 @@ an additional argument for recursor steps.
 \paragraph{Verification and scope.}
 The accompanying Lean development proves trace existence and uniqueness,
 descent, attainment, the equality criteria, the upper half of the spectrum,
-profile equality, optimality,
+the sharp gap below half, the small witness bound, the full spectrum
+test, profile equality, optimality,
 mixed descent, and a concrete wrapper normal form with the algebra's count. It proves passive
 selection, typed amplification, type trimming, the source bound and the
 numerical separation for ranks satisfying the growth condition. It also

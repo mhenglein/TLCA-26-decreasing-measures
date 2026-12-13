@@ -6,3 +6,4 @@ import FrontierResearch.Sweep
 import FrontierResearch.Compact
 import FrontierResearch.Profiles
 import FrontierResearch.Upper
+import FrontierResearch.Spectrum
