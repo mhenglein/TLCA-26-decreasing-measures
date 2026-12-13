@@ -1,40 +1,9 @@
-# The research problem
+# TLCA 26. How simple can a termination measure be?
 
-Replace this placeholder before starting substantive work. Keep definitions and
-scope precise enough that two researchers can test the same statement.
+[The question](https://tlca.di.unito.it/opltlca/opltlcasu33.html) is attributed to Gödel and was submitted by Henk Barendregt in 2014. It leaves “easy” open.
 
-## Exact question
+For every finite, possibly open simply typed lambda term M, seek a history-independent ordinal rank strictly decreasing along **every** single beta contraction. Allow reduction under lambdas and on either side of application. Substitution avoids capture. Types are generated from atoms by arrows. Determine what simplicity can mean and prove significant constructions, sharp bounds or obstructions. A proof of termination must construct its rank without assuming termination.
 
-What must be proved, refuted, decided, constructed, or measured?
+L(M) is the maximum number of full beta steps from M, once existence is proved. W(M) is the final number of wrappers from Barenbaum and Sottile, FSCD 2023, Definition 12. Test L ≤ W ≤ 2^L - 1, both equalities and the family Iⁿx. Compare precise notions of evaluation cost, output size, comparison, proof, ordinal strength, composition and history. Distinguish extensions to beta-eta or System T from the core problem.
 
-## Input and semantics
-
-Define the input objects, constructors, notation, domains, and boundary cases.
-State the quantifiers. If values can be finite, regular, infinite, partial, or
-unbounded, say which cases are included.
-
-## Intended conclusion
-
-State the strongest desired result and the weakest useful result. Explain what a
-restricted theorem, counterexample, lower bound, or negative result would add to
-the general problem.
-
-## Existing knowledge
-
-Link prior results, exact theorem identifiers, and source files. Map imported
-hypotheses to the objects in this problem. Leave any unproved transfer as an
-explicit obligation.
-
-## Candidate routes
-
-For each route, name its approach ID after creation, core construction, main
-assumption, likely failure mode, and the observation that would change the
-route. Keep decidability, hardness, undecidability, and structural routes live
-until evidence narrows them.
-
-## First investigation
-
-Choose the smallest discriminating question. Give the input family or proof
-obligation, bounds, independent checker, acceptable outcomes, and the next move
-for each outcome. A bounded negative result is `UNKNOWN` unless completeness is
-proved.
+Keep literature, independent reconstructions, candidate original results, formal statements and open questions separate. A bounded search is evidence only.
