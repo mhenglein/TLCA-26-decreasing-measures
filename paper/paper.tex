@@ -442,13 +442,32 @@ indices for bound occurrences. Entering a binder fixes the new index
 zero and shifts the old images. By structural induction this encoding
 commutes with substitution. The wrapper case substitutes independently
 on both sides. Erasure preserves the exposed-lambda test and all counts.
-Replacing every atom by one base type preserves heights. Thus each
-annotated $S_d$ at a bound $d$ encodes a pass in the formal relation
-$\mathsf{Pass}(d-1)$. Variables, lambdas and saves follow their own
-clauses, a blocked or lower-degree operator uses the ordinary
-application clause, and the remaining case uses the contraction
-clause above. Iteration supplies a formal sweep.
-The converse needed here concerns \emph{numbers}. Every completed
+Replacing every atom by one base type preserves heights.
+
+\par\smallskip\noindent\textbf{Sweep correspondence.}
+Fix a typing of a memory term $t$ with redex degrees at most $d>0$.
+Using that derivation, $\mathsf{Pass}(d-1)$ relates the encoding of
+$t$ to $v$ if and only if $v$ encodes $S_d(t)$ of
+\cite[Def.~5]{bs}.
+
+The relation follows the source typing rules. It fixes variables,
+descends under a lambda in the extended context and relates both
+children of a save, with arbitrary type for the stored child.
+For $f\,u$ first relate the children to $f',u'$. Keep $f'\,u'$
+if the \emph{original} $f$ was blocked or its type height was below
+$d$. If $f$ was exposed at height $d$, require
+$f'=(\lambda x.b')P'$ and return $b'[x:=u']\{u'\}P'$.
+
+Prove both directions by structural induction. Variables, lambdas
+and saves agree directly, preserving the order of the list.
+At applications the guards are disjoint and exhaustive under the
+degree bound. In the first case even a newly exposed lambda is left
+in place. In the second the lambda and save clauses force the
+displayed shape of $f'$, with the swept body and list. Substitution
+commutes with the encoding, so the outputs agree in this case too.
+
+Iterating with the induced typings supplies a formal sweep.
+The converse for arbitrary sweeps concerns \emph{numbers}. Every completed
 relational sweep, even if it chooses another typing or higher initial
 bound, is reachable and normal by the same induction. Uniqueness
 forces the annotated count. Neither direction requires closing the
@@ -836,11 +855,17 @@ independent demands. At a used binder the chosen use remains
 marked under every enlargement. This ensures the right length
 equation even if the argument does no work.
 
-Here are the details of the accounting. Inserted copies are
-disjoint. Inside each copy, locally bound occurrences keep their
-binders. Its free occurrences stay free under the intervening
-binders, by capture avoidance. Hence at most $Q_r$ copies carry demands. Transferring their demands to the one argument
-costs at most their original total for each measure. New pointers
+To count the pointers, consider the residual head $b[x\Leftarrow u]$.
+Choose one demanded mark in each copy that has any. A marked
+application or lambda counts itself in $Q_r$. A variable free in
+the copy stays free in this head by capture avoidance and counts
+itself. A locally bound variable counts its binder inside the copy.
+These items are distinct because the copies are disjoint. Thus at
+most $Q_r$ copies need pointers. The unchanged tail $S$ contributes
+its bits once, outside all copies. Any bit demanded on a stack entry
+pushed later inside a copy has already been pulled back to its
+application by induction. Transferring the copies' demands to the
+one argument costs at most their original total for each measure. New pointers
 all belong to the contracting lambda, already counted once in $Q$.
 Thus
 \[
@@ -932,12 +957,13 @@ the free heads. Then
         b[x\Leftarrow u]\ \sim_X\ v[x:=t].
 \]
 Substitution on a piece keeps its tag and acts on its payload, if any.
-The claim holds also under extra binders fresh for the argument.
-Indeed a representation can be weakened by such names, by induction
-on its rules after making all auxiliary heads fresh for the new names.
+Before descending, rename each intervening binder fresh for the
+argument, its representation and all free heads. The claim holds
+under these extra binders. Indeed a representation can be weakened
+by such names, by induction on its rules.
 
 First, $u^\circ$ can represent the empty piece or a ready free
-variable chosen from the reserve. This follows by structural induction:
+variable chosen from the reserve. For a structural induction,
 use the empty seal at variables, merge empty children at applications,
 and delete every lambda over an empty body representation. At the
 last seal either choice is available. Now induct on $b\sim v$.
@@ -976,7 +1002,10 @@ variable rule for $E$ after pushing the old spine. Conversely,
 inverting that rule recovers all those evaluations from an evaluation
 of the whole neutral term. Thus the standalone cost of a piece
 equals zero or its payload cost, by inversion also for $h\,t$.
-A sealing always has a neutral reading and merging sums the costs.
+In particular the four possible seals $\bot,\langle h\rangle,
+[t],\langle h\,t\rangle$ read as $h,h,h\,t,h\,t$ respectively,
+up to the choice of head. Each reading is neutral even when $t$
+is a lambda. Merging adds the payload costs by the same rule.
 Induct on the marked derivation, with arbitrary representations.
 \begin{itemize}
 \item A variable has a neutral reading of cost zero. At empty stack
@@ -986,11 +1015,22 @@ recover the standalone costs of the entire tail. Regroup the
 new initial segment at the neutral head.
 \item At $@^1$, the first argument pushed is ready and extends the
 initial segment. The ordinary application rule restores the stated
-equation. At $@^0$, the first bit pushed is zero. The induction
-hypothesis therefore gives separate costs for the function, argument
-and every old stack entry. Merge and seal the first two. The reading
-is neutral, so appending the old initial segment adds precisely its
-separate costs, leaving the old suffix unchanged.
+equation.
+\item At $@^0$, follow the head path in a successful derivation of
+$B(f,(0,u)::S)$. An application pushes a newer entry. At a cut
+follow the residual child, which can remove only a newer entry
+with bit one. The zero entry persists, so the empty-stack lambda
+rule cannot apply. Finiteness forces a variable head before this
+entry can be consumed. Erasing bits in marked substitution gives
+ordinary substitution, so these are also the head steps of $f$
+with the pending argument $u$ left untouched.
+
+The marked prefix of the premise is empty. Induction therefore
+gives separate costs for $f$, $u$ and every old stack entry.
+The representation rule requires us to merge and \emph{seal}
+the first two payloads. Only the resulting neutral reading receives
+the old initial segment. Appending it adds the separate costs of
+its arguments, leaving the old suffix unchanged.
 \item At empty stack a retained lambda uses the ordinary body rule.
 A deleted lambda uses the body induction, followed by the sealing
 identity. The discarded binder does not occur in the payload.
@@ -1181,8 +1221,11 @@ and either a variable position, a binder type index or no label
 per node. One can enumerate these words and reject malformed or
 ill-typed ones. Type trees at the leaves have size at most $2^{b+1}$,
 and each lambda adds at most one such tree and an arrow to its
-body's output type. For evaluation put $H=(b+1)^{2^w}$.
-At total syntax size $q$, a residual call has size at most $q^2$
+body's output type. For evaluation put
+\[
+ q(t,S)=|t|+\sum_{u\in S}|u|,\qquad H=(b+1)^{2^w},
+\]
+counting each stack position. From size $q$ a residual call has size at most $q^2$
 by counting the copies in substitution. Thus $H$ bounds the size
 along every path. Cut the call tree at each residual edge.
 Each remaining component started at size $q$ has at most $2q-1$

@@ -22,6 +22,17 @@ The reader confirmed the common witness and ordering of the quantifiers. The ope
 
 The key qualification is the [source translation](../notes/sweep-map.md). Lean checks a mathematical encoding of the sweep relation. Matching the notation in the published definition to that relation is an argument on paper. The cost estimates, the external complexity result, the one-redex translation and the incomparability argument are also outside the kernel replay. See the [proof map](../formal/README.md).
 
+## Second reading and revisions
+
+The mathematical reader reconstructed the revised proof from the PDF alone. They recovered the residual-fuel bound and the doubly exponential estimate for the explicit search. They considered the paper reviewable and asked for three steps to be spelled out. The formal reader also checked the scope of substitution and the size used in the cost estimate.
+
+- Theorem 4 now states a two-way correspondence at a fixed typing for a single pass. Iteration with other valid typings gives the same count by confluence.
+- Theorem 6B assigns each demanded copy a distinct item inside that copy. It accounts separately for the unchanged stack. The substitution proof chooses intervening binders fresh for both the argument representation and the free heads.
+- At an unmarked application, a successful head computation must reach a variable without consuming the zero entry. The proof now lists the four seals. All four read as neutral, even if the merged payload is a lambda.
+- The cost bound now counts the head and every stack position explicitly. It is an estimate for the concrete enumeration algorithm.
+
+These local clarifications followed the second reading. They leave the formal statements and proofs unchanged.
+
 ## Evidence and limits
 
 The [reproduction guide](../docs/review.md) separates the theorem audit, executable examples, bounded experiments and paper build. [Issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15) records the exact integrated revision and verification. The [source search](../sources/README.md) is limited. Authorship, external review and [submission decisions](../docs/publication.md) remain separate.
