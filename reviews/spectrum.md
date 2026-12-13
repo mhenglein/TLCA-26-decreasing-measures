@@ -21,3 +21,10 @@ A second reviewer read the paper independently of Lean and of the code review. T
 - Theorem 6B now states the demand invariant for every larger marking of the same head and stack. The proof handles stack transfer, binding a marked occurrence, multiple copies, the erased case and preservation of the last use. A copy carrying no demand can lose all its marks by the induction hypothesis on the whole residual. This makes no claim that the copy originally cost zero.
 - The revised substitution and simulation lemmas specify which representations are ready for use and which arguments must be priced separately. The marked contraction rule requires both the head lambda and application bit. Thus an unmarked lambda can be entered only at an empty stack.
 - Theorem 6C distinguishes the finite search context from the target context. The proof explains why a map identifying free names does not capture variables or change a use bit. After a successful search, closing the witness preserves both numbers.
+
+The mathematical reader checked the revision at [4d21cc7](https://github.com/mhenglein/TLCA-26-decreasing-measures/commit/4d21cc742e7d73a2c30b9db3ffaa3f0452d32085). The gap argument and induction structure passed that reading. Two further clarifications followed.
+
+- For the demand set itself, $Q\le M$ by assigning a distinct marked position to every item counted in $Q$. The size argument charges $M$ directly. Only a marked variable can pay for two retained nodes, its own occurrence and its binder.
+- A map on free variables must avoid capture. The paper now specifies fresh binder names as well as the equivalent lifting rule used in Lean. Mapping a free $x$ to $z$ under a binder named $z$ without first renaming the binder would be unsound.
+
+The reader rechecked these two changes in the final source and confirmed that they resolve both objections. The Lean proofs are unchanged.

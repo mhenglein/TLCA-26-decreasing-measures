@@ -623,9 +623,8 @@ attains it. This size counts open syntax. The witness may use new
 free variables. It can have the original result type.
 \end{spec}
 \begin{proof}
-We give the two parts of the construction. The first traces the
-syntax needed for the computation. The second removes arbitrarily
-long stretches of irrelevant syntax while retaining a typing.
+We mark the syntax needed for the computation, then compress
+the rest while preserving typability.
 
 \emph{Marking.}
 Give each variable occurrence, application and lambda a bit.
@@ -644,17 +643,17 @@ With a nonempty stack it must contract. In particular an unmarked
 lambda cannot head a successful run with any pending argument.
 
 \emph{Demand lemma.}
-For every ordinary trace starting with a head and stack, there
-exists a set of positions on that head and stack, called its
-demands, such that \emph{every} marking containing these positions
-on the same syntax permits a marked run with the original two
-numbers. Write $M$ for the number of demanded positions.
-Define $Q$ to count marked applications, lambdas that are marked or
-bind at least one marked occurrence (count each such lambda once),
-and marked free occurrences. On a stack add the measures of the
-arguments, counting each marked stack bit once in each measure.
-Unions are subadditive for both. A fragment with any mark has $Q\ge1$
-when measured on its own. We maintain
+Each ordinary trace demands a set of positions on its initial head
+and stack. On the same syntax \emph{every} marking containing this
+set permits a marked run with the original two numbers.
+For the demands alone, let $M$ count all marks. Let $Q$ count
+marked applications, marked free occurrences and each lambda that
+is marked or binds a marked occurrence, once each. Sum over head
+and arguments, adding marked stack bits to both counts.
+Then $Q\le M$. Each item has its own mark or, for an unmarked
+lambda, a marked occurrence it binds. These positions are distinct.
+Both counts are subadditive under union. Any fragment with a mark
+has $Q\ge1$ on its own. We maintain
 \[
                   Q\le2w,\qquad M\le w^2+2w.
 \]
@@ -732,9 +731,10 @@ term $s$. Combining two payloads adds their charges exactly.
 Filling costs at most the charge plus one in actual nodes.
 Retained variables cost four, retained applications at most six
 beyond their children, and retained lambdas at most five.
-A retained unmarked lambda can spend five more units from one
-marked occurrence that it binds. These occurrences are distinct.
-Thus the charge is at most $9M$ and the final size at most $9M+1$.
+Charge each retained unmarked lambda to one marked occurrence
+it binds. Each mark then pays at most nine units, since only a
+variable mark can pay twice ($4+5$). The charge is at most $9M$
+and the final size at most $9M+1$.
 
 \emph{Substitution lemma.}
 Write $p\sim v$ for the relation given by the construction rules,
@@ -824,13 +824,14 @@ at most $b$ distinct entries. Recursively keep a type's outer arrow
 only for entries on this list, replacing other types by the atom.
 Equal types change together and every required arrow survives.
 On any retained branch the original types strictly decrease in
-height, giving height at most $b$. Rename free variables by their
-new types in the search context. A type-preserving map of free
-names may identify several variables. It preserves the trace by
-induction on evaluation. Under a lambda extend the map by fixing
-the new binder and shifting all free images past it. No free name
-can become a use of that binder. Substitution commutes with this
-lifted map by structural induction, so the two cut children retain
+height, giving height at most $b$. Map each free variable to the
+search variable of its new type. This map can identify variables.
+First rename all binders fresh for the image of the map.
+Equivalently, with de Bruijn indices lift the map under each lambda
+by fixing zero and shifting the old images past it. No free name
+can become a use of that binder. To prove trace preservation,
+induct on evaluation. Substitution commutes with the lifted map
+by structural induction, so the two cut children retain
 their traces and the use bit is unchanged. Application and neutral
 lists simply map the arguments. Thus the finite list includes a
 witness. Conversely every accepted term is typed and has the two
