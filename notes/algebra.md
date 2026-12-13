@@ -1,0 +1,5 @@
+# A001. A question from FSCD 2023, section 6
+
+The Haskell definitions at NachumDershowitz/SN_Haskell commit 82f21ead567f8884811d3326b55c93722cee0517 suggest equality, on the canonical environment, with the original W. Compare the non-exact measurement equations only. In particular, pay the whole argument plus one, whether used or erased.
+
+A scalar induction on the term is insufficient since function application inspects the functional component. Relate each semantic value to a raw term by the star equation and closure under renaming and application to any related argument. For a neutral term, use the canonical value at its actual cost. For an abstraction that receives an argument, the trace cost of every extended stack changes by exactly the saved argument cost plus one. This is exactly the type-recursive addition operation. Prove this assertion by induction on result type, then the fundamental lemma by induction on the typing derivation. Compare the resulting canonical star with the concrete wrapper normal form. No equality with Gandy's original assignment, Haskell runtime guarantee or first-discovery claim follows.
