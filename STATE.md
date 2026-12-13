@@ -6,6 +6,10 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 
 [Q003](research/questions/Q003.md) is resolved by [C014](research/claims/C014.md). Theorems 6A–6C give a uniform lower-half gap, a quadratic bound on witness size as a function of W, and a terminating test for every pair (L, W). The proof covers open and closed terms with a varying result type. Read the [Lean statement](formal/FrontierResearch/Spectrum.lean), [examples and failed shortcuts](notes/spectrum.md) and [independent reviews](reviews/spectrum.md). The general test can require enormous resources. We computed the complete lists through length five and selected length-six queries.
 
+## Review copy
+
+[Issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15) records the review package. The [formal statements](formal/FrontierResearch/Spectrum.lean#L375) now combine full β paths and relational memory sweeps on the same term. The proof of the translation from the published definition, and the running time estimate for the explicit search, are on paper. See [review findings](reviews/academic.md), [reproduction](docs/review.md) and [publication decisions](docs/publication.md). No external review or priority determination has occurred.
+
 ## Established and reconstructed
 
 - The longest β path and the original W are different. Both have prior constructions. We reconstructed the longest-path equations and W from a finite trace built without assuming full β termination. The formal transfer now covers the unrestricted memory relation, confluence and descending typed sweeps. The [priority map](sources/README.md) credits the prior exact measures.
@@ -18,7 +22,7 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 
 ## Verification and ownership
 
-Issue 1 coordinates integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. The integrator completed the full memory transfer on issue 5. [Issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) tracks independent reviews, exact combined revision and clean reproduction. See the [paper review and responses](reviews/paper.md) and the [follow-up on cost profiles](reviews/profiles.md). The integration record takes precedence over initial lane receipts. The [spectrum checks](notes/spectrum.md) include the complete decision procedure and an independent replay of small positive examples. The two registered experiments are deterministic and bounded. See [E001](experiments/records/E001.md) and [E002](experiments/records/E002.md).
+Issue 1 recorded the original integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. The integrator completed the full memory transfer on issue 5. [Issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) tracks independent reviews, exact combined revision and clean reproduction. See the [paper review and responses](reviews/paper.md) and the [follow-up on cost profiles](reviews/profiles.md). The integration record takes precedence over initial lane receipts. The [spectrum checks](notes/spectrum.md) include the complete decision procedure and an independent replay of small positive examples. The two registered experiments are deterministic and bounded. See [E001](experiments/records/E001.md) and [E002](experiments/records/E002.md).
 
 ## Required for every paper update
 

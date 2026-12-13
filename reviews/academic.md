@@ -1,0 +1,27 @@
+# Internal review for academic circulation
+
+The initial reading concerned [the published copy at 71a6ba4](https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/71a6ba493955c1325f175c3da22525cdc8aab41c/paper/paper.pdf). Two fresh AI readers worked independently. These are internal reviews. No external reviewer has been contacted.
+
+## First reading from the paper alone
+
+The mathematical reader saw only the original PDF. They reconstructed the chain from finite evaluation to maximum path length, wrapper count, the envelope, bounded witness, type trimming and a finite search. The reader found no numerical contradiction in the displayed spectra. They withheld a positive readiness verdict for that version. The main problems were the identification of the original measure and the compression proof. The following changes answer that reading.
+
+| Point raised | Revision |
+| --- | --- |
+| The link from the zero-budget count to the published measure depended on external definitions. | Sections 1 and 4 now define the wrapper syntax, count and simultaneous sweep. The proof relates annotated passes to the formal relation and uses the unique reachable normal form in the converse direction. |
+| The small-witness proof left key judgments implicit. | Theorem 6B gives inductive evaluation rules with bits on stack entries, specifies empty, stored and ready representations, and proves the occurrence, substitution and simulation properties by cases. The unmarked stack suffix contributes exactly once. |
+| The enumeration and role of fuel were underspecified. | Theorem 6C gives the generator, the two arguments of the termination order and the exact fuel rule. Only the residual spends fuel. Success requires checking both coordinates. The fuel is not a cap on the total work done. |
+| Moving between typing contexts needed justification. | The proof now distinguishes changing a typing from renaming raw syntax. It proves that lifting prevents capture and explains closure and weakening. Result type and size may change when closing a term. |
+| The source of the comparison lower bound needed a precise interface. | Theorem 7 now isolates the imported Boolean decision problem, the empty-context witnesses and the reduction convention. This is separate from the complexity of finding attainable counts. |
+
+## Independent reading of the formal statements
+
+The formal reader inspected the definitions and statements before comparing them with the text. The reader followed trace totality, descent, attainment, the full memory endpoint, confluence, the sweep relation, both numerical bands, the demand and compression bounds, and the finite search. A second check covered the [direct statements at c670b36](https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/FrontierResearch/Spectrum.lean#L375) and their audit entries.
+
+The reader confirmed the common witness and ordering of the quantifiers. The open size bound permits a new context. The construction can preserve a result type, while the closed existence theorem allows it to vary. The four direct theorems report only `Classical.choice`, `Quot.sound` and `propext`. The integrator separately ran the build and replay.
+
+The key qualification is the [source translation](../notes/sweep-map.md). Lean checks a mathematical encoding of the sweep relation. Matching the notation in the published definition to that relation is an argument on paper. The cost estimates, the external complexity result, the one-redex translation and the incomparability argument are also outside the kernel replay. See the [proof map](../formal/README.md).
+
+## Evidence and limits
+
+The [reproduction guide](../docs/review.md) separates the theorem audit, executable examples, bounded experiments and paper build. [Issue 15](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/15) records the exact integrated revision and verification. The [source search](../sources/README.md) is limited. Authorship, external review and [submission decisions](../docs/publication.md) remain separate.

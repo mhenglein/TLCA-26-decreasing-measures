@@ -345,10 +345,12 @@
         "formal/FrontierResearch/Finite.lean",
         "formal/FrontierResearch/Spectrum.lean",
         "paper/paper.tex",
-        "notes/spectrum.md"
+        "notes/spectrum.md",
+        "formal/SpectrumExamples.lean"
       ],
       "reviews": [
-        "reviews/spectrum.md"
+        "reviews/spectrum.md",
+        "reviews/academic.md"
       ]
     },
     {

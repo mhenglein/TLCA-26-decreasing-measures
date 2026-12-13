@@ -5,7 +5,7 @@
 \usepackage{xcolor}
 \definecolor{ink}{HTML}{154D69}
 \usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
-pdftitle={The price of hiding erasure in simply typed lambda terms},
+pdftitle={The wrapper-count spectrum of simply typed lambda terms},
 pdfauthor={TLCA 26 research project}]{hyperref}
 \newtheorem{thm}{Theorem}
 \newtheorem{lem}[thm]{Lemma}
@@ -20,62 +20,161 @@ pdfauthor={TLCA 26 research project}]{hyperref}
 \newcommand{\id}{\mathsf I}
 \newcommand{\tower}{\mathsf{TOWER}}
 \setlength{\emergencystretch}{2em}
-\title{\vspace{-12mm}The price of hiding erasure in\\ simply typed lambda terms}
+\title{\vspace{-12mm}The wrapper-count spectrum of\\ simply typed lambda terms}
 \author{TLCA 26 research project}
-\date{Working paper, 13 December 2026}
+\date{Working paper for review, 13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Four nested identities take four $\beta$-steps but leave fifteen wrappers
-in Barenbaum and Sottile's memory calculus. We prove that their count
-$\W$ is at most $2^L-1$, where $L$ is the longest reduction length.
-We characterize equality at both ends. At length $N\ge1$ exactly
-$N$ counts occur in the upper half of the range. They are
-$2^{N-1}+2^i-1$ for $0\le i<N$. We give an exact finite test for
-the entire spectrum. Every attainable pair $(L,\W)=(n,w)$
-has a typed witness of at most $9w^2+18w+1$ syntax nodes.
-We identify $\W$ with the
-canonical numerical component of the non-exact de Vrijer algebra
-presented by Dershowitz. If an observer can see argument use at the
-first $k$ contractions along each trace path, we give the pointwise least
-rank for a precise pruned observation. Its worst value at length $n$ is
-$\min(k,n)+2^{\max(n-k,0)}-1$. Independently, comparing two input
-terms by any natural rank of elementary growth in size and $L$ is
-$\tower$-hard even with just one initial redex. This applies to compact
-encodings when construction and comparison are charged together.
+Which values of Barenbaum and Sottile's original wrapper count can
+occur at a given longest $\beta$-reduction length? We prove that the
+entire spectrum is decidable. If length $n$ and count $w$ occur
+together, a possibly open term with at most $9w^2+18w+1$ syntax
+nodes realizes both. We trace the positions needed by the computation,
+compress the remaining syntax and bound the types needed for a finite
+search. Every accepted pair also has a closed witness when the result
+type may vary. The test is expensive. We give direct formulas for
+the entire upper half and a sharp gap just below it. At length six,
+counts 29 and 31 occur but 30 does not. Lean checks the spectrum
+theorems using full reduction paths and a formal version of the
+published memory sweeps.
 \end{abstract}
 
-\section{The question and the endpoints}
-We allow open terms, simple arrows over atoms and one capture-avoiding
-$\beta$-contraction anywhere, including under a binder. Size $|t|$ counts
-variable, application and abstraction nodes. A rank is a function of the
-term alone, strictly decreasing at every such step. We study natural ranks.
-The least possible one is the longest path length $L$, once termination is
-known. Defining it from the reduction tree would assume the very fact
-G\"odel's question seeks to prove \cite{tlca}.
-
-Gandy and de Vrijer used higher-order interpretations. De Vrijer already
-gave an exact measure \cite{vrijer}. Barenbaum and Sottile defined $\W$
-syntactically \cite{bs}. Sottile subsequently gave the two-identity
-example and proved that his modified measure $\widehat{\W}$ equals $L$
-\cite[Ch.~4, Thm.~4.2.33]{sottile}. The longest-path equations below
-are classical \cite[Prop.~3.26]{perp}. Our questions concern the
-original $\W$, intermediate information and comparison complexity.
-Our interpolation restricts access to use information on a trace.
-Its limit agrees numerically with Sottile's exact refinement. We
-do not identify the two procedures.
-
-\paragraph{A trace.}
-Read applications from the head with a list of pending arguments.
-An unapplied lambda contributes its body's trace. A variable with no
-arguments contributes $0$. A variable with arguments contributes their
-ordered list of traces, encoded by pairs ending in $0$. For
+\section{Which counts can occur?}\label{intro}
+Four nested identity functions take exactly four steps to normalize.
+A decreasing measure can assign the same term a value of fifteen.
+Which other values can that measure take at length four, or at any
+fixed length $n$? We study the sets
 \[
- t=(\lambda x.b)u\,\vec p,\quad r=b[x:=u]\,\vec p,
- \qquad e=\mathbf 1_{x\in\FV(b)},
+              S_n=\{\,\W(t): t\text{ simply typable},\ L(t)=n\,\}.
 \]
-form a cut with tag $e$ and children the traces of $r$ and $u$, in that
-order. This uses a fixed head computation, independent of the past of $t$.
+Here $L$ is the longest full $\beta$-reduction length and $\W$ is
+the original wrapper count of Barenbaum and Sottile
+\cite[Def.~12]{bs}. Both numbers must come from the \emph{same} term.
+No bound on input size, type height or number of variables is assumed.
+
+\paragraph{Main result (Theorems~\ref{gap}--\ref{test}).}
+There is a terminating test for $w\in S_n$ for all $n,w\in\nat$.
+It suffices to search open terms of size at most $b(w)=9w^2+18w+1$
+in a finite context constructed from $b(w)$. The answer is the
+same for closed terms and for terms in any fixed typing context,
+provided the result type may vary. The size bound applies before closing.
+We have $S_0=\{0\}$ and $S_n\subseteq[n,2^n-1]$. More precisely,
+\begin{align*}
+ S_n\cap[2^{n-1},2^n-1]&=\{2^{n-1}+2^i-1:0\le i<n\} &&(n\ge1),\\
+ S_{m+5}\cap[15\cdot2^m-1,16\cdot2^m-1]
+     &=\{15\cdot2^m-1,16\cdot2^m-1\} &&(m\ge0).
+\end{align*}
+At length six the lower interval is $[29,31]$ and only its endpoints
+occur. The upper interval gives $32,33,35,39,47,63$.
+
+\paragraph{Why a bound is needed.}
+Even at length zero, neutral terms can have arbitrarily many nodes.
+Enumerating source terms finds witnesses but gives no stopping rule for
+a missing count. We first compute both numbers on one finite tree. We
+then mark at most $w^2+2w$ positions needed to preserve that computation.
+Fresh variables replace the unused structure without introducing a redex.
+The marking argument is the main step in Theorem~\ref{small}. Theorem~\ref{test}
+bounds the remaining types and variables and gives the test and its cost.
+
+\subsection{Terms and the original measure}
+Types are built from atoms $o$ and arrows $A\to B$. Terms are variables,
+applications $t\,u$ and abstractions $\lambda x.t$, up to renaming
+of bound variables. Application associates to the left. We use the
+usual simple typing rules. A variable has its context type, application
+eliminates an arrow using an argument of its domain type, and abstraction
+introduces an arrow by discharging a variable. Size $|t|$ counts one
+node per variable occurrence, application and abstraction. It excludes
+types and the encoding of names. A step replaces $(\lambda x.b)u$
+by the capture-avoiding substitution $b[x:=u]$ anywhere, including
+under a lambda. We allow open terms. A normal term has no such redex.
+
+To compute $\W$, fix a typing. A wrapper $v\{u\}$ stores a term $u$
+of any type and has the type of $v$. A list $P$ of wrappers acts
+from left to right, so $v\{a\}\{b\}$ stores $a$ first. The memory
+rule, allowed in every child including stored terms, is
+\[
+             (\lambda x.b)P\,u\longrightarrow_m b[x:=u]\{u\}P .
+\]
+It saves a copy even when $x$ is used. The degree is the height of the
+abstraction type, with atoms at zero and arrows at one plus the larger
+child height. From the largest redex degree down to one, perform one
+sweep per degree. Recursively sweep all children, then apply the rule at
+an application exactly when the \emph{original} operator exposes a
+lambda of that degree after stripping its outer wrappers. Count every
+wrapper in the result, including those in saved terms. Theorem~\ref{match}
+proves that this number is independent of the typing.
+
+\paragraph{Example.}
+Let $\id=\lambda x.x$ at the needed type and
+$\id^{j+1}t=\id(\id^jt)$, with $\id^0t=t$. For $z:o$, the only positive
+degree in $\id(\id z)$ is one. The sweep first gives $z\{z\}$ inside.
+The outer cut substitutes this whole result and saves it again, giving
+\[
+               (z\{z\})\{z\{z\}\}.
+\]
+There are three wrappers. Either initial ordinary contraction gives
+$\id z$, so the longest path has two steps. More generally, each
+identity doubles the previous count and adds one. Four nested identities
+have length four and count fifteen. Replacing the outermost identity
+by an eraser $(\lambda x.z)$ gives length four and count eight.
+The other three identities can still be reduced before erasure.
+
+\subsection{Relation to prior work}
+G\"odel's question, submitted by Barendregt \cite{tlca}, asks for an
+easy ordinal assignment decreasing at every step. A natural rank is
+such an assignment into $\nat$, defined on terms independently of
+their reduction history. Its value must dominate every finite path
+length. Defining the rank by the height of the reduction tree would
+presuppose termination. We construct a finite evaluation without this
+assumption, then measure how far one particular rank can exceed $L$.
+
+Gandy's higher-type method \cite{gandy} predates de Vrijer's exact
+estimate and his simpler non-exact construction \cite{vrijer}.
+Dershowitz \cite{nd} presents a numerical interpretation with a
+Haskell implementation and a Rocq proof. Theorem~\ref{match}
+identifies its canonical numerical output with the original $\W$.
+The longest-path equations are classical
+\cite[Def.~3.25 and Prop.~3.26]{perp}. Barenbaum and Sottile
+\cite[Thm.~15]{bs} already proved strict descent of $\W$.
+They also constructed a separate multiset measure.
+Barenbaum, Ronchi Della Rocca and Sottile \cite[Sec.~4]{intersection}
+discuss exactness in the course of extending the approach to
+intersection types. Sottile \cite[Ch.~4]{sottile} gives the two-identity
+example and proves $\widehat{\W}=L$ for a \emph{modified} saving rule
+(Def.~4.2.20 and Thm.~4.2.33). For that rule the spectrum would
+be just $\{n\}$. Here we keep every save in the original definition.
+
+\paragraph{Road map.}
+Sections~\ref{trace}--\ref{transfer} derive the equations used for
+$L$ and $\W$. Sections~\ref{range} and \ref{whole} prove the spectrum
+results. We also study the effect of revealing some use information
+in the evaluation tree. Section~\ref{comparison} asks a separate
+complexity question about comparing two \emph{given} terms by a rank.
+Its hardness theorem does not concern membership in $S_n$.
+
+\section{A finite trace}\label{trace}
+Write $t\,\vec p$ for successive application to the terms of a list,
+the first entry being the next argument. A neutral term has a variable
+head. A trace is a finite tree made from $0$, ordered pairs and cuts
+with a bit. Write $E(t,S)$ for the trace at head $t$ with stack $S$.
+The following are inductive rules. Each right side must exist before
+it gives a derivation of the left side.
+\begin{align*}
+ E(x,[]) &= 0,&
+ E(x,u::S)&=(E(u,[]),E(x,S)),\\
+ E(\lambda x.b,[]) &= E(b,[]),&
+ E(f\,u,S)&=E(f,u::S),\\
+ E(\lambda x.b,u::S)&=
+   \operatorname{cut}_e(E(b[x:=u],S),E(u,[])),&
+ e&=\mathbf 1_{x\in\FV(b)} .
+\end{align*}
+We call the last rule a cut. For the term
+$(\lambda x.b)u\,\vec p$ its residual is $r=b[x:=u]\,\vec p$.
+Its two child traces are the traces of $r$ and $u$ at empty stack.
+The trace of a term means $E(t,[])$. A cut is used when $e=1$
+and erased when $e=0$. Traces ignore names, but the bit distinguishes
+a used binder from an unused one.
 
 \begin{lem}\label{exist}
 Every typable term has a unique finite trace.
@@ -247,31 +346,47 @@ Any natural rank must pay for this path. The decoder need not be
 compositional or computable.
 \end{proof}
 
-\section{Two calculations of the original count}
+\section{Two calculations of the original count}\label{transfer}
 \begin{thm}\label{match}
 $F_0(t)=\W(t)$. The same number is the canonical star value of the
 non-exact de Vrijer algebra in Dershowitz's presentation \cite{nd}.
 \end{thm}
 \begin{proof}
-A wrapper $t\{u\}$ stores a term of any type. For a list of wrappers $P$
-the memory rule is
+\emph{The sweep definition.}
+We spell out the passage from the annotated definition
+\cite[Defs.~1, 5, 12]{bs} to the unannotated traces. Work up to
+$\alpha$-equivalence. For memory terms (terms extended by wrappers)
+put
 \[
- (\lambda x.b)P\ u\longrightarrow_m b[x:=u]\{u\}P .
+ \#x=0,\quad \#(\lambda x.v)=\#v,\quad
+ \#(v\,u)=\#v+\#u,\quad \#(v\{u\})=1+\#v+\#u .
 \]
-It is compatible under every constructor. Definition 12 of \cite{bs}
-counts wrappers after simultaneous simplification by descending redex
-degree, the height of the abstraction type.
+A memory normal form has no subterm $(\lambda x.b)P\,u$, even in a
+stored argument. A wrapper binds no name. Substitution acts on both
+children. Call $f$ blocked if stripping its outer wrappers does not
+expose a lambda. The sweep $S_d$ for $d>0$ fixes variables, commutes
+with lambdas and wrappers, acts entrywise on lists and satisfies
+\[
+ S_d(f\,u)=
+ \begin{cases}
+ S_d(b)[x:=u']\{u'\}\,S_d(P)&
+       f=(\lambda x.b)P,\ \operatorname{ht}(\operatorname{type}(f))=d,\\
+ S_d(f)\,u'&\text{otherwise},
+ \end{cases}
+ \qquad u'=S_d(u).
+\]
+Use the operator type from the original derivation at that node.
+For maximum redex degree $D$ the definition is
+$\W(t)=\#S_1(\cdots S_D(t)\cdots)$, with the identity at $D=0$.
 
-We reconstruct the transfer from a reachable normal form to
-Definition 12 (cf.\ \cite[Props.~3, 4, 7]{bs}). Give atoms height zero
-and an arrow height one plus the maximum of its children's heights.
-A save $v\{w\}$ has the type of $v$. Call an operator blocked if
-removing the outer saves does not expose a lambda. For a term with
-all redex degrees at most $d>0$, sweep the children of each constructor
-and contract at an application precisely when its \emph{original}
-operator had an exposed lambda of type height $d$. An exposed lambda
-stays exposed. These contractions are reachable by compatibility and
-preserve typing by typed substitution, extended componentwise to saves.
+\emph{Reachability and normality.}
+Every sweep is reachable by memory steps. Induct on the syntax.
+The outer lambda and list of an exposed operator survive the
+recursive calls, so a root contraction after those calls gives
+exactly the displayed term. In the other cases use compatibility.
+Ordinary typed substitution preserves the result type. Its proof
+for a wrapper uses the two induction hypotheses and the result
+type of the first child. This supplies the typing for the next sweep.
 
 Induction proves that the result has all redex degrees below $d$ and
 that at result types of height at least $d$, blocked status is unchanged.
@@ -316,10 +431,30 @@ induction. This inserts one more normal save worth $1+F_0(u)$
 enlarged context. At a variable normalize each argument independently.
 The head remains blocked through all the saves and applications.
 With no argument at a lambda normalize the body and retain the outer
-saves. Starting with no saves proves the desired count. Confluence
-identifies this endpoint with the sweep result. A step can copy old
-wrappers, so counting steps of an arbitrary memory reduction would fail.
+saves. Starting with no saves gives a reachable normal form whose count is
+$F_0(t)$. Confluence identifies it with the swept form. Conversely
+every normal endpoint of the same source has this count. This argument
+compares endpoints, since a single memory step can copy old wrappers.
 
+\emph{Open terms and annotations.}
+To erase annotations, number free names once and use de Bruijn
+indices for bound occurrences. Entering a binder fixes the new index
+zero and shifts the old images. By structural induction this encoding
+commutes with substitution. The wrapper case substitutes independently
+on both sides. Erasure preserves the exposed-lambda test and all counts.
+Replacing every atom by one base type preserves heights. Thus each
+annotated $S_d$ at a bound $d$ encodes a pass in the formal relation
+$\mathsf{Pass}(d-1)$. Variables, lambdas and saves follow their own
+clauses, a blocked or lower-degree operator uses the ordinary
+application clause, and the remaining case uses the contraction
+clause above. Iteration supplies a formal sweep.
+The converse needed here concerns \emph{numbers}. Every completed
+relational sweep, even if it chooses another typing or higher initial
+bound, is reachable and normal by the same induction. Uniqueness
+forces the annotated count. Neither direction requires closing the
+source, and $F_0$ reads no type. This proves independence of typing.
+
+\emph{Numerical interpretation.}
 For the algebra take $D_o=\nat$ and
 $D_{A\to B}=(D_A\to D_B)\times\nat$. Star projects the number and
 application uses the function. Write $+_k$ for adding $k$ to the star
@@ -366,7 +501,7 @@ the comparison question in \cite[Sec.~6]{bs}.
 \end{proof}
 
 
-\section{Sharp bounds and equality}
+\section{Sharp bounds and equality}\label{range}
 \begin{thm}\label{bound}
 Put $B_k(n)=\min(k,n)+2^{\max(n-k,0)}-1$. For every $k$,
 \[
@@ -409,7 +544,9 @@ $[2^{N-1},2^N-1]$ are exactly
 \[
  \big\{2^{N-1}+2^i-1:0\le i<N\big\}.
 \]
-All occur on closed terms of order one. For $N\ge2$ the second
+All occur on closed terms using only types of order at most one
+(an atom has order zero and the order of $A\to B$ is the larger
+of one plus the order of $A$ and the order of $B$). For $N\ge2$ the second
 largest is $3\cdot2^{N-2}-1$.
 \end{thm}
 \begin{proof}
@@ -626,21 +763,34 @@ free variables. It can have the original result type.
 We mark the syntax needed for the computation, then compress
 the rest while preserving typability.
 
-\emph{Marking.}
-Give each variable occurrence, application and lambda a bit.
-An application pushes its bit with its argument. A contraction
-requires both the lambda and that application to be marked.
-When substituting, a marked occurrence takes the marked argument
-as supplied. An unmarked occurrence takes a copy with all bits off.
-A use counts only when at least one occurrence bound by the lambda
-is marked. Keep both cut children for $\W$ as before. No other
-rule reads a bit. Write $(p,S)\Downarrow(n,w)$ for this marked
-run. The numbers add at a neutral list. A cut with child pairs
-$(n_r,w_r),(n_a,w_a)$ yields
-$(1+n_r+(1-e)n_a,1+w_r+w_a)$, where $e$ is the marked use bit.
-A lambda has exactly two rules. With no stack it enters the body.
-With a nonempty stack it must contract. In particular an unmarked
-lambda cannot head a successful run with any pending argument.
+\emph{Marked evaluation.}
+A marking is a subset of the constructor positions of a term,
+distinguished by their paths from the root. We write $x^c$, $\lambda^c$
+and $@^c$ for a variable occurrence, lambda and application with bit
+$c\in\{0,1\}$. A stack entry $(c,u)$ adds one position for its bit.
+Sets are compared and united only on identical underlying syntax.
+Let $u^\circ$ clear every bit of $u$. In marked substitution
+$b[x\Leftarrow u]$, replace each free $x^1$ by $u$ and each free
+$x^0$ by $u^\circ$. Leave the other bits as they are and avoid capture.
+Write $e_x(b)$ for the presence of a free $x^1$ in $b$.
+
+Let $B(p,S)$ be the partial pair of numbers given by the following
+inductive rules. Addition of pairs is componentwise.
+\begin{align*}
+ B(x^c,[]) &= (0,0),\\
+ B(x^c,(a,u)::S)&= B(u,[])+B(x^c,S),\\
+ B(\lambda^c x.b,[]) &= B(b,[]),\\
+ B(f@^c u,S)&=B(f,(c,u)::S),\\
+ B(\lambda^1 x.b,(1,u)::S)&=
+ (1+n_r+(1-e_x(b))n_a,\ 1+w_r+w_a),
+\end{align*}
+where $(n_r,w_r)=B(b[x\Leftarrow u],S)$ and
+$(n_a,w_a)=B(u,[])$. There are no other rules. In particular,
+a lambda with pending arguments requires both the lambda bit and
+the first stack bit. Write $C(t,S)$ for the ordinary pair computed
+from $E(t,S)$ by the stabilized and zero-budget counts, in that order.
+At empty stack this is $(L(t),\W(t))$ by
+Theorems~\ref{descent} and \ref{match}.
 
 \emph{Demand lemma.}
 Each ordinary trace demands a set of positions on its initial head
@@ -710,87 +860,158 @@ the numerical cost of an individual copy. The argument's own
 demands are included in the union, so the second induction
 hypothesis also applies. The cut rule gives the stated pair.
 
-\emph{Compression.}
-Reserve fresh free heads of any required simple type. A passive
-piece stores either nothing or one term of arbitrary type, called
-its payload. A marked variable is retained. An unmarked variable
-stores nothing. Keep marked applications and lambdas. Keep also an
-unmarked lambda if it binds a marked occurrence. Remove any other
-lambda, lowering indices in the stored result. Its deleted binder
-has no remaining occurrence. At an unmarked application pass along
-a sole payload, or combine two payloads $s,t$ as $h\,s\,t$ with a
-fresh neutral head. Two empty pieces stay empty. At a retained
-constructor or the root, fill a passive piece to the required type
-using a fresh variable for an empty piece or $h\,s$ for a payload.
-Call a filled or retained term ready. A retained term already has the required type. These choices
-preserve typing, since each fresh head can have the indicated
-arguments and result.
+\emph{Representations.}
+We now compress the demanded marking itself. Use names to make the
+binding conditions explicit. Keep a set $X$ of enclosing binder names,
+all distinct, and an infinite reserve of free names disjoint from them.
+Rename binders fresh for all free names whenever needed.
+A piece is empty $\bot$, a stored term $[t]$, or a ready term
+$\langle t\rangle$. Its payload $\pi$ is empty for $\bot$ and $t$
+in either of the last two cases. The following two operations are
+relations, so the fresh free heads $h$ can be chosen at the types needed.
+\begin{itemize}
+\item Seal an empty payload as $\bot$ or $\langle h\rangle$.
+Seal $t$ as $[t]$ or $\langle h\,t\rangle$. A ready term can
+also be used as it stands without sealing it again.
+\item Merge two payloads by discarding empty ones. Two empty ones
+give empty, a single term stays as it is, and two terms $s,t$
+give $h\,s\,t$.
+\end{itemize}
+Write $p\sim_X v$ for the least relation given by these clauses.
+In the lambda clauses the premise for the body uses $X\cup\{x\}$.
+\begin{enumerate}
+\item $x^1$ gives $\langle x\rangle$. A free variable outside $X$
+may also be replaced by a free name outside $X$. The occurrence
+$x^0$ gives any sealing of empty.
+\item $f@^1u$ with ready representations $\langle s\rangle,\langle t\rangle$
+gives $\langle s\,t\rangle$. For $f@^0u$ take any representations
+of the children, merge their payloads and seal the result.
+\item $\lambda^c x.b$ with a ready body $\langle t\rangle$ gives
+$\langle\lambda x.t\rangle$. If $c=0$ we may instead take any
+representation of the body whose payload has no free $x$,
+discard the binder and seal that payload.
+\end{enumerate}
+For $x\in X$, $x$ occurs free in the payload exactly when $e_x(p)=1$.
+Indeed the variable rule has this property. Sealing and merging only
+insert heads outside $X$ and retain every existing payload occurrence.
+Application takes the union of free names, and keeping a lambda removes
+just its binder. The deletion premise excludes the removed binder
+from the payload already. This proves the assertion by induction.
 
-Charge zero for an empty piece and $|s|+3$ for a payload or retained
-term $s$. Combining two payloads adds their charges exactly.
-Filling costs at most the charge plus one in actual nodes.
-Retained variables cost four, retained applications at most six
-beyond their children, and retained lambdas at most five.
-Charge each retained unmarked lambda to one marked occurrence
-it binds. Each mark then pays at most nine units, since only a
-variable mark can pay twice ($4+5$). The charge is at most $9M$
-and the final size at most $9M+1$.
+\emph{Typing and size.}
+At each node choose an empty piece, a payload of some simple type,
+or a ready term of the required type. For a ready child use its term
+unchanged. To make an empty or stored piece ready at type $A$, choose
+$h:A$ or $h:B\to A$ for a payload of type $B$. To merge terms of
+types $B,D$ use $h:B\to D\to o$. Each new head gets its own free
+name. Thus application and retained abstraction type-check by the
+original rules. Keep exactly the marked lambdas and those binding
+marked occurrences. At a deleted binder the occurrence property
+lets us delete its unused assumption by induction on typing.
+In indices this lowers all references past that binder.
+At passive nodes always choose the empty or stored result until
+a retained parent or the root requires a ready term.
 
-\emph{Substitution lemma.}
-Write $p\sim v$ for the relation given by the construction rules,
-where $v$ is a retained term, an empty piece or a stored payload. It allows a passive result to remain stored or to be filled.
-It also allows an unmarked lambda to be kept even if its binder
-has no marked use. Only the size proof needs the economical choice.
-An enclosing bound variable occurs in the result exactly when
-it has a marked occurrence in the source. This follows by induction
-on the construction, since the neutral heads are fresh and lowering
-indices removes only an unused binder.
+Charge zero for empty and $|t|+3$ for either term piece. Merging two
+terms adds their charges exactly, since $h\,s\,t$ adds three nodes.
+Making a piece ready costs at most its charge plus one in actual nodes.
+A retained application therefore adds at most $1+1+1+3=6$ to its
+children's charges. A retained lambda adds at most five and a retained
+variable costs four. Charge each retained unmarked lambda to one
+marked occurrence it binds. Only a variable mark can pay twice
+($4+5$). Distinct binders cannot use the same occurrence.
+With $M$ marks this gives charge at most $9M$ and size at most
+$9M+1$ after filling the root. The result has the original type.
 
-If $b\sim t$ and $u\sim a$ are ready terms for a body and an
-argument, then $b[x:=u]\sim t[x:=a]$, using marked substitution
-on the left and ordinary substitution on the right. More generally
-replace a variable in an arbitrary stored piece, leaving an empty
-piece empty. Induct on the construction under the intervening
-binders. At a marked variable use the supplied filled argument. At an unmarked
-variable the completely unmarked copy can be stored empty or filled
-by the same free variable. Under a deleted binder, weakening the
-lowered payload recovers its previous indices, so substitution
-commutes with this deletion. At a retained binder weaken the
-argument and extend substitution by the new bound variable.
-At a passive combination the fresh head is fixed and substitution
-acts on each payload. Retained application is componentwise.
-
-\emph{Simulation lemma.}
-Suppose $(p,S)\Downarrow(n,w)$, $p\sim v$, and each stack
-entry is independently represented, with all marked entries
-filled to ready terms. For evaluation alone read an empty piece
-as a fresh variable and a stored $t$ as $h\,t$ with fresh $h$.
-Let $A$ be the longest initial segment of marked stack entries,
-and $B$ the remaining entries, including the first unmarked one
-if present. With $C$ the ordinary pair of trace costs on a head
-and stack, we have
+\emph{Substitution.}
+Use the full relation, including the option to retain an unmarked
+lambda. Suppose $b\sim_{X\cup\{x\}}v$ and
+$u\sim_X\langle t\rangle$, where $x$ is fresh for the argument and
+the free heads. Then
 \[
- C(v,A)+\sum_{a\in B}C(a,[])=(n,w).
+        b[x\Leftarrow u]\ \sim_X\ v[x:=t].
 \]
-The sum counts positions, including repetitions. Existence of the
-evaluations on the left is part of the assertion.
+Substitution on a piece keeps its tag and acts on its payload, if any.
+The claim holds also under extra binders fresh for the argument.
+Indeed a representation can be weakened by such names, by induction
+on its rules after making all auxiliary heads fresh for the new names.
 
-Induct on the marked run. At a variable all stack entries contribute
-separately, by the neutral rule and induction on the tail.
-For a marked application the pushed argument joins the initial
-segment, giving precisely the ordinary application rule. At an unmarked application the newly pushed
-entry ends the initial segment immediately. Function and argument
-are therefore priced separately, exactly as in the neutral
-combination. All later arguments are still independent. A removed
-lambda is unmarked, so the rule above forces an empty stack.
-Index shifting preserves both costs. A retained lambda at an
-empty stack simply enters its body. At a contraction the first
-argument belongs to $A$. The substitution lemma supplies a
-representation of the residual. Its evaluation has the remaining
-marked prefix, with the same suffix $B$ added once. The separate
-argument has empty stack. Apply induction to both children and
-the occurrence property to the use test. This proves the simulation at the empty
-stack and finishes the bound.
+First, $u^\circ$ can represent the empty piece or a ready free
+variable chosen from the reserve. This follows by structural induction:
+use the empty seal at variables, merge empty children at applications,
+and delete every lambda over an empty body representation. At the
+last seal either choice is available. Now induct on $b\sim v$.
+A marked $x$ gives precisely the ready argument. At an unmarked $x$
+the preceding fact reproduces the old seal of empty. Every other
+variable is unchanged, since no introduced name can be $x$.
+At a marked application substitute in both ready children. At an
+unmarked one substitute in the available payloads. Their presence
+does not change and all auxiliary heads are fixed, so the same
+merge and seal choices apply. Under a retained lambda first weaken
+the argument as above, then use the body induction and restore the
+lambda. Under a deleted lambda the payload lacked its bound name
+before substitution and the argument cannot introduce it. The
+same deletion and sealing are therefore valid. These are all clauses.
+
+\emph{Simulation.}
+For evaluation only, read $\bot,[t],\langle t\rangle$ as
+$h,h\,t,t$ respectively, written $|v|_{\rm ev}$. This use of a
+free head is unrelated to the size estimate. A stack representation
+keeps the bits and represents each argument separately, with a ready
+term required at every marked entry. Split the represented stack
+as $A\,B'$ where $A$ is the longest initial segment with all bits
+one. Write $\bar A$ for its list of ready terms. For any
+$p\sim_X v$ and such a representation of $S$, we claim
+\[
+ B(p,S)=C(|v|_{\rm ev},\bar A)
+       +\sum_{(c,z)\in B'} C(|z|_{\rm ev},[])
+ \quad\text{whenever the left side exists.}
+\]
+The sum is over positions. The claim includes existence of every
+ordinary evaluation on the right.
+
+For the proof note that a neutral head with an appended list adds
+the separate costs of the list entries. This follows from the
+variable rule for $E$ after pushing the old spine. Conversely,
+inverting that rule recovers all those evaluations from an evaluation
+of the whole neutral term. Thus the standalone cost of a piece
+equals zero or its payload cost, by inversion also for $h\,t$.
+A sealing always has a neutral reading and merging sums the costs.
+Induct on the marked derivation, with arbitrary representations.
+\begin{itemize}
+\item A variable has a neutral reading of cost zero. At empty stack
+this suffices. With a first entry, induction supplies its standalone
+cost. Apply induction on the tail and invert the neutral head to
+recover the standalone costs of the entire tail. Regroup the
+new initial segment at the neutral head.
+\item At $@^1$, the first argument pushed is ready and extends the
+initial segment. The ordinary application rule restores the stated
+equation. At $@^0$, the first bit pushed is zero. The induction
+hypothesis therefore gives separate costs for the function, argument
+and every old stack entry. Merge and seal the first two. The reading
+is neutral, so appending the old initial segment adds precisely its
+separate costs, leaving the old suffix unchanged.
+\item At empty stack a retained lambda uses the ordinary body rule.
+A deleted lambda uses the body induction, followed by the sealing
+identity. The discarded binder does not occur in the payload.
+With indices, undo its weakening by a left inverse renaming.
+\item With a nonempty stack only a marked lambda facing a marked
+entry can run. Both are represented by ready terms, say
+$\lambda x.s$ and $t$. Substitution gives the representation
+$\langle s[x:=t]\rangle$ of the residual head. The residual
+induction supplies an ordinary pair $(i,j)$ for that head with
+the remaining marked prefix, plus the unchanged suffix sum $(l,a)$.
+The separate argument induction gives $(i',j')$ for $t$.
+The occurrence property makes the two use bits equal to the same
+$e$. The ordinary cut plus the suffix costs
+\[
+          (1+i+(1-e)i',\,1+j+j')+(l,a).
+\]
+This is the marked rule with residual pair $(i+l,j+a)$.
+In particular the suffix is counted exactly once.
+\end{itemize}
+Use the ready root at empty stack. Its two coordinates are the given
+$n,w$, and the two size estimates give $9(w^2+2w)+1$.
 \end{proof}
 
 \begin{spec}[Full spectrum]\label{test}
@@ -811,43 +1032,123 @@ with no fuel left.
 \end{enumerate}
 \end{spec}
 \begin{proof}
-All searches are finite. Between contractions the total size of
-head and stack strictly decreases on each recursive call. At a
-contraction spend one unit of fuel on the residual. The separate
-argument already has smaller size. The budget suffices because
-the entire desired trace contains $w$ cuts.
+\emph{Generator.}
+Represent bound variables by their distances from their binders, with
+zero the nearest. Beyond them use the positions of the search context.
+Let $K_0=\{o\}$ and $K_{i+1}=\{o\}\cup\{A\to B:A,B\in K_i\}$.
+Fix a list $K$ of $K_b$, in the displayed recursive order, and start
+with context $\Delta$ listing these types once. Generate pairs of
+terms and types in context $\Gamma$ at allowance $s$. For $s=0$
+return the empty list. Otherwise include the following.
+\begin{enumerate}
+\item Include each context position with its type.
+\item For each $A\in K$, generate at $s-1$ in $A::\Gamma$.
+For each $(t,B)$ returned include $(\lambda.t,A\to B)$.
+\item Generate at $s-1$ in $\Gamma$. For each ordered pair
+$(f,A\to B),(u,A)$ returned, include $(f\,u,B)$ if
+$1+|f|+|u|\le s$.
+\end{enumerate}
+Start at $s=b$. Induction on $s$ proves typing and the size limit.
+Conversely every typing using this context and binder list within
+the size limit is generated. Its final rule determines the clause,
+and every immediate subterm fits $s-1$. Intermediate output types
+need not themselves be in $K$.
 
-For completeness use Theorem~\ref{small}. Identify all atomic types
-if there are several. This preserves typability. In the typing collect
-each arrow type inspected at a lambda or application. There are
-at most $b$ distinct entries. Recursively keep a type's outer arrow
-only for entries on this list, replacing other types by the atom.
-Equal types change together and every required arrow survives.
-On any retained branch the original types strictly decrease in
-height, giving height at most $b$. Map each free variable to the
-search variable of its new type. This map can identify variables.
-First rename all binders fresh for the image of the map.
-Equivalently, with de Bruijn indices lift the map under each lambda
-by fixing zero and shifting the old images past it. No free name
-can become a use of that binder. To prove trace preservation,
-induct on evaluation. Substitution commutes with the lifted map
-by structural induction, so the two cut children retain
-their traces and the use bit is unchanged. Application and neutral
-lists simply map the arguments. Thus the finite list includes a
-witness. Conversely every accepted term is typed and has the two
-required numbers. Abstracting all its free positions preserves
-both numbers and makes it available in any context. Apply
-Theorem~\ref{bound} for the range and Corollary~\ref{profiles}
-for all other budgets.
+\emph{Evaluator.}
+Compute $E_f(t,S)$ by the five rules of Section~\ref{trace}, with
+failure propagated from either premise. The variable, list, lambda
+at empty stack, and application rules pass the same $f$ to every
+premise. At the remaining rule use
+\[
+ E_f(\lambda x.b,u::S)=
+ \begin{cases}
+  \text{failure}& f=0,\\
+  \operatorname{cut}_e\big(E_{f-1}(b[x:=u],S),E_f(u,[])\big)& f>0 .
+ \end{cases}
+\]
+Here $e$ is the ordinary use bit. This is a depth allowance on
+residual calls. It is not a shared counter. Termination follows in
+lexicographic order on
+$(f, |t|+\sum_{u\in S}|u|)$. Pushing drops the application node.
+Entering a body drops the lambda. Each variable-list premise omits
+at least one node, and the separate cut argument omits the lambda.
+Only the residual can grow, and its first coordinate drops.
+
+Every successful result is the ordinary trace by induction on these
+calls. Conversely if an ordinary trace has at most $f$ cuts, the
+evaluator returns it. Induct on that trace derivation. Each
+non-spending premise has at most $f$ cuts, and the residual of a
+cut has at most $f-1$. In particular failure at fuel $w$ excludes
+a typed candidate of cost $w$. Success alone need not imply that
+the total number of cuts is at most $w$. We test both computed
+numbers for equality with $n,w$.
+
+\emph{Type trimming and completeness.}
+Start with the open witness from Theorem~\ref{small}.
+Let $D$ consist of all arrow types used as the conclusion of a
+lambda rule or the operator type of an application rule in its typing.
+There are at most $b$ entries. Define
+\[
+ \tau(T)=
+ \begin{cases}
+ \tau(A)\to\tau(B)&T=(A\to B)\in D,\\
+ o&\text{otherwise}.
+ \end{cases}
+\]
+Apply $\tau$ uniformly to the whole typing, including the context.
+Variables retain the assigned type after this change. In each
+lambda and application rule the required arrow survives by the
+choice of $D$ and the two new component types agree with the
+premises. This proves typability by induction. Each retained branch
+passes through distinct members of $D$ because the original type
+height strictly decreases. Hence every trimmed type has height at
+most $b$. The syntax is unchanged. Substitution acts only on that
+syntax, so trimming before or after a typed substitution gives
+the same raw term and the same use bits.
+
+Send each free variable to the position of its new type in $\Delta$.
+The map may identify names. Rename all binders fresh for its image,
+or lift the index map $\rho$ under each lambda by
+$\rho^+(0)=0$ and $\rho^+(i+1)=1+\rho(i)$. Typing is preserved by
+induction on the trimmed derivation. For capture-avoiding renaming
+of a body, $(b[x:=u])\rho=(b\rho^+)[x:=u\rho]$ in binder notation.
+At the substituted occurrence both sides give the renamed argument,
+other variables agree by lifting, application distributes, and
+under a lambda both maps lift once more. No old image can equal
+the new bound index. Thus the use bit agrees. Induction on $E$
+now preserves the entire trace. In particular the two premises
+at a cut are exactly the renamed residual and argument. Neither
+syntax size nor the binder types change. The generator therefore
+includes a successful candidate for each attainable pair.
+
+\emph{Soundness and closure.}
+Each acceptance gives a typed witness by the generator and evaluator
+lemmas. Bind all its finitely many free positions by successive
+unapplied lambdas, innermost position first. Each binder preserves
+the trace by the empty-stack rule. The result has no free positions.
+It admits the same typing in every other context by weakening and
+exchange, or by induction on typing since no variable occurrence
+can inspect the outer context. This may increase both size and type
+height. Finally Theorem~\ref{bound} gives the initial range, including
+$S_0=\{0\}$, and Corollary~\ref{profiles} transports the list to
+the other budgets.
 \end{proof}
 
 \paragraph{Running the test.}
-The Lean function \texttt{Spectrum.spectrum} uses the upper formula,
-the gap and explicit witnesses before starting the finite search.
+The Lean function \texttt{Spectrum.spectrum} filters the integers
+from $0$ to $2^n-1$. It first excludes values below $n$, uses
+Theorem~\ref{gap} at and above $2^{n-1}$ for $n>0$, rejects the
+interior of the gap in Theorem~\ref{lower}, then accepts any
+count in the following witness list. All undecided cases go to
+the finite search.
 Erasing a fresh normal argument sends $(n,w)$ to $(n+1,w+1)$.
 An identity sends it to $(n+1,2w+1)$. Starting at $(0,0)$,
-these rules and the lower endpoint of Theorem~\ref{lower}
-give every lower-half entry through length five. The full lists
+build the next list from the previous one by both rules, adding
+the lower endpoint of Theorem~\ref{lower} at each length at least five.
+For example, at length five the two maps on the length-four list
+cover every count from $5$ to $15$ except $14$. Tripling $P=5$
+supplies $14$. Combining with Theorem~\ref{gap} proves completeness
+here without the fallback. The full lists
 at lengths four and five are
 \[
  \{4,5,6,7,8,9,11,15\},\qquad
@@ -861,11 +1162,49 @@ $\lfloor\log_2 P\rfloor$ plus the number of ones minus one
 would require six.
 
 
-\section{A comparison lower bound independent of traces}
+\paragraph{Cost of the explicit search.}
+The cutoff is a bound on syntax, not on the running time of the
+decision procedure. Put $d_i=|K_i|$. Then $d_0=1$,
+$d_{i+1}=1+d_i^2$, so for $b\ge1$
+\[
+                 2^{2^{b-1}}\le d_b\le 2^{2^b-1}.
+\]
+Both estimates follow by induction from $d_i^2\le d_{i+1}\le2d_i^2$.
+Materializing the type list alone is already doubly exponential in
+$b$. For example $b(1)=28$. The shortcuts avoid this list for that
+query. This lower estimate is for the explicit generator only.
+
+Here is a coarse upper estimate for an implementation of the search
+with $n\le w$ and $b=b(w)$. At most $[4(d_b+b+1)]^{b+1}$ annotated
+trees need be considered. Use a prefix encoding with a constructor
+and either a variable position, a binder type index or no label
+per node. One can enumerate these words and reject malformed or
+ill-typed ones. Type trees at the leaves have size at most $2^{b+1}$,
+and each lambda adds at most one such tree and an arrow to its
+body's output type. For evaluation put $H=(b+1)^{2^w}$.
+At total syntax size $q$, a residual call has size at most $q^2$
+by counting the copies in substitution. Thus $H$ bounds the size
+along every path. Cut the call tree at each residual edge.
+Each remaining component started at size $q$ has at most $2q-1$
+calls. This follows by induction since unary calls decrease size
+and the two sizes at a variable split sum to $q$. Each component starts fewer than $2H$ further
+components, with at most $w$ such edges along a path. Hence there
+are at most $(2H+1)^{w+1}$ calls per candidate. Copying, index
+shifts and counting with binary integers take polynomial time in
+the total representation traversed. These bounds give time
+$2^{2^{O(w^2)}}$ for this direct implementation as $w$ grows.
+Here $w$ is the \emph{value} of the count. This is an ordinary
+algorithmic estimate, not a claim about optimal complexity or
+a verified cost model of the Lean runtime.
+
+\section{A comparison lower bound independent of traces}\label{comparison}
 Use unannotated simply typable terms (Curry syntax) with ordinary
 finite variable encodings. Let $E_0(x)=x$, $E_{k+1}(x)=2^{E_k(x)}$
-and $T_n=E_n(1)$. The complexity class $\tower$ allows time bounded
-by towers of elementary height. We use elementary many-one reductions,
+and $T_n=E_n(1)$. A function is elementary here if its
+running time is bounded by $E_j(p(s))$ for fixed $j$, input length
+$s$ and a polynomial $p$. The class $\tower$ consists of languages
+decidable in time $T_{E_j(p(s))}$ for some such $j,p$
+\cite[Sec.~1.1]{nguyen}. We use elementary many-one reductions,
 with a polynomial construction on the Curry Boolean instances.
 Typability is a promise, or can be checked by unification. Hardness means a reduction
 to the set of yes instances. The algorithmic lower bound applies to
@@ -884,8 +1223,15 @@ two parameters, by increasing $k,c$. For $L,\W$, unpruned mass and each fixed $F
 $\tower$-complete.
 \end{thm}
 \begin{proof}
-Start with the closed Boolean problem of Nguy\~{\^e}n
-\cite[Thm.~3.1]{nguyen}. Is $B:o\to o\to o$ convertible to true?
+We use the following external hardness theorem from Nguy\~{\^e}n
+\cite[Thm.~3.1 and Lem.~3.13]{nguyen}. Given a closed simply typed
+term $B:o\to o\to o$, it is $\tower$-hard to decide if $B$ is
+$\beta$-convertible to $\lambda x.\lambda y.x$. The cited reduction
+produces terms typable in the empty context even with the additional
+homogeneity and long-safety restrictions. Forgetting those restrictions
+keeps the input term and its answer. The only closed normal terms
+at this type are the two projections, since their bodies have atomic
+type in a context with two atomic variables.
 Put $t=B\,x\,y$ for fresh variables of type $o$. Its normal form
 is one of $x,y$ by canonical forms and confluence.
 
@@ -1055,7 +1401,6 @@ compositional summary determining the rank must distinguish these
 vectors, even though all are normal.
 \end{proof}
 
-\newpage
 \begin{prop}\label{mixed}
 The unpruned mass, counting one per cut and one per argument at a
 variable head, strictly decreases under full $\beta\eta$ contraction.
@@ -1078,40 +1423,93 @@ variable $f$, while the masses are one and zero. System T would need
 an additional argument for recursor steps.
 \end{proof}
 
-\paragraph{Verification and scope.}
-The accompanying Lean development proves trace existence and uniqueness,
-descent, attainment, the equality criteria, the upper half of the spectrum,
-the sharp gap below half, the small witness bound, the full spectrum
-test, profile equality, optimality,
-mixed descent, and a concrete wrapper normal form with the algebra's count. It proves passive
-selection, typed amplification, type trimming, the source bound and the
-numerical separation for ranks satisfying the growth condition. It also
-proves full memory confluence, typed relational sweeps and their size bound. The identification of published definitions
-with these relations, the Boolean source problem, the
-one-redex transformation, complexity and width are ordinary mathematics. These results do not settle all interpretations
-of TLCA 26. Codex agents developed the arguments, code and text.
-Internal agent review does not establish priority or external peer review.
+\section{Verification and limits}\label{verification}
+The \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/tree/c670b36ca9e0aff314ced235508169f96cb2a37a/formal}{Lean 4.33.1 development}
+uses raw terms with de Bruijn indices. Typing, full $\beta$ paths,
+evaluation and memory sweeps are separate inductive relations.
+The
+\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/FrontierResearch/Spectrum.lean}{main declarations}
+are in \texttt{FrontierResearch.Spectrum}.
+The theorem \texttt{attainable\_iff} states, for every context
+$\Gamma$ and all natural $n,w$,
+\[
+ w\in\mathsf{spectrum}\ n\ \iff\
+ \exists t\,A,\quad \mathsf{Has}\ \Gamma\,t\,A\ \land\
+ \mathsf{Longest}\ t\,n\ \land\ \mathsf{WValue}\ t\,w.
+\]
+Here \texttt{Longest} includes an attaining path and an upper bound
+on every path. \texttt{WValue} requires a completed typed sweep and
+its wrapper count. The theorem \texttt{coordinates} connects the
+same two predicates on a given typed term to its trace.
+The theorem \texttt{small\_iff} gives the open size cutoff for the
+Boolean test, and \texttt{closed\_pair\_iff} gives a closed witness
+with those two numbers. The stronger construction \texttt{small}
+preserves the original result type before closure. From the
+\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/c670b36ca9e0aff314ced235508169f96cb2a37a/formal/SpectrumExamples.lean}{example file}
+one can check the statements and execute the displayed lists.
 
-\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\paragraph{Scope of the checks.}
+Lean also checks existence, descent, attainment, the observation and
+profile results, the equality tests and gaps, confluence and the
+numerical algebra identity. It checks the selection, amplification,
+source bound and numerical separation used in Theorem~\ref{hard},
+and the mixed descent of Proposition~\ref{mixed}.
+The correspondence between the published annotated sweeps and the
+formal relation in Theorem~\ref{match} is an ordinary mathematical
+argument. So are the comparison with published code, the running
+time estimates, the one-redex construction and the width argument.
+We import Boolean hardness from \cite{nguyen}. The proof audit
+reports only propositional extensionality, quotient soundness and
+classical choice across the public theorems.
+The Lean kernel, standard environment and toolchain remain trusted.
+
+The proof gives a decision procedure for the original count. A
+practical arithmetic description of the lower half, an optimal
+witness bound and comparison without the growth hypothesis remain
+open. The result does not select a unique meaning of simplicity in
+TLCA~26. Neither arithmetic optimality nor chronological priority
+is assumed in any proof.
+
+\paragraph{Provenance.}
+The project name identifies this review copy. Codex agents developed
+the mathematical arguments, Lean proofs, experiments and manuscript.
+Separate AI readers checked the exposition and the formal statements.
+These internal checks are distinct from external peer review.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{3pt}
 \bibitem{tlca} H. Barendregt, submitter.
-\href{https://tlca.di.unito.it/opltlca/opltlcasu33.html}{TLCA Problem 26}, 2014.
-\bibitem{vrijer} R. de Vrijer. Exactly estimating functionals and strong
-normalization. \emph{Indagationes Mathematicae} 49, 479--493, 1987.
+\href{https://tlca.di.unito.it/opltlca/opltlcasu33.html}{TLCA Problem 26},
+attributed to K. G\"odel, 2014.
+\bibitem{gandy} R. O. Gandy. Proofs of strong normalization.
+In J. P. Seldin and J. R. Hindley, editors, \emph{To H. B. Curry:
+Essays on Combinatory Logic, Lambda Calculus and Formalism},
+457--477. Academic Press, 1980.
+\bibitem{vrijer} R. de Vrijer.
+\href{https://doi.org/10.1016/1385-7258(87)90012-6}{Exactly estimating
+functionals and strong normalization}.
+\emph{Indagationes Mathematicae (Proceedings)} 90(4), 479--493, 1987.
 \bibitem{perp} F. van Raamsdonk, P. Severi, M. H. S{\o}rensen and H. Xi.
-Perpetual reductions in lambda-calculus.
-\emph{Information and Computation} 149, 173--225, 1999.
+\href{https://doi.org/10.1006/inco.1998.2750}{Perpetual reductions in
+$\lambda$-calculus}. \emph{Information and Computation} 149(2), 173--225, 1999.
 \bibitem{bs} P. Barenbaum and C. Sottile.
 \href{https://doi.org/10.4230/LIPIcs.FSCD.2023.11}{Two decreasing measures
-for simply typed lambda-terms}. FSCD 2023, article 11.
-\bibitem{sottile} C. Sottile.
+for simply typed $\lambda$-terms}. \emph{FSCD 2023}, LIPIcs 260, 11:1--11:19.
+\bibitem{intersection} P. Barenbaum, S. Ronchi Della Rocca and C. Sottile.
+\href{https://arxiv.org/abs/2503.09831}{Strong normalization through
+idempotent intersection types: a new syntactical approach}.
+\emph{MFPS 2025}, arXiv:2503.09831.
+\bibitem{sottile} C. F. Sottile.
 \href{https://cristiansottile.ar/sottile_phd-thesis.pdf}{Estrategias de prueba de
-normalizaci\'on fuerte en c\'alculos lambda tipados}. PhD thesis, UBA, 2026.
-\bibitem{nd} N. Dershowitz. De Vrijer's strong normalization in Haskell.
-\href{https://doi.org/10.29007/1flx}{LPAR 2026, 418--429}.
+normalizaci\'on fuerte en c\'alculos lambda tipados: Nuevas medidas decrecientes}.
+PhD thesis, Universidad de Buenos Aires, 2026.
+\bibitem{nd} N. Dershowitz.
+\href{https://easychair.org/publications/paper/lPRn}{de Vrijer's strong
+normalization in Haskell}. \emph{LPAR-26}, EPiC Series in Computing
+112, 418--429, 2026.
 \href{https://github.com/NachumDershowitz/SN_Haskell/tree/82f21ead567f8884811d3326b55c93722cee0517}{Measurement algebra and Rocq sources}.
 \bibitem{nguyen} L. T. D. Nguy\~{\^e}n.
 \href{https://lmcs.episciences.org/14215}{Simply typed convertibility
 is TOWER-complete even for safe lambda-terms}.
-\emph{LMCS} 20(3), 21, 2024.
+\emph{Logical Methods in Computer Science} 20(3), 21:1--21:15, 2024.
 \end{thebibliography}
 \end{document}

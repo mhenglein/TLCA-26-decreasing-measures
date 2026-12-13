@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: "Cite the exact working revision. Cite original mathematical sources separately."
-title: "TLCA 26. The price of hiding erasure in simply typed lambda terms"
+title: "The wrapper-count spectrum of simply typed lambda terms"
 type: software
+abstract: "Reproducible mathematical working paper and Lean proof of the wrapper-count spectrum at fixed longest beta length. The project label identifies this review copy."
 authors:
   - name: "TLCA 26 research project"
 repository-code: "https://github.com/mhenglein/TLCA-26-decreasing-measures"

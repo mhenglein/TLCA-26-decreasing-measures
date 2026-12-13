@@ -25,6 +25,19 @@ The code uses de Bruijn indices. A context maps indices to types. Every term use
 | [Compact](FrontierResearch/Compact.lean) | `constraints` and `compact` trim an existing typing. `path_cap` proves a tower bound from typability alone. `Probe.compare_typed` removes the separate source bound from the numerical separation theorem. |
 | [Mixed](FrontierResearch/Mixed.lean) | `Mixed.Step` adds η to full β. `Mixed.typed` starts a trace and `Mixed.all_steps` gives a strictly smaller one on every step, even without a further typing hypothesis on the reduct. |
 
+## Direct statements for the review copy
+
+The end of [Spectrum.lean](FrontierResearch/Spectrum.lean#L375) uses the actual full-path and sweep predicates together. The result type is quantified inside the existence statement. The context is a function assigning types to free indices. The terms have finite support.
+
+| Declaration | Exact scope |
+| --- | --- |
+| `Spectrum.coordinates` | For a given typed term and trace, `Longest t n ∧ WValue t w` holds exactly when the trace has length n and zero-budget cost w. |
+| `Spectrum.attainable_iff` | Membership in `spectrum n` means there is a term with both coordinates in any specified context, allowing the result type to vary. |
+| `Spectrum.small_iff` | A successful test is equivalent to an open witness of size at most $9w^2+18w+1$ in some context. The earlier `small` lemma also preserves the input result type. |
+| `Spectrum.closed_pair_iff` | The test is equivalent to one witness of empty free support with a single type valid in every context. No size bound is asserted after closure. |
+
+Run [SpectrumExamples.lean](SpectrumExamples.lean) separately after building the library. The [review guide](../docs/review.md) includes the expected outputs. The explicit search cost in Section 6 is an ordinary upper estimate for the algorithm described there.
+
 ## Trust boundary
 
 The [checker](../scripts/check_formal.py) verifies the Lean version, local import graph, package manifest, declaration inventory, source guardrails and exact reported axioms. The [audit file](AxiomAudit.lean) asks Lean for transitive dependencies. The [inventory](audit.json) lists each public theorem and its own allowed set. Only `propext`, `Quot.sound` and `Classical.choice` occur. Private helper dependencies propagate through uses. Kernel replay covers every local library module with `leanchecker`. Source scanning follows the repository's declaration style. It is a guardrail, not a parser for arbitrary Lean programs. The kernel, standard environment and installed tools remain trusted.

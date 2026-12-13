@@ -1,4 +1,4 @@
-# The price of hiding erasure in simply typed lambda terms
+# The wrapper-count spectrum of simply typed lambda terms
 
 [Read the working paper](paper.pdf) or [edit the LaTeX](paper.tex). The [source map](../sources/README.md) lists prior results and search limits. The [proof map](../formal/README.md) separates formal and ordinary results. This AI-assisted working paper has had internal review. External peer review and priority remain open.
 

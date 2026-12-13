@@ -1,45 +1,41 @@
-# TLCA 26. How simple can a termination measure be?
+# The wrapper-count spectrum of simply typed lambda terms
 
-[Read the working paper (PDF)](paper/paper.pdf) · [Edit the LaTeX](paper/paper.tex) · [Lean proof](formal/FrontierResearch/Spectrum.lean) · [Proof map](formal/README.md)
+[Read the paper (PDF)](paper/paper.pdf) · [Editable LaTeX](paper/paper.tex) · [Lean proof](formal/FrontierResearch/Spectrum.lean) · [Review and reproduction](docs/review.md)
 
-Gödel's [question, submitted by Henk Barendregt](https://tlca.di.unito.it/opltlca/opltlcasu33.html), asks for a simple rank that falls at every β step. We study how much a rank can overestimate the longest reduction length $L$.
+**Which wrapper counts can occur at a fixed longest β-reduction length?** For every pair of natural numbers $(n,w)$, a finite test decides whether a simply typed term has both $L=n$ and $W=w$. Every accepted pair has a closed witness if the result type can vary.
 
-**The full spectrum is decidable.** For every length $n$ and proposed count $w$, our [Lean test](formal/FrontierResearch/Spectrum.lean) decides whether any simply typed term has $L=n$ and $W=w$. Every accepted pair also occurs on a closed term. Here $W$ is [Barenbaum and Sottile's original wrapper count](https://doi.org/10.4230/LIPIcs.FSCD.2023.11). Earlier exact ranks include de Vrijer's and [Sottile's modified measure](https://cristiansottile.ar/sottile_phd-thesis.pdf).
+The question comes from [TLCA 26](https://tlca.di.unito.it/opltlca/opltlcasu33.html), posed by Gödel and submitted by Henk Barendregt. We study [Barenbaum and Sottile’s original wrapper count](https://doi.org/10.4230/LIPIcs.FSCD.2023.11). De Vrijer gave an exact estimate in 1987. [Sottile’s modified count](https://cristiansottile.ar/sottile_phd-thesis.pdf) also equals $L$. The original count can be much larger.
 
-## What is new?
+## Results
 
-- **Theorem 6A** gives a sharp gap below half the maximum of $W+1$. At length six, 29 and 31 occur as wrapper counts. **30 is impossible**.
-- **Theorems 6B and 6C** replace an unbounded search by a finite one. If $(n,w)$ occurs, some open witness has at most $9w^2+18w+1$ syntax nodes. The [full result](research/claims/C014.md) includes both directions and every observation budget.
-- For $n\ge 1$, exactly $n$ counts occur in the upper half. They are $2^{n-1}+2^i-1$ for $0\le i<n$. Together with the new results this gives the following complete examples.
+- **Complete test.** If $(n,w)$ occurs, an open witness of at most $9w^2+18w+1$ syntax nodes suffices. Theorems 6B and 6C prove this cutoff and bound the types needed for enumeration. [The Lean statement](formal/FrontierResearch/Spectrum.lean#L389) uses the same term for the longest path and the memory sweep.
+- **Sharp gaps.** For $n\ge 1$, the only counts from $2^{n-1}$ through $2^n-1$ are $2^{n-1}+2^i-1$ for $0\le i<n$. Theorem 6A proves a further gap just below this interval. At length six, **29 and 31 occur, and 30 is impossible**.
+- **Limits.** The list of types in the fallback alone grows doubly exponentially in the cutoff. A fast arithmetic description of the whole lower half remains open. The [cost of comparing two terms](research/claims/C008.md) is a separate question.
 
 | Longest length | All possible wrapper counts |
 | ---: | --- |
 | 0 | 0 |
+| 1 | 1 |
+| 2 | 2, 3 |
 | 3 | 3, 4, 5, 7 |
 | 4 | 4–9, 11, 15 |
 | 5 | 5–17, 19, 23, 31 |
 
-**What remains open?** The general search can be very large. A fast arithmetic classification of the lower half would be useful. The project also leaves open unrestricted comparison of compact ordinal codes and the broader meaning of “simple”. The [research state](STATE.md), [claims](research/INDEX.md) and [priority notes](sources/README.md) distinguish proofs, limits and prior work. This is AI-assisted research with internal review.
+## Check the result
 
-## How the measure changes
-
-Four nested identities take four steps and leave fifteen wrappers. At a contraction, the original measure counts an extra copy of the argument even when it survives. Our prices $F_k$ can see whether the binder is used at the first $k$ contractions along each trace path. They skip this extra copy on a visible use.
-
-For the precise observation in the paper, each $F_k$ is the least possible natural rank and strictly decreases at every β step. Its worst value is $\min(k,n)+2^{\max(n-k,0)}-1$. At length $n+k$, the possible $F_k$ values are exactly $k$ plus the possible $W$ values at length $n$. See [the proof of the translation](research/claims/C011.md) and the separate [comparison lower bound](research/claims/C008.md).
-
-## Reproduce
-
-Use Git, Python 3.12, Lean 4.33.1 and Lake in a clean checkout. No additional Python or Lean packages are required.
+With Git, Python 3.12.5 and Lean 4.33.1 with Lake, run from a clean checkout.
 
 ```sh
 output_root="$(mktemp -d)"
-python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
+LEAN_NUM_THREADS=2 python3.12 scripts/reproduce.py --formal --output "$output_root/verification"
 ```
 
-See the [quick examples](notes/spectrum.md), [experiment commands](experiments/README.md) and [axiom inventory](formal/audit.json). The audit covers 241 public theorems across 31 library modules.
-
-Build the PDF from the repository root with Tectonic 0.17.0. The [source](paper/paper.tex) contains the bibliography. See the [build notes](paper/README.md) for requirements.
+With Tectonic 0.17.0, rebuild the PDF from its self-contained source.
 
 ```sh
 SOURCE_DATE_EPOCH=1797173445 tectonic --untrusted paper/paper.tex
 ```
+
+See the [reproduction guide](docs/review.md), [executable examples](formal/SpectrumExamples.lean), [proof map](formal/README.md), [axiom inventory](formal/audit.json) and [internal review](reviews/academic.md). The project has 245 audited theorems in 31 library modules. The [source map](sources/README.md) records prior credit and limits on the priority search.
+
+This AI-assisted working paper has had internal review. External peer review and priority remain open. The [research state](STATE.md) and [registry](research/INDEX.md) cover the observation hierarchy, [later budgets](research/claims/C011.md), comparisons and remaining questions. The spectrum result addresses one precise part of TLCA 26.
