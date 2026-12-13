@@ -7,12 +7,13 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 - The longest β path and the original W are different. Both have prior constructions. We reconstructed the longest-path equations and W from a finite trace built without assuming full β termination. The formal transfer now covers the unrestricted memory relation, confluence and descending typed sweeps. The [priority map](sources/README.md) credits the prior exact measures.
 - The numerical interpretation in Dershowitz's presentation agrees with the unpruned cut count for every typing, including across different types. The [Lean review](reviews/lean.md) led to explicit derivation-independence and descent statements.
 - The hierarchy, exact upper and lower equality tests and pointwise optimality for the specified observation are proved in Lean. We also proved the second-largest value and a separate natural βη rank. See C001–C007.
+- [C011](research/claims/C011.md) transfers all attainable sequences of later costs to shorter terms in the same context. It gives the sharp gap at every budget. Finding the full original W spectrum remains open under Q003.
 - C008–C009 concern comparison and incomparability. Lean verifies selection, typing, amplification, type trimming, the source bound and the numerical gap under the rank growth condition. The complexity classification and application to normal vectors use ordinary proofs.
 - C010 is false. A memory step can duplicate existing wrappers. The [reduction review](reviews/reduction.md) records this and other failed shortcuts.
 
 ## Verification and ownership
 
-Issue 1 coordinates integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. The integrator completed the full memory transfer on issue 5. [Issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) tracks independent reviews, exact combined revision and clean reproduction. See the [paper review and responses](reviews/paper.md). The integration record takes precedence over initial lane receipts. The two experiments are deterministic and bounded. See [E001](experiments/records/E001.md) and [E002](experiments/records/E002.md).
+Issue 1 coordinates integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. The integrator completed the full memory transfer on issue 5. [Issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) tracks independent reviews, exact combined revision and clean reproduction. See the [paper review and responses](reviews/paper.md) and the [follow-up on cost profiles](reviews/profiles.md). The integration record takes precedence over initial lane receipts. The two experiments are deterministic and bounded. See [E001](experiments/records/E001.md) and [E002](experiments/records/E002.md).
 
 ## Required for every paper update
 

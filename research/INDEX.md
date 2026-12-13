@@ -60,6 +60,10 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: Which strategies realize exactly one new wrapper per contraction?
 
+- [C011: Exact translation of all later cost profiles](../research/claims/C011.md) (established)
+  - Owner: unassigned
+  - Next: Can one preserve the result type as well as the context?
+
 ## Experiments
 
 - [E001: Full beta graphs, memory sweeps and algebra](../experiments/records/E001.md) (completed)

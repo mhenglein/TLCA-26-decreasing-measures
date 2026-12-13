@@ -4,3 +4,4 @@ import FrontierResearch.Rigidity
 import FrontierResearch.Mixed
 import FrontierResearch.Sweep
 import FrontierResearch.Compact
+import FrontierResearch.Profiles

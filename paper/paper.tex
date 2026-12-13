@@ -10,6 +10,7 @@ pdfauthor={TLCA 26 research project}]{hyperref}
 \newtheorem{thm}{Theorem}
 \newtheorem{lem}[thm]{Lemma}
 \newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}{Corollary}
 \newcommand{\W}{\mathcal W}
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\nat}{\mathbb N}
@@ -454,6 +455,43 @@ keeps the argument, which explains the two eights.
 Sharing repeated subtraces can avoid building exponentially many equal
 copies in the first row. It does not change their multiplicities.
 
+\begin{cor}[All later budgets]\label{profiles}
+Fix a context $\Gamma$, allowing the result type to vary.
+For $n,k\ge0$ we have the equality of sets of sequences
+\[
+ \big\{(F_{j+k}(t))_{j\ge0}:L(t)=n+k\big\}
+ =\big\{(k+F_j(v))_{j\ge0}:L(v)=n\big\}.
+\]
+Both sets range over terms typable in $\Gamma$. In particular the
+attainable values of $F_k$ at length $n+k$ are precisely $k$ plus the
+attainable values of $\W$ at length $n$. For $n\ge2$ their second
+largest value is $k+3\cdot2^{n-2}-1$.
+\end{cor}
+\begin{proof}
+It suffices to remove one level from a term of positive length. We
+construct a single $v$ with $L(v)=L(t)-1$ and
+$F_j(v)=F_{j+1}(t)-1$ for all $j$. For any two terms $a,b$ use
+$J(a,b)=\lambda f.f\,a\,b$ with $f$ fresh of type
+$A\to B\to o$ for the two result types $A,B$. It adds lengths and
+adds costs at every budget.
+
+At a used head cut take its residual $r$. At an erased head cut take
+$J(r,u)$. The equations give both claims. Under an unapplied lambda
+recurse in the extended context and restore the binder. At a neutral
+head omit the arguments of length zero, which have zero cost.
+If $d>0$ arguments remain, recurse on each and combine their results
+using $J$. This has subtracted $d$ instead of one. Include $d-1$
+independent copies of $\id\,\id$ in the sum, each worth one at
+every budget. This proves the construction by structural induction
+and permits iteration. Conversely $\id^k v$ supplies the required
+sequence by the used-cut equation.
+
+Apply Theorem~\ref{gap} at $j=0$. Both witnesses can be closed by
+abstracting their free variable before adding the $k$ identities.
+For instance the top two values at length five and budget one are
+16 and 12. The full spectrum of $\W$ at general length remains open.
+\end{proof}
+
 \section{A comparison lower bound independent of traces}
 Use unannotated simply typable terms (Curry syntax) with ordinary
 finite variable encodings. Let $E_0(x)=x$, $E_{k+1}(x)=2^{E_k(x)}$
@@ -672,7 +710,8 @@ an additional argument for recursor steps.
 
 \paragraph{Verification and scope.}
 The accompanying Lean development proves trace existence and uniqueness,
-descent, attainment, the equality criteria, the second largest value, optimality,
+descent, attainment, the equality criteria, the second largest value, the
+profile equality, optimality,
 mixed descent, and a concrete wrapper normal form with the algebra's count. It proves passive
 selection, typed amplification, type trimming, the source bound and the
 numerical separation for ranks satisfying the growth condition. It also

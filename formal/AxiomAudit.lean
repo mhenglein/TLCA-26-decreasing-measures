@@ -215,3 +215,9 @@ import FrontierResearch
 #print axioms FrontierResearch.Wrappers.Ends.change
 #print axioms FrontierResearch.Wrappers.build
 #print axioms FrontierResearch.Wrappers.normal_form
+#print axioms FrontierResearch.Profiles.remove
+#print axioms FrontierResearch.Profiles.prefix_ids
+#print axioms FrontierResearch.Profiles.tails_iff
+#print axioms FrontierResearch.Profiles.spectrum_iff
+#print axioms FrontierResearch.Profiles.gap
+#print axioms FrontierResearch.Profiles.top_two
