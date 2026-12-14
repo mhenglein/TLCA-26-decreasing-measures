@@ -8,7 +8,7 @@ def filter? (n w : Nat) : Option Bool :=
   match quick n w with
   | some b => some b
   | none =>
-    if w < initial n then some true
+    if w < reach n then some true
     else if w+1 = 2^(n-2) then some true
     else if 2^(n-2) ≤ w then some (quarterTest (n-2) w)
     else if 63*2^n ≤ 256*(w+1) then
@@ -25,7 +25,7 @@ theorem filter_sound {n w v} (h : filter? n w = some v) : Spectrum.test n w = v 
     dsimp only at h
     split at h
     · rename_i k
-      exact ((attains_iff n w).mp (interval s (by omega) k)).trans (Option.some.inj h)
+      exact ((attains_iff n w).mp (reachable s (by omega) k)).trans (Option.some.inj h)
     split at h
     · rename_i k
       have a : Product n (w+1) := k.symm ▸ endpoint (n := n) (by omega)
@@ -48,7 +48,7 @@ theorem filter_sound {n w v} (h : filter? n w = some v) : Spectrum.test n w = v 
 
 /-- A precise upper bound on the remaining work, in W coordinates. -/
 theorem undecided {n w} (h : filter? n w = none) :
-    10 ≤ n ∧ initial n ≤ w ∧ 256*(w+1) < 63*2^n := by
+    10 ≤ n ∧ reach n ≤ w ∧ 256*(w+1) < 63*2^n := by
   unfold filter? at h
   cases g : quick n w with
   | some b => rw [g] at h; contradiction
@@ -65,9 +65,9 @@ theorem undecided {n w} (h : filter? n w = none) :
     split at h
     · contradiction
     by_cases y : n = 8
-    · subst n; have : initial 8 = 70 := rfl; omega
+    · subst n; have : reach 8 = 70 := rfl; omega
     by_cases y : n = 9
-    · subst n; have : initial 9 = 126 := rfl; omega
+    · subst n; have : reach 9 = 126 := rfl; omega
     omega
 
 /-- Include equality at one quarter. Below length five this boundary

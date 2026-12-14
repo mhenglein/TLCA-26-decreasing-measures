@@ -187,24 +187,71 @@ private theorem seed9 {p} (l : 9 < p) (u : p ≤ 126) : Attains 9 p := by
   rcases show p = 89 ∨ p = 91 ∨ p = 97 ∨ p = 101 ∨ p = 103 ∨ p = 109 ∨
       p = 113 ∨ p = 121 by omega with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
 
+private theorem triple {n p} (h : Attains n p) : Attains (n+2) (3*p) := by
+  obtain ⟨d,⟨t,A,ht,ev⟩,l,c⟩ := h
+  have v : Has (extend A (fun _ => .base)) (.var 0) A := .var
+  have r : Eval (inst (ids 1) t) [] (.cut true d d) := ev.keep
+  refine ⟨_,⟨_,_,Has.app (Has.lam v.keep) ht,Eval.app (Eval.cut r ev)⟩,?_,?_⟩ <;>
+    simp [Tr.len,Tr.cost,occurs] <;> omega
+
+private theorem seed10 {p} (l : 10 < p) (u : p ≤ 178) : Attains 10 p := by
+  by_cases low : p ≤ 141
+  · by_cases q : p ≤ first 10
+    · exact (dense l q).attains
+    have : first 10 = 91 := rfl
+    by_cases even : p%2 = 0
+    · have a := (seed9 (p := p/2) (by omega) (by omega)).double
+      rwa [show 2*(p/2)=p by omega] at a
+    have a := (seed8 (p := p/2) (by omega) (by omega)).double.inc
+    rwa [show 2*(p/2)+1=p by omega] at a
+  by_cases even : p%2 = 0
+  · have a := (seed9 (p := p/2) (by omega) (by omega)).double
+    rwa [show 2*(p/2)=p by omega] at a
+  by_cases tr : p%3 = 0
+  · have a := triple (seed8 (p := p/3) (by omega) (by omega))
+    rwa [show 3*(p/3)=p by omega] at a
+  have five := (powers 2).inc
+  by_cases f : p = 167 ∨ p = 173
+  · rcases f with rfl|rfl
+    · exact five.attains.affine 1 4
+    · exact five.attains.affine 3 2
+  by_cases g : p = 143
+  · subst p
+    exact ((small (n := 5) (p := 11) (by decide) (by decide) (by decide)).mul
+      (small (n := 5) (p := 13) (by decide) (by decide) (by decide))).attains
+  by_cases a : p=155 ∨ p=175
+  · have z := five.mul (dense (n := 7) (p := p/5) (by omega)
+        (by rw [show first 7=42 by rfl]; omega))
+    rw [show (2^2+1)*(p/5)=p by omega] at z
+    exact z.attains
+  have q : quarterTest 7 (p-2) = true := by
+    rcases show p=145 ∨ p=149 ∨ p=151 ∨ p=157 ∨ p=161 ∨ p=163 ∨ p=169 by omega
+      with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  rw [quarter_test 7 (p-2) (by decide) (by omega) (by omega)] at q
+  have z := ((attains_iff _ _).mpr q).inc
+  rwa [show p-2+1+1=p by omega] at z
 
 /-- Inclusive endpoint for shifted counts at lengths at least eight. -/
 def initial (n : Nat) : Nat :=
-  (if n%2 = 0 then 71 else 127)*2^((n-8)/2)-1
+  if n = 8 then 70 else (if n%2 = 0 then 179 else 127)*2^((n-9)/2)-1
 
-private theorem step {n} (h : 10 ≤ n) : initial n = 2*initial (n-2)+1 := by
+private theorem step {n} (h : 11 ≤ n) : initial n = 2*initial (n-2)+1 := by
   unfold initial
-  rw [show n%2 = (n-2)%2 by omega,show (n-8)/2 = (n-2-8)/2+1 by omega,Nat.pow_succ]
-  have := Nat.two_pow_pos ((n-2-8)/2)
+  rw [if_neg (by omega : n ≠ 8),if_neg (by omega : n-2 ≠ 8),show n%2 = (n-2)%2 by omega,
+      show (n-9)/2 = (n-2-9)/2+1 by omega,Nat.pow_succ]
+  have := Nat.two_pow_pos ((n-2-9)/2)
   split <;> omega
 
 private theorem rise {n} (h : 8 ≤ n) : initial n ≤ initial (n+1) := by
+  by_cases k : n = 8
+  · subst n; decide
   unfold initial
+  rw [if_neg k,if_neg (by omega : n+1 ≠ 8)]
   by_cases l : n%2 = 0
   · rw [if_pos l,if_neg (show (n+1)%2 ≠ 0 by omega),
-        show (n+1-8)/2 = (n-8)/2 by omega]; omega
+        show (n+1-9)/2 = (n-9)/2+1 by omega,Nat.pow_succ]; omega
   rw [if_neg l,if_pos (show (n+1)%2 = 0 by omega),
-      show (n+1-8)/2 = (n-8)/2+1 by omega,Nat.pow_succ]; omega
+      show (n+1-9)/2 = (n-9)/2 by omega]; omega
 
 theorem interval {n p} (h : 8 ≤ n) (l : n < p) (u : p ≤ initial n) : Attains n p := by
   induction n using Nat.strongRecOn generalizing p with
@@ -213,6 +260,8 @@ theorem interval {n p} (h : 8 ≤ n) (l : n < p) (u : p ≤ initial n) : Attains
     · subst n; exact seed8 l u
     by_cases b : n = 9
     · subst n; exact seed9 l u
+    by_cases c : n = 10
+    · subst n; exact seed10 l u
     have e := step (n := n) (by omega)
     have m := rise (n := n-2) (by omega)
     rw [show n-2+1=n-1 by omega] at m
@@ -228,5 +277,57 @@ theorem endpoint {n} (h : 5 ≤ n) : Product n (2^(n-2)) := by
   have z := (dense (n := 5) (p := 8) (by decide) (by decide)).mul (powers (n-5))
   rwa [show 5+(n-5)=n by omega,show (8:Nat) = 2^3 by decide,← Nat.pow_add,
        show 3+(n-5)=n-2 by omega] at z
+
+
+private theorem enough {n} (h : 8 ≤ n) : 3*n ≤ initial n := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases b : n < 11
+    · rcases show n=8 ∨ n=9 ∨ n=10 by omega with rfl|rfl|rfl <;> decide
+    have := ih (n-2) (by omega) (by omega)
+    rw [step (by omega)]; omega
+
+/-- Three units of length suffice per ternary digit. The zero digit
+    uses two, with the saved unit charged to the prefix. -/
+theorem ternary {n k p} (h : 8 ≤ n) (l : n+3*k < p)
+    (u : p < (initial n+1)*3^k) : Attains (n+3*k) p := by
+  induction k generalizing n p with
+  | zero => simp at u; exact interval h l (Nat.le_of_lt_succ u)
+  | succ k ih =>
+    by_cases low : p ≤ 3*(n+3*(k+1))
+    · exact interval (by omega) l (Nat.le_trans low (enough (by omega)))
+    rw [Nat.pow_succ,← Nat.mul_assoc] at u
+    by_cases d : p%3 = 0
+    · have a := Nat.mul_le_mul_right (3^k) (show initial n+1 ≤ initial (n+1)+1 from
+        Nat.succ_le_succ (rise h))
+      have w := triple (ih (n := n+1) (p := p/3) (by omega) (by omega) (by omega))
+      rwa [show n+1+3*k+2=n+3*(k+1) by omega,show 3*(p/3)=p by omega] at w
+    have w := ih (p := p/3) h (by omega) (by omega)
+    rcases show p%3 = 1 ∨ p%3 = 2 by omega with q|q
+    · have a : Attains (n+3*k+3) (3*(p/3)+1) := w.affine 0 1
+      rwa [show n+3*k+3=n+3*(k+1) by omega,show 3*(p/3)+1=p by omega] at a
+    · have a : Attains (n+3*k+3) (3*(p/3)+2) := w.affine 1 0
+      rwa [show n+3*k+3=n+3*(k+1) by omega,show 3*(p/3)+2=p by omega] at a
+
+/-- A dyadic lower bound so the executable filter uses shifts only
+    for potentially large powers. Each block of 36 buys 19 bits. -/
+def reach (n : Nat) : Nat :=
+  let b := 9+(n-9)%36
+  if n=8 then 70 else (initial b+1)*2^(19*((n-9)/36))-1
+
+theorem reachable {n p} (h : 8 ≤ n) (l : n < p) (u : p ≤ reach n) : Attains n p := by
+  by_cases a : n=8
+  · subst n; exact seed8 l u
+  simp only [reach,if_neg a] at u
+  let b := 9+(n-9)%36
+  let k := (n-9)/36
+  have e : b+3*(12*k) = n := by unfold b k; omega
+  have r : 2^(19*k) ≤ 3^(12*k) := by
+    rw [Nat.pow_mul,Nat.pow_mul]
+    exact Nat.pow_le_pow_left (by decide) _
+  have t := Nat.mul_le_mul_left (initial b+1) r
+  change p ≤ (initial b+1)*2^(19*k)-1 at u
+  rw [← e]
+  exact ternary (by unfold b; omega) (by omega) (by omega)
 
 end FrontierResearch.Arithmetic

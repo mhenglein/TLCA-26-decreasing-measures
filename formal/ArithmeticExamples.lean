@@ -14,7 +14,10 @@ open FrontierResearch.Arithmetic
 #guard [125,126,127].map (filter? 9) == [some true,some false,some true]
 #guard [251,252,253,254,255].map (filter? 10) ==
   [some true,some false,some false,some true,some true]
+#guard filter? 10 177 == some true
 #guard filter? 10 178 == none
+#guard filter? 45 (127*2^19-2) == some true
+#guard filter? 45 (127*2^19-1) == none
 #guard filter? 1000000000 1000000000 == some true
 #guard filter? 1000000000 1 == some false
 #guard filter? 1006 (29*2^1000-1) == some false
@@ -25,6 +28,8 @@ open FrontierResearch.Arithmetic
 #check below_iff
 #check quarter_test
 #check outside
+#check ternary
+#check reachable
 #check undecided
 #check test_eq
 #check closed_iff

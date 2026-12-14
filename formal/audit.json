@@ -2007,6 +2007,24 @@
       ]
     },
     {
+      "name": "FrontierResearch.Arithmetic.ternary",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.reachable",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Arithmetic.high_cut",
       "module": "FrontierResearch.ArithmeticBand",
       "allowed_axioms": [

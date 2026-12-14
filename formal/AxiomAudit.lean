@@ -258,6 +258,8 @@ import FrontierResearch
 #print axioms FrontierResearch.Arithmetic.outside
 #print axioms FrontierResearch.Arithmetic.interval
 #print axioms FrontierResearch.Arithmetic.endpoint
+#print axioms FrontierResearch.Arithmetic.ternary
+#print axioms FrontierResearch.Arithmetic.reachable
 #print axioms FrontierResearch.Arithmetic.high_cut
 #print axioms FrontierResearch.Arithmetic.high_app
 #print axioms FrontierResearch.Arithmetic.high_used
