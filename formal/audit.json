@@ -2538,6 +2538,87 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.split_above",
+      "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.split_band",
+      "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.trace_cap",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.cap",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.pow",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": []
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.spacing",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": []
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.pow_sum",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.sum_cap",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Bounds.split_cases",
+      "module": "FrontierResearch.ArithmeticBounds",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.split_gap",
+      "module": "FrontierResearch.ArithmeticHalf",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ]
 }

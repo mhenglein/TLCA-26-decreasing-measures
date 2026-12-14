@@ -2,33 +2,7 @@ import FrontierResearch.ArithmeticStep
 
 namespace FrontierResearch.Arithmetic
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
-
-private theorem together (x y : Nat) : 2^x+2^y ≤ 2^(x+y)+1 := by
-  have a : 1 ≤ 2^x := Nat.one_le_pow _ _ (by omega)
-  have b : 1 ≤ 2^y := Nat.one_le_pow _ _ (by omega)
-  obtain ⟨s,hs⟩ := Nat.exists_eq_add_of_le a
-  obtain ⟨t,ht⟩ := Nat.exists_eq_add_of_le b
-  rw [Nat.pow_add,hs,ht,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
-  omega
-
-private theorem split_bound {x y k : Nat} (hx : 0 < x) (hy : 0 < y) (g : x+y = k+1) :
-    2^x+2^y ≤ 2^k+2 := by
-  cases x with
-  | zero => omega
-  | succ i =>
-    cases y with
-    | zero => omega
-    | succ j =>
-      have := together i j
-      rw [show k=i+j+1 by omega]
-      simp only [Nat.pow_succ]; omega
+open Bounds
 
 def High (d : Tr) := 3*2^d.len ≤ 4*(d.cost 0+1)
 
@@ -46,7 +20,7 @@ private theorem children {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] 
   cases bit : occurs 0 b with
   | false =>
     simp [High,Tr.len,Tr.cost,bit] at l big
-    have z := together r.len a.len
+    have z := sum_cap hr.good ha.good (r.len+a.len) 0 (by omega) (by omega) (by omega)
     have p := pow (show 2 ≤ r.len + a.len by omega)
     rw [show 1 + r.len + a.len = r.len+a.len+1 by omega,Nat.pow_succ] at big
     omega
@@ -106,10 +80,8 @@ theorem high_app {f u d v a} (h : Eval (.app f u) [] d)
     rw [(Tr.snoc_eq p a).2.1,(Tr.snoc_eq p a).2.2] at top
     simp only [(Tr.snoc_eq p a).2.2] at l e z
     have k : v.len+a.len = (v.len+a.len-1)+1 := by omega
-    have := split_bound (x := v.len) (y := a.len) (by omega) (by omega) k
+    have := sum_cap x.good y.good (v.len+a.len-1) 1 (by omega) (by omega) (by omega)
     have := pow (show 2 ≤ v.len+a.len-1 by omega)
-    have := cap x
-    have := cap y
     rw [k,Nat.pow_succ] at top; omega
   · cases h with
     | app h =>
@@ -156,34 +128,30 @@ private theorem base {m p} (l : m ≤ 2) (lo : 3*2^m < p) (hi : p ≤ 4*2^m) : P
   · exact ⟨0,.inr e⟩
   · exact ⟨2,.inl e⟩
 
-private theorem plusOne {t s d j} (h : Eval t s d)
-    (l : d.len = j+5) (lo : 3*2^(j+3) < d.cost 0+2) (hi : d.cost 0+2 ≤ 4*2^(j+3)) :
-    Pattern (j+3) (d.cost 0+2) := by
-  have b := h.isolated
-  unfold Tr.Isolated at b
-  rw [l] at b
-  refine ⟨0,.inl ?_⟩
-  simp only [Nat.pow_succ,Nat.pow_zero] at lo hi b ⊢
-  omega
+/-- At length m+2, a nontrivial neutral split or an erased cut above 2^m+1
+    must have shifted price one more than an upper-half price at length m+1. -/
+theorem split_above {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
+    (parts : Split m p d e) (lo : 2^m+1 < p) :
+    ∃ i, i ≤ m ∧ p = 2^m+2^i+1 := by
+  rcases split_cases h.good g.good parts with ⟨l,c⟩|⟨l,c⟩|⟨x,y,c⟩
+  · obtain ⟨i,k,b⟩ := Upper.band h m l (by omega)
+    exact ⟨i,k,by omega⟩
+  · obtain ⟨i,k,b⟩ := Upper.band g m l (by omega)
+    exact ⟨i,k,by omega⟩
+  · by_cases a : p = 2^m+2
+    · exact ⟨0,Nat.zero_le _,by omega⟩
+    unfold Split at parts
+    exact ⟨1,by omega,by omega⟩
 
-private theorem splitCase {t s u v d e j p} (h : Eval t s d) (g : Eval u v e)
-    (x : d.len ≤ j+5) (y : e.len ≤ j+5) (l : d.len+e.len ≤ j+6)
-    (c : p ≤ d.cost 0+e.cost 0+2)
-    (dx : d.len = j+5 → p = d.cost 0+2) (ey : e.len = j+5 → p = e.cost 0+2)
-    (lo : 3*2^(j+3) < p) (hi : p ≤ 4*2^(j+3)) : Pattern (j+3) p := by
-  by_cases a : d.len = j+5
-  · rw [dx a] at *; exact plusOne h a lo hi
-  by_cases b : e.len = j+5
-  · rw [ey b] at *; exact plusOne g b lo hi
-  have := cap h
-  have := cap g
-  have m := pow (show d.len ≤ j+4 by omega)
-  have n := pow (show e.len ≤ j+4 by omega)
-  have k : 2^d.len ≤ 2^(j+3) ∨ 2^e.len ≤ 2^(j+3) := by
-    by_cases r : d.len ≤ j+3
-    · exact .inl (pow r)
-    · exact .inr (pow (by omega))
-  rw [Nat.pow_succ] at m n
+/-- Only the first integer above three eighths can come from such a split
+    before or at half the maximum. The restriction concerns the last split. -/
+theorem split_band {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
+    (parts : Split (m+1) p d e) (lo : 3*2^m < p) (hi : p ≤ 4*2^m) :
+    p = 3*2^m+1 := by
+  have := Nat.two_pow_pos m
+  obtain ⟨i,_,c⟩ := split_above h g parts (by rw [Nat.pow_succ]; omega)
+  rw [Nat.pow_succ] at c
+  have := spacing i m
   omega
 
 private theorem highPower {t s d} (h : Eval t s d) (l : 3*2^d.len ≤ 4*(d.cost 0+1)) :
@@ -252,11 +220,6 @@ private theorem smallOr {m p : Nat} (lo : 3*2^m < p) (hi : p ≤ 4*2^m)
   · exact base e lo hi
   exact large (m-3) (by omega)
 
-private theorem unit {t s d} (h : Eval t s d) (l : d.len = 1) : d.cost 0 = 1 := by
-  have c := cap h
-  have := (Tr.envelope h.good 0).1
-  rw [l] at c; simp at c; omega
-
 /-- Every finite evaluation in the band has the indicated arithmetic form. -/
 theorem band {t s d} (h : Eval t s d) :
     ∀ m, d.len = m+3 → 3*2^m < d.cost 0+1 → d.cost 0+1 ≤ 4*2^m →
@@ -277,25 +240,19 @@ theorem band {t s d} (h : Eval t s d) :
       simp [zd] at c
       rw [c,Nat.add_zero] at lo hi ⊢
       exact ia m (by omega) lo hi
-    apply smallOr lo hi
-    rintro j rfl
-    refine splitCase ha hd (by omega) (by omega) (by omega) (by omega) ?_ ?_ lo hi
-    · intro x; have := unit hd (by omega); omega
-    · intro x; have := unit ha (by omega); omega
+    exact ⟨0,.inl (split_band ha hd (.inl ⟨l,za,zd,rfl⟩) lo hi)⟩
   | @cut b u s r a hr ha ir _ =>
     intro m l lo hi
     simp [Tr.cost,Tr.len] at l lo hi ⊢
     have eq : 1+r.cost 0+a.cost 0+1 = r.cost 0+a.cost 0+2 := by omega
     rw [eq] at lo hi ⊢
-    apply smallOr lo hi
-    rintro j rfl
     cases bit : occurs 0 b with
     | false =>
       simp [bit] at l
-      refine splitCase hr ha (by omega) (by omega) (by omega) (by omega) ?_ ?_ lo hi
-      · intro x; have c := cap ha; rw [show a.len = 0 by omega] at c; simp at c; omega
-      · intro x; have c := cap hr; rw [show r.len = 0 by omega] at c; simp at c; omega
+      exact ⟨0,.inl (split_band hr ha (.inr ⟨by omega,rfl⟩) lo hi)⟩
     | true =>
+      apply smallOr lo hi
+      rintro j rfl
       simp [bit] at l
       have le := (argument_le syntaxLaws.toLaws hr ha bit).1
       by_cases z : a.len = r.len

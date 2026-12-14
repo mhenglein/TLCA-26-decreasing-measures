@@ -2,6 +2,8 @@ import FrontierResearch.ArithmeticBand
 
 namespace FrontierResearch.Arithmetic
 
+open Bounds
+
 private theorem peel {f u d} (h : Eval (.app f u) [] d) :
     ∃ v a, Eval f [] v ∧ Eval u [] a ∧ 1+v.mass+a.mass ≤ d.mass ∧ v.len+a.len ≤ d.len := by
   obtain ⟨v,a,e,g,m,c⟩ := (inverse_pair syntaxLaws.toLaws _).1 h
@@ -127,11 +129,6 @@ private theorem backUsed {b u s σ r r' a a'}
   exact (same (by omega)).symm.trans
     (backSub (τ := extend u T.var) (i := 0) f f' x y bit (by omega))
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
 private theorem peakBelow {t s a d} (h : Eval t s a) (g : d.Good) (p : d.Peak)
     (l : Lower.Below a d) : a.Peak := by
   have := (d.peak_iff g).mpr p
@@ -158,8 +155,8 @@ theorem peak_app {f u d v a} (h : Eval (.app f u) [] d)
     · exact .inl r
     by_cases z : a.len = 0
     · right; omega
-    have s := Nat.pow_le_pow_right (n := 2) (by omega) (show v.len+1 ≤ v.len+a.len by omega)
-    have t := Nat.pow_le_pow_right (n := 2) (by omega) (show a.len+1 ≤ v.len+a.len by omega)
+    have s := pow (show v.len+1 ≤ v.len+a.len by omega)
+    have t := pow (show a.len+1 ≤ v.len+a.len by omega)
     rw [Nat.pow_succ] at s t; omega
   · cases x with
     | lam body =>
@@ -265,7 +262,7 @@ private theorem mix {f u d v a} (h : Eval (.app f u) [] d)
     intro b
     have := (one_app h x y).1 b.symm
     have := cap x
-    have := Nat.pow_le_pow_right (n := 2) (by omega) (show 2 ≤ v.len by omega)
+    have := pow (show 2 ≤ v.len by omega)
     unfold High at big
     rw [← b,Nat.pow_succ] at big; omega
   rcases heads f with hn|⟨b,rfl⟩|⟨b,w,k,rfl⟩
@@ -273,8 +270,8 @@ private theorem mix {f u d v a} (h : Eval (.app f u) [] d)
     rw [h.unique (.app e),(Tr.snoc_eq g a).2.2] at z s jump
     have i := cap x
     have j := cap y
-    have q := Nat.pow_le_pow_right (n := 2) (by omega) (show v.len+2 ≤ v.len+a.len by omega)
-    have p := Nat.pow_le_pow_right (n := 2) (by omega) (show a.len+1 ≤ v.len+a.len by omega)
+    have q := pow (show v.len+2 ≤ v.len+a.len by omega)
+    have p := pow (show a.len+1 ≤ v.len+a.len by omega)
     unfold High at big
     rw [h.unique (.app e),(Tr.snoc_eq g a).2.1,(Tr.snoc_eq g a).2.2] at big
     simp only [Nat.pow_succ] at q p

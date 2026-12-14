@@ -3,13 +3,7 @@ import FrontierResearch.ArithmeticAffine
 
 namespace FrontierResearch.Arithmetic
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
+open Bounds
 
 private theorem gap {t s d} (h : Eval t s d) (u : 2*(d.cost 0+1) < 2^d.len) :
     32*(d.cost 0+1) ≤ 15*2^d.len := by
@@ -20,13 +14,6 @@ private theorem gap {t s d} (h : Eval t s d) (u : 2*(d.cost 0+1) < 2^d.len) :
   rw [Nat.add_comm] at e
   simp only [e,Nat.pow_succ] at u ⊢
   have := Lower.gap h _ e (by omega); omega
-
-private theorem spacing (i j : Nat) : 2^i = 2^j ∨ 2*2^i ≤ 2^j ∨ 2*2^j ≤ 2^i := by
-  by_cases a : i < j
-  · have b := pow a; rw [Nat.pow_succ] at b; omega
-  by_cases b : j < i
-  · have g := pow b; rw [Nat.pow_succ] at g; omega
-  rw [show i = j by omega]; exact .inl rfl
 
 private theorem nearOne {a t s} (ha : Eval t s a) (size : 7 ≤ a.len)
     (lo : 63*2^a.len < 64*(3*(a.cost 0+1))) (hi : 3*(a.cost 0+1) < 2^a.len) :

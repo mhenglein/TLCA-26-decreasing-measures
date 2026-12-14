@@ -3,22 +3,7 @@ import FrontierResearch.ArithmeticExtension
 
 namespace FrontierResearch.Arithmetic
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
-
-private theorem spacing (i j : Nat) : 2^i = 2^j ∨ 2*2^i ≤ 2^j ∨ 2*2^j ≤ 2^i := by
-  by_cases a : i < j
-  · have b := pow a
-    rw [Nat.pow_succ] at b; omega
-  by_cases a' : j < i
-  · have b := pow a'
-    rw [Nat.pow_succ] at b; omega
-  rw [show i = j by omega]; exact .inl rfl
+open Bounds
 
 private theorem nearHalf {d t s} (h : Eval t s d)
     (l : 7*2^d.len < 16*(d.cost 0+1)) (u : 2*(d.cost 0+1) < 2^d.len) :
@@ -171,36 +156,12 @@ private theorem other {b u s r a m} (hr : Eval (inst b u) s r) (ha : Eval u [] a
   exact far hr ha lr (by omega) (by omega) lo
 
 private theorem separate {m d e t s u v p} (h : Eval t s d) (g : Eval u v e)
-    (x : d.len ≤ m+1) (y : e.len ≤ m+1) (l : d.len+e.len ≤ m+2)
-    (c : p ≤ d.cost 0+e.cost 0+2)
-    (dx : d.len = m+1 → p = d.cost 0+2) (ey : e.len = m+1 → p = e.cost 0+2)
+    (parts : Split m p d e)
     (lo : 2^m < p) : Shape m p := by
-  by_cases a : d.len = m+1
-  · exact Shape.increment h a (dx a) lo
-  by_cases b : e.len = m+1
-  · exact Shape.increment g b (ey b) lo
-  have cd := cap h
-  have ce := cap g
-  by_cases q : p ≤ 2^m+3
-  · exact Shape.small lo q
-  by_cases j : d.len = m
-  · have z := pow (show e.len ≤ 2 by omega)
-    rw [j] at cd
-    have w : p = 2^m+4 := by omega
-    exact .one 2 w
-  by_cases k : e.len = m
-  · have z := pow (show d.len ≤ 2 by omega)
-    rw [k] at ce
-    have w : p = 2^m+4 := by omega
-    exact .one 2 w
-  have i := pow (show d.len+1 ≤ m by omega)
-  have j := pow (show e.len+1 ≤ m by omega)
-  rw [Nat.pow_succ] at i j; omega
-
-private theorem unit {t s d} (h : Eval t s d) (l : d.len = 1) : d.cost 0 = 1 := by
-  have c := cap h
-  have := (Tr.envelope h.good 0).1
-  rw [l] at c; simp at c; omega
+  rcases split_cases h.good g.good parts with ⟨a,x⟩|⟨b,y⟩|⟨_,_,c⟩
+  · exact Shape.increment h a x lo
+  · exact Shape.increment g b y lo
+  · exact Shape.small lo c
 
 /-- Necessity in the whole second quarter. The trace may be untyped,
     but it must be an actual finite evaluation. -/
@@ -223,9 +184,7 @@ theorem quarter {t s d} (h : Eval t s d) :
       simp [zd] at c
       rw [c,Nat.add_zero] at lo hi ⊢
       exact ia m (by omega) lo hi
-    refine separate ha hd (by omega) (by omega) (by omega) (by omega) ?_ ?_ lo
-    · intro x; have := unit hd (by omega); omega
-    · intro x; have := unit ha (by omega); omega
+    exact separate ha hd (.inl ⟨l,za,zd,rfl⟩) lo
   | @cut b u s r a hr ha ir _ =>
     intro m l lo hi
     simp [Tr.cost,Tr.len] at l lo hi ⊢
@@ -234,9 +193,7 @@ theorem quarter {t s d} (h : Eval t s d) :
     cases bit : occurs 0 b with
     | false =>
       simp [bit] at l
-      refine separate hr ha (by omega) (by omega) (by omega) (by omega) ?_ ?_ lo
-      · intro x; have c := cap ha; rw [show a.len = 0 by omega] at c; simp at c; omega
-      · intro x; have c := cap hr; rw [show r.len = 0 by omega] at c; simp at c; omega
+      exact separate hr ha (.inr ⟨by omega,rfl⟩) lo
     | true =>
       simp [bit] at l
       have le := (argument_le syntaxLaws.toLaws hr ha bit).1

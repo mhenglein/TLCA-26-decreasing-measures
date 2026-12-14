@@ -2,13 +2,7 @@ import FrontierResearch.ArithmeticShape
 
 namespace FrontierResearch.Arithmetic
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
+open Bounds
 
 private theorem short {t s d} (h : Eval t s d) (l : d.len ≤ 3) :
     2^d.len ≤ 2*(d.cost 0+1) := by
@@ -24,6 +18,15 @@ private theorem jump {d t s m p} (h : Eval t s d) (l : d.len = m+4)
   simp only [l,Nat.pow_succ] at g
   omega
 
+/-- At length m+5 a split cannot lie strictly above the first price
+    after three eighths and at or below one half. -/
+theorem split_gap {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
+    (parts : Split (m+3) p d e) (lo : 12*2^m+1 < p) (hi : p ≤ 16*2^m) : False := by
+  have z := split_band (m := m+2) h g parts
+    (by simp only [Nat.pow_succ]; omega) (by simp only [Nat.pow_succ]; omega)
+  simp only [Nat.pow_succ] at z
+  omega
+
 private theorem cut {b u s r a m c} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
     (hc : c = 15 ∨ c = 16) (l : (Tr.cut (occurs 0 b) r a).len = m+5)
     (lo : c*2^m ≤ (Tr.cut (occurs 0 b) r a).cost 0+1)
@@ -31,25 +34,13 @@ private theorem cut {b u s r a m c} (hr : Eval (inst b u) s r) (ha : Eval u [] a
     occurs 0 b = true ∧ m+2 ≤ a.len ∧ 3*2^m ≤ a.cost 0+1 ∧ c*2^a.len ≤ 32*(a.cost 0+1) := by
   have h : 15*2^m ≤ (Tr.cut (occurs 0 b) r a).cost 0+1 := by
     rcases hc with rfl|rfl <;> omega
-  have cr := cap hr
   have ca := cap ha
   have pos := Nat.two_pow_pos m
   cases bit : occurs 0 b with
   | false =>
     simp [bit,Tr.len,Tr.cost] at l h hi
-    by_cases x : r.len = m+4
-    · rw [show a.len = 0 by omega] at ca
-      exact False.elim (jump hr x h hi (by omega))
-    by_cases y : a.len = m+4
-    · rw [show r.len = 0 by omega] at cr
-      exact False.elim (jump ha y h hi (by omega))
-    have i := pow (show r.len ≤ m+3 by omega)
-    have j := pow (show a.len ≤ m+3 by omega)
-    have z : 2^a.len ≤ 2^(m+2) ∨ 2^r.len ≤ 2^(m+2) := by
-      by_cases k : a.len ≤ m+2
-      · exact .inl (pow k)
-      · exact .inr (pow (by omega))
-    simp only [Nat.pow_succ] at i j z; omega
+    exact (split_gap (m := m) (p := r.cost 0+a.cost 0+2) hr ha
+      (.inr ⟨by omega,rfl⟩) (by omega) (by omega)).elim
   | true =>
     simp [bit,Tr.len,Tr.cost] at l h hi lo
     have g := hr.isolated
@@ -107,26 +98,13 @@ private theorem midApp {f u d v a c} (hc : c = 15 ∨ c = 16) (h : Eval (.app f 
     · exact False.elim (jump x f low hi (by have := (one_app h x y).1 (by omega); omega))
     omega
   rcases heads f with hn|⟨b,rfl⟩|⟨b,w,t,rfl⟩
-  · have right : a.len ≤ m+4 := by omega
-    obtain ⟨hg,p⟩ := neutral_extend (s := []) hn x y
-    rw [h.unique (.app hg)] at hm hi low
-    rw [(Tr.snoc_eq p a).2.2] at hm
+  · obtain ⟨hg,p⟩ := neutral_extend (s := []) hn x y
+    rw [h.unique (.app hg)] at hm hi low r s
+    rw [(Tr.snoc_eq p a).2.2] at hm r s
     rw [(Tr.snoc_eq p a).2.1] at hi low
-    have cv := cap x
-    have ca := cap y
-    by_cases e : a.len = m+4
-    · have z := (Tr.envelope x.good 0).1
-      rw [show v.len = 1 by omega] at cv z
-      exact False.elim (jump y e low hi (by omega))
-    have u := pow left
-    have v' := pow (show a.len ≤ m+3 by omega)
-    have z : 2^a.len ≤ 2^(m+2) ∨ 2^v.len ≤ 2^(m+2) := by
-      by_cases k : a.len ≤ m+2
-      · exact .inl (pow k)
-      · exact .inr (pow (by omega))
-    simp only [Nat.pow_succ] at u v' z
     have := Nat.two_pow_pos m
-    omega
+    exact (split_gap (m := m) (p := v.cost 0+a.cost 0+1) x y
+      (.inl ⟨hm,by omega,by omega,rfl⟩) (by omega) (by omega)).elim
   · cases h with
     | app h =>
       cases h with

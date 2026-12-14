@@ -318,3 +318,13 @@ import FrontierResearch
 #print axioms FrontierResearch.Arithmetic.quick_sound
 #print axioms FrontierResearch.Arithmetic.residual
 #print axioms FrontierResearch.Arithmetic.two_step
+#print axioms FrontierResearch.Arithmetic.split_above
+#print axioms FrontierResearch.Arithmetic.split_band
+#print axioms FrontierResearch.Arithmetic.Bounds.trace_cap
+#print axioms FrontierResearch.Arithmetic.Bounds.cap
+#print axioms FrontierResearch.Arithmetic.Bounds.pow
+#print axioms FrontierResearch.Arithmetic.Bounds.spacing
+#print axioms FrontierResearch.Arithmetic.Bounds.pow_sum
+#print axioms FrontierResearch.Arithmetic.Bounds.sum_cap
+#print axioms FrontierResearch.Arithmetic.Bounds.split_cases
+#print axioms FrontierResearch.Arithmetic.split_gap

@@ -2,6 +2,8 @@ import FrontierResearch.ArithmeticPeak
 
 namespace FrontierResearch.Arithmetic
 
+open Bounds
+
 private def Above (d : Tr) := 2^d.len < 2*(d.cost 0+1)
 private def Runner (d : Tr) := 4*(d.cost 0+1) = 3*2^d.len
 private def Nine (d : Tr) := 16*(d.cost 0+1) = 9*2^d.len
@@ -46,20 +48,12 @@ private theorem trans {a b d} (i : Rel a b) (j : Rel b d) : Rel a d := by
     · exact .inr (.inr ⟨(same s 4 3).mp r,n⟩)
     · unfold Nine at q; omega
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
 private theorem tiny {t s a d} (x : Eval t s a) (l : a.len ≤ 1) : Rel a d := by
   have := cap x
   have := (Tr.envelope x.good 0).1
   intro _
   left
   rcases show a.len = 0 ∨ a.len = 1 by omega with e|e <;> simp only [e] at * <;> omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
 
 private theorem runner {t s a} (ha : Eval t s a) (hi : 2*2^a.len < 3*(a.cost 0+1)) :
     a.Peak ∨ Runner a := by
@@ -93,10 +87,8 @@ private theorem cutCases {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] 
     left
     simp [Above,Tr.cost,Tr.len,bit] at h
     rw [show 1+r.len+a.len = r.len+a.len+1 by omega,Nat.pow_succ] at h
-    have total : 2^r.len+2^a.len ≤ 2^(r.len+a.len)+1 := by
-      obtain ⟨x,hx⟩ := Nat.exists_eq_add_of_le (Nat.two_pow_pos r.len)
-      obtain ⟨y,hy⟩ := Nat.exists_eq_add_of_le (Nat.two_pow_pos a.len)
-      rw [Nat.pow_add,hx,hy,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]; omega
+    have total := pow_sum (r.len+a.len) 0 (i := r.len) (j := a.len)
+      (by omega) (by omega) (by omega)
     exact ⟨(r.peak_iff hr.good).mp (by omega),(a.peak_iff ha.good).mp (by omega)⟩
   | true =>
     by_cases top : r.Peak
@@ -143,15 +135,10 @@ private theorem neutral {f u d v a} (h : Eval (.app f u) [] d)
   rw [h.unique (.app e),(Tr.snoc_eq p a).2.1,(Tr.snoc_eq p a).2.2] at big
   have l := cap x
   have r := cap y
-  obtain ⟨k,hk⟩ := Nat.exists_eq_succ_of_ne_zero (show v.len ≠ 0 by omega)
-  obtain ⟨m,hm⟩ := Nat.exists_eq_succ_of_ne_zero (show a.len ≠ 0 by omega)
-  have s : 2^k+2^m ≤ 2^(k+m)+1 := by
-    obtain ⟨z,hz⟩ := Nat.exists_eq_add_of_le (Nat.two_pow_pos k)
-    obtain ⟨w,hw⟩ := Nat.exists_eq_add_of_le (Nat.two_pow_pos m)
-    rw [Nat.pow_add,hz,hw,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]; omega
-  rw [show v.len+a.len = k+m+2 by omega,Nat.pow_succ,Nat.pow_succ] at big
+  have t : v.len+a.len = (v.len+a.len-1)+1 := by omega
+  have := pow_sum (v.len+a.len-1) 1 (i := v.len) (j := a.len) (by omega) (by omega) (by omega)
+  rw [t,Nat.pow_succ] at big
   rw [← (v.peak_iff x.good),← (a.peak_iff y.good)]
-  simp only [hk,hm,Nat.pow_succ] at l r ⊢
   omega
 
 private theorem equalRel {a d : Tr} (l : d.len = a.len) (c : d.cost 0 = a.cost 0) :
