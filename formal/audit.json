@@ -1894,6 +1894,516 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_sound",
+      "module": "FrontierResearch.Arithmetic",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.powers",
+      "module": "FrontierResearch.Arithmetic",
+      "allowed_axioms": []
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_band",
+      "module": "FrontierResearch.Arithmetic",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.band_iff",
+      "module": "FrontierResearch.Arithmetic",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.band_test",
+      "module": "FrontierResearch.Arithmetic",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.attains_iff",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Product.attains",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Attains.double",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Attains.inc",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Attains.affine",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.outside",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.interval",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.endpoint",
+      "module": "FrontierResearch.ArithmeticAffine",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.high_used",
+      "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.band",
+      "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.bits_sound",
+      "module": "FrontierResearch.ArithmeticBits",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.quarter_test",
+      "module": "FrontierResearch.ArithmeticBits",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.linear",
+      "module": "FrontierResearch.ArithmeticDense",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.dense",
+      "module": "FrontierResearch.ArithmeticDense",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.binary",
+      "module": "FrontierResearch.ArithmeticDense",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.distance_two",
+      "module": "FrontierResearch.ArithmeticExtension",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.filter_sound",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.undecided",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_closed",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.scaled_gap",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.test_eq",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.row_eq",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.closed_iff",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.six",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.seven",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.eight",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.five_band",
+      "module": "FrontierResearch.ArithmeticFive",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_five",
+      "module": "FrontierResearch.ArithmeticFive",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.five_iff",
+      "module": "FrontierResearch.ArithmeticFive",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.five_test",
+      "module": "FrontierResearch.ArithmeticFive",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.mid_used",
+      "module": "FrontierResearch.ArithmeticHalf",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.peak_app",
+      "module": "FrontierResearch.ArithmeticPeak",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.peak_reflect",
+      "module": "FrontierResearch.ArithmeticPeak",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.quarter",
+      "module": "FrontierResearch.ArithmeticQuarter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.quarter_iff",
+      "module": "FrontierResearch.ArithmeticQuarter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_iff",
+      "module": "FrontierResearch.ArithmeticQuarter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.ratios",
+      "module": "FrontierResearch.ArithmeticRatios",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.above_app",
+      "module": "FrontierResearch.ArithmeticRatios",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Shape.double",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Product.upper",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Shape.product",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_high",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Shape.small",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Shape.plus",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Shape.increment",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.Shape.half",
+      "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.normal_sub",
+      "module": "FrontierResearch.ArithmeticStep",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.one_app",
+      "module": "FrontierResearch.ArithmeticStep",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.through_used",
+      "module": "FrontierResearch.ArithmeticStep",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.one_step",
+      "module": "FrontierResearch.ArithmeticStep",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.quick_sound",
+      "module": "FrontierResearch.ArithmeticTest",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.residual",
+      "module": "FrontierResearch.ArithmeticTest",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.two_step",
+      "module": "FrontierResearch.ArithmeticTwo",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ]
 }

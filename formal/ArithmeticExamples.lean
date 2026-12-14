@@ -1,0 +1,32 @@
+import FrontierResearch
+
+open FrontierResearch
+open FrontierResearch.Arithmetic
+
+-- Direct comparisons with the published implementation. Its eager search
+-- for W = 22, 26, 28 at length six would exceed practical resources.
+#guard (List.range 6).map row == (List.range 6).map Spectrum.spectrum
+#guard ((List.range 65).filter (fun w => ![22,26,28].contains w)).all
+  (fun w => filter? 6 w == some (Spectrum.test 6 w))
+#guard [29,30,31].map (Spectrum.test 6) == [true,false,true]
+#guard [22,26,28].map (filter? 6) == [some false,some true,some false]
+#guard [46,58,76,78].map (filter? 8) == [some true,some true,some false,some false]
+#guard filter? 9 126 == none
+#guard filter? 1000000000 1000000000 == some true
+#guard filter? 1000000000 1 == some false
+#guard filter? 1006 (29*2^1000-1) == some false
+
+-- Kernel equalities for every input and complete rows, including the
+-- three length-six cases omitted from the direct evaluation above.
+#check product_closed
+#check quarter_test
+#check outside
+#check undecided
+#check test_eq
+#check closed_iff
+#check six
+#check seven
+#check eight
+#print axioms FrontierResearch.Arithmetic.test_eq
+#eval [29,30,31].map (Spectrum.test 6)
+#eval (List.range 9).map (fun n => (row n).length)

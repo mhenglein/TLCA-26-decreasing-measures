@@ -7,3 +7,4 @@ import FrontierResearch.Compact
 import FrontierResearch.Profiles
 import FrontierResearch.Upper
 import FrontierResearch.Spectrum
+import FrontierResearch.ArithmeticFilter
