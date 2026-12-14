@@ -1,0 +1,106 @@
+--- a/formal/audit.json
++++ b/formal/audit.json
+@@ -2538,6 +2538,87 @@
+         "Quot.sound",
+         "propext"
+       ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.split_above",
++      "module": "FrontierResearch.ArithmeticBand",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.split_band",
++      "module": "FrontierResearch.ArithmeticBand",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.trace_cap",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.cap",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.pow",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": []
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.spacing",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": []
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.pow_sum",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": [
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.sum_cap",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.Bounds.split_cases",
++      "module": "FrontierResearch.ArithmeticBounds",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    {
++      "name": "FrontierResearch.Arithmetic.split_gap",
++      "module": "FrontierResearch.ArithmeticHalf",
++      "allowed_axioms": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
+     }
+   ]
+ }
+--- a/formal/AxiomAudit.lean
++++ b/formal/AxiomAudit.lean
+@@ -318,3 +318,13 @@
+ #print axioms FrontierResearch.Arithmetic.quick_sound
+ #print axioms FrontierResearch.Arithmetic.residual
+ #print axioms FrontierResearch.Arithmetic.two_step
++#print axioms FrontierResearch.Arithmetic.split_above
++#print axioms FrontierResearch.Arithmetic.split_band
++#print axioms FrontierResearch.Arithmetic.Bounds.trace_cap
++#print axioms FrontierResearch.Arithmetic.Bounds.cap
++#print axioms FrontierResearch.Arithmetic.Bounds.pow
++#print axioms FrontierResearch.Arithmetic.Bounds.spacing
++#print axioms FrontierResearch.Arithmetic.Bounds.pow_sum
++#print axioms FrontierResearch.Arithmetic.Bounds.sum_cap
++#print axioms FrontierResearch.Arithmetic.Bounds.split_cases
++#print axioms FrontierResearch.Arithmetic.split_gap
