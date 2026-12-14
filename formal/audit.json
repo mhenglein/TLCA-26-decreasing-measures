@@ -2007,6 +2007,24 @@
       ]
     },
     {
+      "name": "FrontierResearch.Arithmetic.high_cut",
+      "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.high_app",
+      "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Arithmetic.high_used",
       "module": "FrontierResearch.ArithmeticBand",
       "allowed_axioms": [
@@ -2018,6 +2036,41 @@
     {
       "name": "FrontierResearch.Arithmetic.band",
       "module": "FrontierResearch.ArithmeticBand",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.below",
+      "module": "FrontierResearch.ArithmeticBelow",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.below_product",
+      "module": "FrontierResearch.ArithmeticBelow",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.below_build",
+      "module": "FrontierResearch.ArithmeticBelow",
+      "allowed_axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.below_iff",
+      "module": "FrontierResearch.ArithmeticBelow",
       "allowed_axioms": [
         "Classical.choice",
         "Quot.sound",
@@ -2077,6 +2130,15 @@
       ]
     },
     {
+      "name": "FrontierResearch.Arithmetic.two_near",
+      "module": "FrontierResearch.ArithmeticExtension",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Arithmetic.filter_sound",
       "module": "FrontierResearch.ArithmeticFilter",
       "allowed_axioms": [
@@ -2096,6 +2158,15 @@
     },
     {
       "name": "FrontierResearch.Arithmetic.product_closed",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.product_region",
       "module": "FrontierResearch.ArithmeticFilter",
       "allowed_axioms": [
         "Classical.choice",
@@ -2167,6 +2238,15 @@
       ]
     },
     {
+      "name": "FrontierResearch.Arithmetic.nine",
+      "module": "FrontierResearch.ArithmeticFilter",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Arithmetic.five_band",
       "module": "FrontierResearch.ArithmeticFive",
       "allowed_axioms": [
@@ -2212,6 +2292,15 @@
       ]
     },
     {
+      "name": "FrontierResearch.Arithmetic.half_app",
+      "module": "FrontierResearch.ArithmeticHalf",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
       "name": "FrontierResearch.Arithmetic.peak_app",
       "module": "FrontierResearch.ArithmeticPeak",
       "allowed_axioms": [
@@ -2222,6 +2311,15 @@
     },
     {
       "name": "FrontierResearch.Arithmetic.peak_reflect",
+      "module": "FrontierResearch.ArithmeticPeak",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.runner_reflect",
       "module": "FrontierResearch.ArithmeticPeak",
       "allowed_axioms": [
         "Classical.choice",
@@ -2268,6 +2366,15 @@
     {
       "name": "FrontierResearch.Arithmetic.above_app",
       "module": "FrontierResearch.ArithmeticRatios",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.seven_used",
+      "module": "FrontierResearch.ArithmeticSeven",
       "allowed_axioms": [
         "Classical.choice",
         "Quot.sound",
@@ -2336,6 +2443,15 @@
     {
       "name": "FrontierResearch.Arithmetic.Shape.half",
       "module": "FrontierResearch.ArithmeticShape",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "FrontierResearch.Arithmetic.lamLen",
+      "module": "FrontierResearch.ArithmeticStep",
       "allowed_axioms": [
         "Classical.choice",
         "Quot.sound",

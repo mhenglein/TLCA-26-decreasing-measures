@@ -1,4 +1,4 @@
-import FrontierResearch.ArithmeticAffine
+import FrontierResearch.ArithmeticBelow
 
 namespace FrontierResearch.Arithmetic
 
@@ -11,6 +11,8 @@ def filter? (n w : Nat) : Option Bool :=
     if w < initial n then some true
     else if w+1 = 2^(n-2) then some true
     else if 2^(n-2) ≤ w then some (quarterTest (n-2) w)
+    else if 63*2^n ≤ 256*(w+1) then
+      some (256*(w+1) == 63*2^n || 1024*(w+1) == 255*2^n)
     else none
 
 theorem filter_sound {n w v} (h : filter? n w = some v) : Spectrum.test n w = v := by
@@ -34,11 +36,19 @@ theorem filter_sound {n w v} (h : filter? n w = some v) : Spectrum.test n w = v 
       have z := quarter_test (n-2) w (by omega) (by omega) (by omega)
       rw [show n-2+2=n by omega] at z
       exact z.symm.trans (Option.some.inj h)
+    split at h
+    · rename_i low
+      have eq : 2^n = 4*2^(n-2) := by
+        conv => lhs; rw [show n=n-2+2 by omega,Nat.pow_succ,Nat.pow_succ]
+        omega
+      refine Eq.trans ?_ (Option.some.inj h)
+      apply Bool.eq_iff_iff.mpr
+      rw [below_iff n w low (by omega),Bool.or_eq_true,beq_iff_eq,beq_iff_eq]
     contradiction
 
 /-- A precise upper bound on the remaining work, in W coordinates. -/
 theorem undecided {n w} (h : filter? n w = none) :
-    9 ≤ n ∧ initial n ≤ w ∧ w+1 < 2^(n-2) := by
+    10 ≤ n ∧ initial n ≤ w ∧ 256*(w+1) < 63*2^n := by
   unfold filter? at h
   cases g : quick n w with
   | some b => rw [g] at h; contradiction
@@ -52,8 +62,12 @@ theorem undecided {n w} (h : filter? n w = none) :
     · contradiction
     split at h
     · contradiction
+    split at h
+    · contradiction
     by_cases y : n = 8
     · subst n; have : initial 8 = 70 := rfl; omega
+    by_cases y : n = 9
+    · subst n; have : initial 9 = 126 := rfl; omega
     omega
 
 /-- Include equality at one quarter. Below length five this boundary
@@ -77,13 +91,21 @@ theorem product_closed (n w : Nat) (lo : 2^n ≤ 4*(w+1)) :
   rw [show w+1=2^(n-2) by omega]
   exact endpoint size
 
+/-- Exact increment and multiplication criterion, including both
+    accessible ratios in the narrow band below one quarter. -/
+theorem product_region (n w : Nat) (lo : 63*2^n ≤ 256*(w+1)) :
+    Spectrum.test n w = true ↔ Product n (w+1) := by
+  by_cases h : 2^n ≤ 4*(w+1)
+  · exact product_closed n w h
+  exact ⟨fun y => below_build (below_product y lo (by omega)),product_sound⟩
+
 /-- An infinite family of negative answers outside the earlier gap. -/
 theorem scaled_gap (k : Nat) : filter? (k+6) (29*2^k-1) = some false := by
   have p := Nat.two_pow_pos k
   cases h : filter? (k+6) (29*2^k-1) with
   | none =>
     have u := (undecided h).2.2
-    simp only [Nat.reduceSubDiff,Nat.pow_succ] at u
+    simp only [Nat.pow_succ] at u
     omega
   | some b =>
     cases b with
@@ -146,6 +168,15 @@ theorem eight : Spectrum.spectrum 8 =
      52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,71,72,73,74,
      75,77,79,80,81,83,84,87,89,95,96,97,98,99,101,103,107,111,119,127,128,129,
      131,135,143,159,191,255] := by
+  rw [← row_eq]
+  decide
+
+set_option maxRecDepth 4096 in
+theorem nine : Spectrum.spectrum 9 = List.range' 9 117 ++
+    [127,128,129,130,131,132,133,134,135,136,137,139,143,144,145,146,
+     147,149,151,152,155,159,160,161,163,164,167,169,175,179,191,192,
+     193,194,195,197,199,203,207,215,223,239,255,256,257,259,263,271,
+     287,319,383,511] := by
   rw [← row_eq]
   decide
 

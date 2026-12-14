@@ -247,4 +247,111 @@ theorem peak_reflect {σ t d e} (h : Eval t [] d) (g : Eval (sub σ t) [] e)
             ih _ (by simp [Tr.mass] at n; omega) ha ga p.2.1 rfl,
             (backUsed hr gr ha ga bit p.2.2.symm).symm⟩
 
+
+
+private theorem mix {f u d v a} (h : Eval (.app f u) [] d)
+    (x : Eval f [] v) (y : Eval u [] a) (big : High d)
+    (l : 0 < v.len) (r : 0 < a.len) : v.len = 1 ∧ a.Peak := by
+  have z := appLe h x y
+  have small : a.len = 1 → a.Peak := by
+    intro e
+    have := (Tr.envelope y.good 0).1
+    have c := cap y
+    apply (a.peak_iff y.good).mp
+    rw [e] at c this ⊢; omega
+  by_cases s : d.len < 3
+  · exact ⟨by omega,small (by omega)⟩
+  have jump : v.len+1 ≠ d.len := by
+    intro b
+    have := (one_app h x y).1 b.symm
+    have := cap x
+    have := Nat.pow_le_pow_right (n := 2) (by omega) (show 2 ≤ v.len by omega)
+    unfold High at big
+    rw [← b,Nat.pow_succ] at big; omega
+  rcases heads f with hn|⟨b,rfl⟩|⟨b,w,k,rfl⟩
+  · obtain ⟨e,g⟩ := neutral_extend (s := []) hn x y
+    rw [h.unique (.app e),(Tr.snoc_eq g a).2.2] at z s jump
+    have i := cap x
+    have j := cap y
+    have q := Nat.pow_le_pow_right (n := 2) (by omega) (show v.len+2 ≤ v.len+a.len by omega)
+    have p := Nat.pow_le_pow_right (n := 2) (by omega) (show a.len+1 ≤ v.len+a.len by omega)
+    unfold High at big
+    rw [h.unique (.app e),(Tr.snoc_eq g a).2.1,(Tr.snoc_eq g a).2.2] at big
+    simp only [Nat.pow_succ] at q p
+    omega
+  · have z' : v.len + a.len < d.len := by cases x with | lam body => exact lamLen h body y
+    cases h with
+    | app h =>
+      cases h with
+      | cut hr ha =>
+        rw [ha.unique y] at *
+        obtain ⟨bit,z''⟩ := high_cut hr y big (by omega)
+        simp [bit,Tr.len] at z'
+        rcases z'' with q|q
+        · omega
+        exact ⟨by omega,q.2.1⟩
+  · rw [← apps_snoc] at h
+    obtain ⟨d',a',hr,ha,rfl⟩ := split_redex h
+    obtain ⟨t,j,ht,hj,rfl⟩ := split_redex x
+    rw [hj.unique ha] at *
+    obtain ⟨bit,p⟩ := high_cut (eval_iff.mp hr) ha big (by omega)
+    have := (argument_le syntaxLaws.toLaws (eval_iff.mp ht) ha bit).1
+    simp [bit,Tr.len] at z jump
+    omega
+
+/-- A substitution attaining one of the top two prices starts from
+    a term at or above its own midpoint. -/
+theorem runner_reflect {σ t d e} (h : Eval t [] d) (g : Eval (sub σ t) [] e)
+    (big : High e) : 2^d.len ≤ 2*(d.cost 0+1) := by
+  induction n : d.mass using Nat.strongRecOn generalizing σ t d e with
+  | ind n ih =>
+    by_cases s : d.len ≤ 2
+    · have := (Tr.envelope h.good 0).1
+      rcases show d.len = 0 ∨ d.len = 1 ∨ d.len = 2 by omega with w|w|w <;>
+        rw [w] at this ⊢ <;> omega
+    have size : 3 ≤ e.len := by have := leSub g h; omega
+    induction t generalizing σ with
+    | var => cases h; contradiction
+    | lam t it =>
+      cases h with
+      | lam h =>
+        cases g with
+        | lam g => exact it h g
+    | app f u _ _ =>
+      rcases heads (.app f u) with hn|⟨_,bad⟩|⟨b,v,l,eq⟩
+      · cases hn with
+        | app hn =>
+          obtain ⟨x,y,hx,hy,m,_⟩ := peel h
+          obtain ⟨x',y',gx,gy,_,_⟩ := peel g
+          obtain ⟨px,py⟩ := high_app g gx gy big
+          have xx := ih x.mass (by omega) hx gx px rfl
+          have yy := ih y.mass (by omega) hy gy py rfl
+          obtain ⟨j,w⟩ := neutral_extend (s := []) hn hx hy
+          rw [h.unique (.app j),(Tr.snoc_eq w y).2.2,(Tr.snoc_eq w y).2.1]
+          by_cases a : x.len = 0
+          · rw [a,Nat.zero_add]; omega
+          by_cases c : y.len = 0
+          · rw [c,Nat.add_zero]; omega
+          have := leSub gx hx
+          have := leSub gy hy
+          obtain ⟨l,p⟩ := mix g gx gy big (by omega) (by omega)
+          have z := (y.peak_iff hy.good).mpr (peak_reflect hy gy p)
+          rw [show x.len=1 by omega,Nat.add_comm 1 y.len,Nat.pow_succ]; omega
+      · contradiction
+      · rw [eq] at h g
+        rw [sub_apps,sub,sub] at g
+        obtain ⟨r,a,hr,ha,rfl⟩ := split_redex h
+        obtain ⟨r',a',gr,ga,rfl⟩ := split_redex g
+        obtain ⟨bit,z⟩ := high_cut (eval_iff.mp gr) ga big size
+        rw [occ_bound] at bit
+        rw [← sub_inst,← sub_apps] at gr
+        simp [Tr.len,Tr.cost,bit,Nat.add_comm 1 r.len,Nat.pow_succ]
+        rcases z with ⟨q,p⟩|⟨_,_,p⟩
+        · have eq := backUsed hr gr ha ga bit q.symm
+          have := price_used (eval_iff.mp hr) ha bit eq.symm 0
+          have := ih _ (by simp [Tr.mass] at n; omega) hr gr p rfl
+          omega
+        have := (r.peak_iff hr.good).mpr (peak_reflect hr gr p)
+        omega
+
 end FrontierResearch.Arithmetic

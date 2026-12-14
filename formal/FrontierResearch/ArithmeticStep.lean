@@ -231,7 +231,7 @@ private theorem inverseLen {σ t e d} (h : Eval (sub σ t) [] d) (a : Eval t [] 
   have l := c (e.mass+d.mass)
   rwa [e.stable (by omega),d.stable (by omega)] at l
 
-private theorem lamLen {b u d v a} (h : Eval (.app (.lam b) u) [] d)
+theorem lamLen {b u d v a} (h : Eval (.app (.lam b) u) [] d)
     (x : Eval b [] v) (y : Eval u [] a) : v.len + a.len < d.len := by
   cases h with
   | app h =>

@@ -156,4 +156,10 @@ theorem mid_used {b u s r a c} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
     (fun f g z => f (g z)) (fun h x y => ⟨fun z => (midApp hc h x y z).1,
       fun z => (midApp hc h x y z).2⟩) hr ha bit lo
 
+theorem half_app {f u d v a} (h : Eval (.app f u) [] d)
+    (x : Eval f [] v) (y : Eval u [] a) (b : 2^d.len ≤ 2*(d.cost 0+1)) :
+    2^v.len ≤ 2*(v.cost 0+1) ∧ 2^a.len ≤ 2*(a.cost 0+1) := by
+  have z := midApp (c := 16) (.inr rfl) h x y (by unfold At; omega)
+  unfold At at z; omega
+
 end FrontierResearch.Arithmetic

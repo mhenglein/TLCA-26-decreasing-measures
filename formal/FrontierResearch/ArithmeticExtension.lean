@@ -228,12 +228,11 @@ private theorem left {f u d v a} (h : Eval (.app f u) [] d)
       have := z.1; omega
     · have := z.2.1 pt; omega
 
-private theorem right {f u d v a} (h : Eval (.app f u) [] d)
+private theorem rightPrices {f u d v a} (h : Eval (.app f u) [] d)
     (x : Eval f [] v) (y : Eval u [] a) (l : d.len = a.len+2)
-    (lo : 2^(a.len+1) < d.cost 0+a.cost 0+2) : Shape (a.len+1) (d.cost 0+a.cost 0+2) := by
-  by_cases g : d.cost 0+a.cost 0+2 ≤ 2^(a.len+1)+3
-  · exact Shape.small lo g
-  rw [Nat.pow_succ] at g
+    (g : 2*(a.cost 0+1)+3 < d.cost 0+a.cost 0+2) :
+    d.cost 0+a.cost 0+2 = 3*(a.cost 0+1)+1 ∨ d.cost 0+a.cost 0+2 = 3*(a.cost 0+1)+2 ∨
+      d.cost 0+a.cost 0+2 = 4*(a.cost 0+1) := by
   obtain ⟨_,_,q,z,_,price⟩ := (inverse_pair syntaxLaws.toLaws _).1 h
   rw [q.unique x,z.unique y] at price
   have le := price (v.mass+a.mass+d.mass)
@@ -250,7 +249,7 @@ private theorem right {f u d v a} (h : Eval (.app f u) [] d)
       cases h with
       | @cut _ _ _ r _ hr ha =>
         rw [ha.unique y] at *
-        simp [Tr.cost] at g lo ⊢
+        simp [Tr.cost] at g ⊢
         cases bit : occurs 0 b with
         | false =>
           simp [Tr.len,bit] at l
@@ -259,8 +258,8 @@ private theorem right {f u d v a} (h : Eval (.app f u) [] d)
         | true =>
           simp [Tr.len,bit] at l
           rcases one_step hr y bit (by omega) with z|z
-          · exact triple y lo (c := 1) (by omega) (by omega) (by omega)
-          · exact four y lo (by omega)
+          · omega
+          · omega
   · rw [← apps_snoc] at h
     obtain ⟨r,k,hr,hk,rfl⟩ := split_redex h
     obtain ⟨t,j,ht,hj,rfl⟩ := split_redex x
@@ -275,7 +274,7 @@ private theorem right {f u d v a} (h : Eval (.app f u) [] d)
     have := cap hk
     have := pow lk
     have le' : r.len ≤ a.len+1 := by simp only [Tr.len] at l; omega
-    simp [Tr.cost] at g lo ⊢
+    simp [Tr.cost] at g ⊢
     obtain ⟨_,_,e,f,_,c⟩ := (inverse_pair syntaxLaws.toLaws _).1 hr
     rw [e.unique ht,f.unique y] at c
     have le := c (t.mass+a.mass+r.mass)
@@ -284,7 +283,19 @@ private theorem right {f u d v a} (h : Eval (.app f u) [] d)
     · have := (price_app hr ht y).2 j 0; omega
     rcases (one_app hr ht y).2 (by omega) with z|z
     · omega
-    · exact triple y lo (c := k.cost 0+1) (by omega) (by omega) (by omega)
+    · omega
+
+private theorem right {f u d v a} (h : Eval (.app f u) [] d)
+    (x : Eval f [] v) (y : Eval u [] a) (l : d.len = a.len+2)
+    (lo : 2^(a.len+1) < d.cost 0+a.cost 0+2) : Shape (a.len+1) (d.cost 0+a.cost 0+2) := by
+  by_cases g : d.cost 0+a.cost 0+2 ≤ 2^(a.len+1)+3
+  · exact Shape.small lo g
+  rw [Nat.pow_succ] at g
+  have := cap y
+  rcases rightPrices h x y l (by omega) with p|p|p
+  · exact triple y lo p (by decide) (by decide)
+  · exact triple y lo p (by decide) (by decide)
+  · exact four y lo p
 
 private def Link (a d : Tr) :=
   a.len ≤ d.len ∧ (a.len = d.len → a.cost 0 = d.cost 0) ∧
@@ -333,5 +344,197 @@ theorem distance_two {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
     (fun _ => ⟨Nat.le_refl _,fun _ => rfl,by omega,fun _ _ _ _ => by omega⟩)
     chain appLink hr ha bit
   exact z.2.2.2 ha rfl rfl l lo
+
+
+-- Near (but strictly below) one quarter a two-step difference
+-- is more rigid. Only multiplication by five can survive.
+private theorem middle {a t s p} (h : Eval t s a) (size : 6 ≤ a.len)
+    (lo : 63*2^a.len < 32*p) (hi : p < 2*2^a.len) :
+    ¬ (2*(a.cost 0+1) ≤ p ∧ p ≤ 2*(a.cost 0+1)+3 ∨
+       3*(a.cost 0+1) ≤ p ∧ p ≤ 3*(a.cost 0+1)+2 ∨ p = 4*(a.cost 0+1)) := by
+  have s := pow size
+  have i := h.isolated
+  unfold Tr.Isolated at i
+  rintro (x|x|x)
+  · omega
+  · rcases extreme h (by omega) with y|⟨k,eq,c⟩
+    · omega
+    · rw [eq,Nat.pow_succ,Nat.pow_succ] at hi; omega
+  · obtain ⟨k,q⟩ := Nat.exists_eq_add_of_le (show 5 ≤ a.len by omega)
+    rw [Nat.add_comm] at q
+    simp only [q,Nat.pow_succ] at lo hi
+    have := Lower.gap h k q (by omega); omega
+
+private theorem leftLow {f u d v a} (h : Eval (.app f u) [] d)
+    (x : Eval f [] v) (y : Eval u [] a) (l : d.len = v.len+2)
+    (size : 6 ≤ v.len) (lo : 63*2^v.len < 32*(d.cost 0+v.cost 0+2))
+    (hi : d.cost 0+v.cost 0+2 < 2*2^v.len) : False := by
+  have s := pow size
+  obtain ⟨_,_,e,g,_,c⟩ := (inverse_pair syntaxLaws.toLaws _).1 h
+  rw [e.unique x,g.unique y] at c
+  have := c 0
+  have iso := x.isolated
+  unfold Tr.Isolated at iso
+  have small : 4*(v.cost 0+1) ≤ 3*2^v.len := by omega
+  rcases heads f with hn|⟨b,rfl⟩|⟨b,w,t,rfl⟩
+  · have := neutral h x y hn l; omega
+  · cases x with
+    | lam body =>
+      cases h with
+      | app h =>
+        cases h with
+        | @cut _ _ _ r _ hr ha =>
+          rw [ha.unique y] at l lo hi
+          obtain ⟨a1,_,r1,_⟩ := lam hr y body l
+          have := cap y
+          have := pow a1
+          have cr := cap hr
+          simp [Tr.cost] at lo hi
+          have eq : r.len = v.len+1 := by
+            by_cases q : r.len ≤ v.len
+            · have := pow q; omega
+            omega
+          have high : 4*(r.cost 0+1) < 3*2^r.len := by
+            by_cases j : High r
+            · have := runner_reflect (σ := extend u T.var) body hr j
+              unfold High at j
+              rw [eq,Nat.pow_succ] at j; omega
+            unfold High at j; omega
+          rw [eq,Nat.pow_succ] at high
+          have bound : 4*(r.cost 0+1) ≤ 5*2^v.len := by
+            by_cases b : 5*2^v.len < 4*(r.cost 0+1)
+            · rcases extreme hr (by rw [eq,Nat.pow_succ]; omega) with a|⟨k,j,c⟩
+              · rw [eq,Nat.pow_succ] at a; omega
+              rw [show v.len=k+1 by omega,Nat.pow_succ] at high; omega
+            omega
+          rcases extreme body (by omega) with q | ⟨k,z,big⟩
+          · omega
+          obtain ⟨i,_,p⟩ := Upper.band hr v.len eq (by omega)
+          have j : i+2 ≤ v.len := by
+            by_cases b : v.len ≤ i+1
+            · have a := pow b; rw [Nat.pow_succ] at a; omega
+            omega
+          rw [z,Nat.pow_succ,Nat.pow_succ] at hi lo p s
+          by_cases u : i = k
+          · rw [u] at p; omega
+          have a := pow (show i+1 ≤ k by omega)
+          rw [Nat.pow_succ] at a; omega
+  · rw [← apps_snoc] at h
+    obtain ⟨r,k,hr,hk,rfl⟩ := split_redex h
+    obtain ⟨t,j,ht,hj,rfl⟩ := split_redex x
+    rw [hj.unique hk] at *
+    rw [apps_snoc] at hr
+    have lr : r.len = t.len+2 := by simp only [Tr.len] at l; omega
+    have z := extension hr ht y lr
+    let n := (Tr.cut (occurs 0 b) t k).len
+    have lt : t.len+1 ≤ n := by simp [n,Tr.len]; omega
+    have lk : k.len+1 ≤ n := by
+      cases bit : occurs 0 b with
+      | false => simp [n,Tr.len,bit]; omega
+      | true =>
+        have := (argument_le syntaxLaws.toLaws (eval_iff.mp ht) hk bit).1
+        simp [n,Tr.len,bit]; omega
+    have pt := pow lt
+    have pk := pow lk
+    rw [Nat.pow_succ] at pt pk
+    have ck := cap hk
+    have ct := cap ht
+    have up := z.1
+    simp [Tr.cost] at lo hi small
+    have sn : 64 ≤ 2^n := s
+    have ns : 6 ≤ n := size
+    change 63*2^n < _ at lo
+    change _ < 2*2^n at hi
+    change _ ≤ 3*2^n at small
+    by_cases f : t.len+1 = n
+    · have kl : k.len ≤ t.len := by omega
+      by_cases a : k.len = t.len
+      · have bit : occurs 0 b = true := by
+          cases w : occurs 0 b with
+          | false => simp [n,Tr.len,w] at f ns; omega
+          | true => rfl
+        have eq := price_used (eval_iff.mp ht) hk bit a 0
+        have nop : ¬t.Peak := by
+          intro j
+          have := (t.peak_iff ht.good).mpr j
+          have p := congrArg (fun i => 2^i) f
+          simp only [Nat.pow_succ] at p; omega
+        have := z.2.1 nop; omega
+      have k2 := pow (show k.len+2 ≤ n by omega)
+      rw [Nat.pow_succ,Nat.pow_succ] at k2
+      by_cases pt' : t.Peak
+      · have tc := (t.peak_iff ht.good).mpr pt'
+        have p := congrArg (fun i => 2^i) f
+        simp only [Nat.pow_succ] at p
+        by_cases kl : k.len+2 = n
+        · have top := hk.isolated
+          unfold Tr.Isolated at top
+          have q := congrArg (fun i => 2^i) kl
+          simp only [Nat.pow_succ] at q
+          obtain ⟨m,e⟩ := Nat.exists_eq_add_of_le (show 4 ≤ t.len by omega)
+          rw [Nat.add_comm] at e
+          have a : r.len = m+1+5 := by omega
+          rw [e] at p tc
+          simp only [Nat.pow_succ] at p tc
+          have top' : k.cost 0+1 = 2^k.len := by omega
+          have bnd : r.cost 0+1 < 16*2^(m+1) := by rw [Nat.pow_succ]; omega
+          have := Lower.gap hr _ a bnd
+          rw [Nat.pow_succ] at this; omega
+        have k3 := pow (show k.len+3 ≤ n by omega)
+        simp only [Nat.pow_succ] at k3; omega
+      have := z.2.1 pt'; omega
+    have t2 := pow (show t.len+2 ≤ n by omega)
+    simp only [Nat.pow_succ] at t2; omega
+
+
+private def Tight (a d : Tr) :=
+  a.len ≤ d.len ∧ (a.len = d.len → a.cost 0 = d.cost 0) ∧
+  (d.len = a.len+1 → d.cost 0 = a.cost 0+1 ∨ d.cost 0 = 2*a.cost 0+1) ∧
+  ∀ {t s z}, Eval t s z → z.len = a.len → z.cost 0 = a.cost 0 → d.len = a.len+2 →
+    6 ≤ a.len → 63*2^a.len < 32*(d.cost 0+a.cost 0+2) →
+    d.cost 0+a.cost 0+2 < 2*2^a.len → d.cost 0+a.cost 0+2 = 5*(a.cost 0+1)
+
+private theorem chainLow {a b d} (x : Tight a b) (y : Tight b d) : Tight a d := by
+  obtain ⟨l,c,p,f⟩ := x
+  obtain ⟨m,e,q,g⟩ := y
+  refine ⟨by omega,by omega,by omega,?_⟩
+  intro t s z h len cost j size lo hi
+  by_cases i : a.len = b.len
+  · rw [i,c i] at lo hi
+    rw [c i]
+    exact g h (by omega) (by omega) (by omega) (by omega) lo hi
+  by_cases k : b.len = d.len
+  · rw [← e k] at lo hi ⊢; exact f h len cost (by omega) size lo hi
+  rw [← len,← cost] at lo hi
+  have := middle h (by omega) lo hi
+  have := p (by omega)
+  have := q (by omega)
+  omega
+
+private theorem appLow {f u d v a} (h : Eval (.app f u) [] d)
+    (x : Eval f [] v) (y : Eval u [] a) : Tight v d ∧ Tight a d := by
+  obtain ⟨_,_,e,g,_,c⟩ := (inverse_pair syntaxLaws.toLaws _).1 h
+  rw [e.unique x,g.unique y] at c
+  have l := c (v.mass+a.mass+d.mass)
+  rw [v.stable (by omega),a.stable (by omega),d.stable (by omega)] at l
+  obtain ⟨pv,pa⟩ := price_app h x y
+  obtain ⟨i,j⟩ := one_app h x y
+  refine ⟨⟨by omega,fun z => (pv z.symm 0).symm,fun z => .inl (i z),
+      fun _ _ _ p s a b => False.elim (leftLow h x y p s a b)⟩,
+      by omega,fun z => (pa z.symm 0).symm,j,?_⟩
+  intro _ _ _ _ _ _ p s a b
+  have z := middle y s a b
+  have := c 0
+  have := rightPrices h x y p (by omega)
+  omega
+
+theorem two_near {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
+    (bit : occurs 0 b = true) (l : r.len = a.len+2) (size : 6 ≤ a.len)
+    (lo : 63*2^a.len < 32*(r.cost 0+a.cost 0+2)) (hi : r.cost 0+a.cost 0+2 < 2*2^a.len) :
+    r.cost 0+a.cost 0+2 = 5*(a.cost 0+1) := by
+  have z := through_used (R := Tight)
+    (fun _ => ⟨Nat.le_refl _,fun _ => rfl,by omega,fun _ _ _ _ => by omega⟩)
+    chainLow appLow hr ha bit
+  exact z.2.2.2 ha rfl rfl l size lo hi
 
 end FrontierResearch.Arithmetic

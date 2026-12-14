@@ -30,7 +30,7 @@ private theorem split_bound {x y k : Nat} (hx : 0 < x) (hy : 0 < y) (g : x+y = k
       rw [show k=i+j+1 by omega]
       simp only [Nat.pow_succ]; omega
 
-private def High (d : Tr) := 3*2^d.len ≤ 4*(d.cost 0+1)
+def High (d : Tr) := 3*2^d.len ≤ 4*(d.cost 0+1)
 
 private theorem short {t s d} (h : Eval t s d) (l : d.len ≤ 2) : High d := by
   have := (Tr.envelope h.good 0).1
@@ -69,7 +69,24 @@ private theorem children {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] 
       omega
     unfold High; omega
 
-private theorem highApp {f u d v a} (h : Eval (.app f u) [] d)
+theorem high_cut {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
+    (big : High (.cut (occurs 0 b) r a)) (l : 3 ≤ (Tr.cut (occurs 0 b) r a).len) :
+    occurs 0 b = true ∧ ((a.len = r.len ∧ High r) ∨
+      (a.len+1 = r.len ∧ a.Peak ∧ r.Peak)) := by
+  obtain ⟨bit,z,w⟩ := children hr ha big l
+  refine ⟨bit,?_⟩
+  rcases w with e|⟨e,p⟩
+  · left; refine ⟨e,?_⟩
+    have same := price_used hr ha bit e 0
+    unfold High at z ⊢; rw [e] at z; omega
+  refine .inr ⟨e,(a.peak_iff ha.good).mp p,(r.peak_iff hr.good).mp ?_⟩
+  have := cap hr
+  simp [High,Tr.cost,Tr.len,bit] at big
+  rw [Nat.add_comm 1 r.len,Nat.pow_succ] at big
+  rw [← e,Nat.pow_succ] at big this ⊢
+  omega
+
+theorem high_app {f u d v a} (h : Eval (.app f u) [] d)
     (x : Eval f [] v) (y : Eval u [] a) (top : High d) : High v ∧ High a := by
   obtain ⟨_,_,q,g,_,c⟩ := (inverse_pair syntaxLaws.toLaws d).1 h
   rw [q.unique x,g.unique y] at c
@@ -122,8 +139,8 @@ theorem high_used {b u s r a} (hr : Eval (inst b u) s r)
     (ha : Eval u [] a) (bit : occurs 0 b = true)
     (h : 3*2^r.len ≤ 4*(r.cost 0+1)) : 3*2^a.len ≤ 4*(a.cost 0+1) :=
   through_used (R := fun x y => High y → High x) (fun _ => id)
-    (fun f g z => f (g z)) (fun e x y => ⟨fun z => (highApp e x y z).1,
-      fun z => (highApp e x y z).2⟩) hr ha bit h
+    (fun f g z => f (g z)) (fun e x y => ⟨fun z => (high_app e x y z).1,
+      fun z => (high_app e x y z).2⟩) hr ha bit h
 
 /-- Write n = m+3. The excess over three eighths is a power of two
     or three times a power of two. Bounds on the excess are external. -/
