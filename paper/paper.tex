@@ -47,7 +47,7 @@
 \displaywidowpenalty=3000
 \title{The wrapper-count spectrum of\\simply typed lambda terms}
 \author{TLCA 26 research project}
-\date{Working paper for review, 13 December 2026}
+\date{Working paper for review, 13 December 2026, revised 14 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -1287,6 +1287,50 @@ $\lfloor\log_2 P\rfloor$ plus the number of ones minus one
 would require six.
 \end{example}
 
+\subsection{When arithmetic alone decides membership}
+A later \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/94bec986e2ae7aa4e6a70f3d984be36b171b2d9b/formal/FrontierResearch/ArithmeticFilter.lean}{verified test}
+covers a larger part of the spectrum. Write $P=w+1$ for the shifted
+count and $M=2^n$. The input still asks for a simply typed term with
+longest full $\beta$ length exactly $n$. Its result type can vary.
+
+Start an expression with leaves of value one. An increment adds one
+to the value and costs one step. A product multiplies the values and
+adds the two costs. Use exactly $n$ increments in the expression
+tree. Every value produced this way is feasible. The converse holds
+whenever
+\[
+                   256P\geq 63M .
+\]
+In particular the only feasible ratios $P/M$ in $[63/256,1/4)$
+are $63/256$ and $255/1024$, each whenever it gives an integer $P$.
+The converse does not extend to all smaller counts. At length eight,
+$P=47$ and $P=59$ occur outside the grammar.
+
+For an example of the \href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/94bec986e2ae7aa4e6a70f3d984be36b171b2d9b/notes/arithmetic.md}{arithmetic criterion},
+take $n=m+2\geq4$ and $2^m<P\leq2^{m+1}$. Put $x=P-2^m$.
+Any one of the following conditions suffices, and together they are
+necessary.
+\begin{itemize}
+\item $x$ has one or two set bits.
+\item $x$ has exactly three set bits at positions $j>\ell>i$,
+counting from zero, and $j+\ell=m+i$.
+\item For some $t\in\{0,1,2\}$, the number $P$ is divisible by
+$2^{t+1}+1$ and the quotient is a feasible shifted count at length
+$m-t$.
+\end{itemize}
+The last test divides $P$, not the difference $x$. At $n=6$,
+$P=30$ passes by division by three, since $10$ is feasible at
+length four. For $P=31$ the difference $15$ has four set bits
+and none of the divisors works. The corresponding wrapper counts
+are $29$ and $30$.
+
+The implementation also accepts an initial interval by a separate
+construction. It settles every row through length nine without
+enumeration. Its first deferred query is $(n,w)=(10,178)$.
+Deferral invokes the exact search below. The linear bit cost in the
+\href{https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/94bec986e2ae7aa4e6a70f3d984be36b171b2d9b/notes/arithmetic.md}{written analysis} concerns one
+arithmetic query and excludes enumeration and witness construction.
+
 \subsection{Cost of the explicit search}
 The cutoff is a bound on syntax, not on the running time of the
 decision procedure. Put $d_i=|K_i|$. Then $d_0=1$,
@@ -1475,7 +1519,7 @@ are separate checks.
 
 \subsection{Open questions}
 The proof gives a decision procedure for the original count. A
-practical arithmetic description of the lower half, an optimal
+practical arithmetic description of the remaining lower range, an optimal
 witness bound and comparison without the growth hypothesis remain
 open. The result does not select a unique meaning of simplicity in
 TLCA~26. Neither arithmetic optimality nor chronological priority
