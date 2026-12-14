@@ -38,6 +38,29 @@ The end of [Spectrum.lean](FrontierResearch/Spectrum.lean#L375) uses the actual 
 
 Run [SpectrumExamples.lean](SpectrumExamples.lean) separately after building the library. The [review guide](../docs/review.md) includes the expected outputs. The explicit search cost in Section 6 is an ordinary upper estimate for the algorithm described there.
 
+## Arithmetic follow-up to C014
+
+Open `FrontierResearch.Arithmetic`. These modules import the published
+results unchanged. Let $P=W+1$ and take the maximum shifted price to
+be $2^n$ at length $n$. The [research note](../notes/arithmetic.md)
+states the algorithm, the cost model and the first unresolved case.
+
+| Modules | What to check |
+| --- | --- |
+| [Step](FrontierResearch/ArithmeticStep.lean), [Band](FrontierResearch/ArithmeticBand.lean), [Arithmetic](FrontierResearch/Arithmetic.lean) | `through_used` propagates a relation to actual occurrences. `one_step` forces increment or doubling. `band_iff` decides $(3/8,1/2]$. `product_sound` constructs typed witnesses. |
+| [Peak](FrontierResearch/ArithmeticPeak.lean), [Ratios](FrontierResearch/ArithmeticRatios.lean), [Two](FrontierResearch/ArithmeticTwo.lean), [Five](FrontierResearch/ArithmeticFive.lean) | `peak_reflect` and `runner_reflect` run backwards through substitution. `ratios` and `two_step` constrain used arguments. `five_iff` decides $(5/16,3/8]$. |
+| [Dense](FrontierResearch/ArithmeticDense.lean), [Test](FrontierResearch/ArithmeticTest.lean) | `binary` avoids large shifts when length dominates bit length. `quick` combines the short rules. `residual` bounds where it can defer. |
+| [Shape](FrontierResearch/ArithmeticShape.lean), [Half](FrontierResearch/ArithmeticHalf.lean), [Extension](FrontierResearch/ArithmeticExtension.lean), [Quarter](FrontierResearch/ArithmeticQuarter.lean) | `Shape.product`, `mid_used`, `distance_two` and `quarter_iff` give the three forms in the second quarter for $n\ge4$. `product_iff` covers every length strictly above a quarter. |
+| [Bits](FrontierResearch/ArithmeticBits.lean), [Affine](FrontierResearch/ArithmeticAffine.lean) | `quarter_test` reduces the factor alternatives to three small divisors and a bit test. `outside` disproves global necessity of products. `ternary` and `reachable` give two constructive interval bounds. |
+| [Seven](FrontierResearch/ArithmeticSeven.lean), [Below](FrontierResearch/ArithmeticBelow.lean) | `seven_used` treats ratio $7/16$. With `two_near` from Extension, `below_iff` classifies $[63/256,1/4)$. |
+| [Filter](FrontierResearch/ArithmeticFilter.lean) | `product_region`, `filter_sound`, `undecided`, `scaled_gap`, `test_eq`, `closed_iff`, `row_eq` and `six` through `nine`. The input to `filter?` is the original $W$. Only `test` and `row` can enter the fallback. |
+
+After `lake build`, run `lake env lean ArithmeticExamples.lean` from
+`formal/`. The [examples](ArithmeticExamples.lean) include direct comparisons
+with C014 and display the first ten row sizes. The library proofs of the
+rows rewrite by `row_eq` and use kernel reduction. They cover even the
+inputs excluded from practical direct comparison.
+
 ## Trust boundary
 
 The [checker](../scripts/check_formal.py) verifies the Lean version, local import graph, package manifest, declaration inventory, source guardrails and exact reported axioms. The [audit file](AxiomAudit.lean) asks Lean for transitive dependencies. The [inventory](audit.json) lists each public theorem and its own allowed set. Only `propext`, `Quot.sound` and `Classical.choice` occur. Private helper dependencies propagate through uses. Kernel replay covers every local library module with `leanchecker`. Source scanning follows the repository's declaration style. It is a guardrail, not a parser for arbitrary Lean programs. The kernel, standard environment and installed tools remain trusted.

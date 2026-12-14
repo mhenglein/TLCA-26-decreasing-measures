@@ -80,6 +80,10 @@ Status describes recorded evidence, not an automated judgment of scientific trut
   - Owner: unassigned
   - Next: Mechanize the substitution invariant and count visited calls of the shared evaluator.
 
+- [C016: Arithmetic membership down to 63/256 of the maximum shifted count](../research/claims/C016.md) (established)
+  - Owner: unassigned
+  - Next: Can a used cut realize (10,178), the first deferred pair?
+
 ## Experiments
 
 - [E001: Full beta graphs, memory sweeps and algebra](../experiments/records/E001.md) (completed)
@@ -89,6 +93,10 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 - [E002: Normal vectors and single-redex probes](../experiments/records/E002.md) (completed)
   - Owner: unassigned
   - Next: How much smaller can discriminating stacks be made?
+
+- [E003: Arithmetic membership and semantic replay](../experiments/records/E003.md) (completed)
+  - Owner: unassigned
+  - Next: Which of the 34 distance-two candidates at (10,178) admit the required occurrence?
 
 ## Questions
 
@@ -102,7 +110,7 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [Q003: Full spectrum at a fixed maximum length](../research/questions/Q003.md) (resolved)
   - Owner: unassigned
-  - Next: Find a faster arithmetic test for the lower half.
+  - Next: Extend the fast arithmetic criterion below 63/256 beyond the initial interval.
 
 - [Q004: Priority and independent replication](../research/questions/Q004.md) (open)
   - Owner: unassigned

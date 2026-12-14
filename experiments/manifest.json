@@ -18,6 +18,15 @@
       ],
       "timeout_seconds": 120,
       "mode": "acceptance"
+    },
+    {
+      "id": "E003",
+      "command": [
+        "{python}",
+        "experiments/arithmetic.py"
+      ],
+      "timeout_seconds": 120,
+      "mode": "acceptance"
     }
   ]
 }

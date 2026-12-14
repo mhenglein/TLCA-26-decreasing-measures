@@ -1,14 +1,20 @@
-# Research state, 13 December 2026
+# Research state, 14 December 2026
 
 Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](research/INDEX.md) and [verification boundaries](formal/README.md). The original plan is preserved [here](research/PLAN.md). Registry status describes evidence for a statement, independently of whether it is new.
 
 ## Full spectrum
 
-[Q003](research/questions/Q003.md) is resolved by [C014](research/claims/C014.md). Theorems 6A–6C give a uniform lower-half gap, a quadratic bound on witness size as a function of W, and a terminating test for every pair (L, W). The proof covers open and closed terms with a varying result type. Read the [Lean statement](formal/FrontierResearch/Spectrum.lean), [examples and failed shortcuts](notes/spectrum.md) and [independent reviews](reviews/spectrum.md). The general test can require enormous resources. We computed the complete lists through length five and selected length-six queries.
+[Q003](research/questions/Q003.md) is resolved by [C014](research/claims/C014.md). Theorems 6A–6C give a uniform lower-half gap, a quadratic bound on witness size as a function of W, and a terminating test for every pair (L, W). The proof covers open and closed terms with a varying result type. Read the [Lean statement](formal/FrontierResearch/Spectrum.lean), [examples and failed shortcuts](notes/spectrum.md) and [independent reviews](reviews/spectrum.md). The general test can require enormous resources. The original direct checks computed lists through five and selected length-six queries.
+
+## Faster arithmetic membership
+
+[Issue 12](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/12) and [C016](research/claims/C016.md) extend the result. With $P=W+1$, increment and multiplication at exactly $n$ increments characterize feasibility whenever $256P\ge63\cdot2^n$. The [Lean filter](formal/FrontierResearch/ArithmeticFilter.lean) uses a fixed set of bit tests and divisors, and covers an additional [initial interval](notes/arithmetic.md#initial-intervals). The single-query linear bit bound is an ordinary proof. The exact fallback remains C014.
+
+[Complete rows](results/E003.json) through nine have 1, 1, 2, 4, 8, 16, 29, 53, 94 and 169 entries. The full lower range is **open** for a fast arithmetic characterization. At length eight, 47 and 59 are shifted prices outside the product construction. At length ten $W=10$ through $177$ all occur. The first deferred pair is $(10,178)$. Can a used cut realize one of the 57 candidate splits, counting argument lengths separately? See [E003](experiments/records/E003.md) and [review](reviews/arithmetic.md).
 
 ## Current manuscript
 
-[Issue 16](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/16) covers the journal layout, [LaTeX package](paper/paper-source.zip) and [verification record](reviews/typesetting.md). The article retains the result numbers. Appendix A now contains the proofs of Theorem 7 and Proposition 8. The formal library is unchanged. The [proposed faster certificate check](notes/spectrum-cost.md) remains outside this paper.
+[Issue 16](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/16) covers the journal layout, [LaTeX package](paper/paper-source.zip) and [verification record](reviews/typesetting.md). The article retains the result numbers. Appendix A now contains the proofs of Theorem 7 and Proposition 8. The typesetting revision preserved the original formal library. The [proposed faster certificate check](notes/spectrum-cost.md) and C016 are outside this paper.
 
 ## Earlier review copy
 
@@ -26,7 +32,7 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 
 ## Verification and ownership
 
-Issue 1 recorded the original integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. The integrator completed the full memory transfer on issue 5. [Issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) tracks independent reviews, exact combined revision and clean reproduction. See the [paper review and responses](reviews/paper.md) and the [follow-up on cost profiles](reviews/profiles.md). The integration record takes precedence over initial lane receipts. The [spectrum checks](notes/spectrum.md) include the complete decision procedure and an independent replay of small positive examples. The two registered experiments are deterministic and bounded. See [E001](experiments/records/E001.md) and [E002](experiments/records/E002.md).
+Issue 1 recorded the original integration on codex/tlca26-core. The basis, envelope and experiment lanes were integrated. The integrator completed the full memory transfer on issue 5. [Issue 6](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/6) tracks independent reviews, exact combined revision and clean reproduction. See the [paper review and responses](reviews/paper.md) and the [follow-up on cost profiles](reviews/profiles.md). The integration record takes precedence over initial lane receipts. The [spectrum checks](notes/spectrum.md) include the complete decision procedure and an independent replay of small positive examples. The three registered experiments are deterministic and bounded. See [E001](experiments/records/E001.md), [E002](experiments/records/E002.md) and [E003](experiments/records/E003.md).
 
 ## Required for every paper update
 

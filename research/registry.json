@@ -374,6 +374,48 @@
       "reviews": []
     },
     {
+      "id": "C016",
+      "title": "Arithmetic membership down to 63/256 of the maximum shifted count",
+      "status": "established",
+      "path": "research/claims/C016.md",
+      "owner": "unassigned",
+      "next_step": "Can a used cut realize (10,178), the first deferred pair?",
+      "depends_on": [
+        "C001",
+        "C002",
+        "C005",
+        "C012",
+        "C013",
+        "C014"
+      ],
+      "evidence": [
+        "notes/arithmetic.md",
+        "formal/FrontierResearch/Arithmetic.lean",
+        "formal/FrontierResearch/ArithmeticAffine.lean",
+        "formal/FrontierResearch/ArithmeticBand.lean",
+        "formal/FrontierResearch/ArithmeticBelow.lean",
+        "formal/FrontierResearch/ArithmeticBits.lean",
+        "formal/FrontierResearch/ArithmeticDense.lean",
+        "formal/FrontierResearch/ArithmeticExtension.lean",
+        "formal/FrontierResearch/ArithmeticFilter.lean",
+        "formal/FrontierResearch/ArithmeticFive.lean",
+        "formal/FrontierResearch/ArithmeticHalf.lean",
+        "formal/FrontierResearch/ArithmeticPeak.lean",
+        "formal/FrontierResearch/ArithmeticQuarter.lean",
+        "formal/FrontierResearch/ArithmeticRatios.lean",
+        "formal/FrontierResearch/ArithmeticSeven.lean",
+        "formal/FrontierResearch/ArithmeticShape.lean",
+        "formal/FrontierResearch/ArithmeticStep.lean",
+        "formal/FrontierResearch/ArithmeticTest.lean",
+        "formal/FrontierResearch/ArithmeticTwo.lean",
+        "formal/ArithmeticExamples.lean",
+        "results/E003.json"
+      ],
+      "reviews": [
+        "reviews/arithmetic.md"
+      ]
+    },
+    {
       "id": "E001",
       "title": "Full beta graphs, memory sweeps and algebra",
       "status": "completed",
@@ -408,6 +450,27 @@
       ],
       "reviews": [
         "reviews/reduction.md"
+      ]
+    },
+    {
+      "id": "E003",
+      "title": "Arithmetic membership and semantic replay",
+      "status": "completed",
+      "path": "experiments/records/E003.md",
+      "owner": "unassigned",
+      "next_step": "Which of the 34 distance-two candidates at (10,178) admit the required occurrence?",
+      "depends_on": [
+        "C016",
+        "E001"
+      ],
+      "evidence": [
+        "experiments/arithmetic.py",
+        "experiments/check.py",
+        "results/E003.json",
+        "formal/ArithmeticExamples.lean"
+      ],
+      "reviews": [
+        "reviews/arithmetic.md"
       ]
     },
     {
@@ -446,7 +509,7 @@
       "status": "resolved",
       "path": "research/questions/Q003.md",
       "owner": "unassigned",
-      "next_step": "Find a faster arithmetic test for the lower half.",
+      "next_step": "Extend the fast arithmetic criterion below 63/256 beyond the initial interval.",
       "depends_on": [
         "C012",
         "C013",
@@ -454,10 +517,12 @@
       ],
       "evidence": [
         "research/claims/C014.md",
-        "formal/FrontierResearch/Spectrum.lean"
+        "formal/FrontierResearch/Spectrum.lean",
+        "research/claims/C016.md"
       ],
       "reviews": [
-        "reviews/spectrum.md"
+        "reviews/spectrum.md",
+        "reviews/arithmetic.md"
       ]
     },
     {
