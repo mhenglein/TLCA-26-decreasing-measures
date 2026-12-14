@@ -1,4 +1,3 @@
-import FrontierResearch.ArithmeticBounds
 import FrontierResearch.ArithmeticHalf
 import FrontierResearch.ArithmeticExtension
 

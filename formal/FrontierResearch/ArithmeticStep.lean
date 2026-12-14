@@ -1,6 +1,9 @@
+import FrontierResearch.ArithmeticBounds
 import FrontierResearch.Spectrum
 
 namespace FrontierResearch.Arithmetic
+
+open Bounds
 
 /- A forbidden free variable may occur at empty stack, but must never
    receive an argument. Track both children, including a saved argument. -/
@@ -211,11 +214,6 @@ private theorem inverseG (d : Tr) : PeelsG d ∧ PullsG d := by
     have i : ∀ f : Tr, f.mass < e.mass → PeelsG f ∧ PullsG f :=
       fun f h => ih f.mass (by omega) f rfl
     exact ⟨peelGuard e i,pullGuard e i (peelGuard e i)⟩
-
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0 + 1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
 
 private theorem peelLen {f u d v a} (h : Eval (.app f u) [] d)
     (x : Eval f [] v) (y : Eval u [] a) : v.len + a.len ≤ d.len := by

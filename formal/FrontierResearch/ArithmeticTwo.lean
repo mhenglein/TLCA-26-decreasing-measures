@@ -2,6 +2,8 @@ import FrontierResearch.ArithmeticRatios
 
 namespace FrontierResearch.Arithmetic
 
+open Bounds
+
 -- With two extra steps, a peak of price 2^(k+1) cannot sit below
 -- the triple-excess cases of the three-eighths band.
 private def Gap (k p : Nat) :=
@@ -26,11 +28,6 @@ private theorem chain {x y z} (a : Two x y) (b : Two y z) : Two x z := by
   intro u v
   omega
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
 private theorem light {t s r a k} (hr : Eval t s r)
     (l : r.len ≤ k+2) (u : a ≤ 2) (v : 1 ≤ a) :
     Gap k (r.cost 0+1+a) := by
@@ -40,7 +37,7 @@ private theorem light {t s r a k} (hr : Eval t s r)
     unfold Tr.Isolated at x
     rw [e,Nat.pow_succ,Nat.pow_succ] at x
     omega
-  have w := Nat.pow_le_pow_right (n := 2) (by omega) (show r.len ≤ k+1 by omega)
+  have w := pow (show r.len ≤ k+1 by omega)
   have := cap hr
   rw [Nat.pow_succ] at w; omega
 
@@ -58,7 +55,7 @@ private theorem twoApp {f u d v a} (h : Eval (.app f u) [] d)
     ⟨⟨by omega,fun w => p w 0,fun w => .inl (i w),fun k t b r => z k t (.inl ⟨b,r⟩)⟩,
       by omega,fun w => q w 0,j,fun k t b r => z k t (.inr ⟨b,r⟩)⟩
   intro k hk target size
-  have big := Nat.pow_le_pow_right (n := 2) (by omega) hk
+  have big := pow hk
   rcases heads f with hn|⟨b,rfl⟩|⟨b,w,s,rfl⟩
   · obtain ⟨m,t⟩ := neutral_extend (s := []) hn x y
     rw [h.unique (.app m),(Tr.snoc_eq t a).2.1]
@@ -67,8 +64,8 @@ private theorem twoApp {f u d v a} (h : Eval (.app f u) [] d)
     rw [Nat.pow_succ] at target
     intro lo
     rcases target with r|r
-    · have := Nat.pow_le_pow_right (n := 2) (by omega) (show a.len ≤ 2 by omega); omega
-    · have := Nat.pow_le_pow_right (n := 2) (by omega) (show v.len ≤ 2 by omega); omega
+    · have := pow (show a.len ≤ 2 by omega); omega
+    · have := pow (show v.len ≤ 2 by omega); omega
   · cases x with
     | lam body =>
       cases h with
@@ -93,7 +90,7 @@ private theorem twoApp {f u d v a} (h : Eval (.app f u) [] d)
           simp [Tr.cost]
           rw [show 1+r.cost 0+a.cost 0+1 = r.cost 0+1+(a.cost 0+1) by omega]
           rcases target with t|t
-          · have := Nat.pow_le_pow_right (n := 2) (by omega) (show a.len ≤ 1 by omega)
+          · have := pow (show a.len ≤ 1 by omega)
             have := cap y
             exact light hr lr (by omega) (by omega)
           · rw [Nat.pow_succ] at t
@@ -103,7 +100,7 @@ private theorem twoApp {f u d v a} (h : Eval (.app f u) [] d)
               intro _ hi; omega
             | false =>
               simp [Tr.len,bit] at size
-              have := Nat.pow_le_pow_right (n := 2) (by omega) (show r.len ≤ 1 by omega)
+              have := pow (show r.len ≤ 1 by omega)
               have := cap hr
               intro lo; omega
   · rw [← apps_snoc] at h
@@ -135,7 +132,7 @@ private theorem twoApp {f u d v a} (h : Eval (.app f u) [] d)
         obtain ⟨i,_,u⟩ := Upper.band hr (k+1) (by omega) (by rw [Nat.pow_succ]; omega)
         rw [Nat.pow_succ] at u
         exact ⟨i,by omega⟩
-    · have := Nat.pow_le_pow_right (n := 2) (by omega) (show z.len ≤ 1 by omega)
+    · have := pow (show z.len ≤ 1 by omega)
       have := cap hz
       exact light hr lr (by omega) (by omega)
 

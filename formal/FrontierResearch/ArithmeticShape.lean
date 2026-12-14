@@ -2,6 +2,8 @@ import FrontierResearch.ArithmeticTest
 
 namespace FrontierResearch.Arithmetic
 
+open Bounds
+
 /-- In the second quarter at length m+2, subtract 2^m and look for
     one or two bits, or divide the original P by 2^(t+1)+1. -/
 inductive Shape (m p : Nat) : Prop where
@@ -65,8 +67,8 @@ theorem product_high {d t s} (e : Eval t s d) (hi : 5*2^d.len < 16*(d.cost 0+1))
   by_cases x : 2^d.len < 2*(d.cost 0+1)
   · cases l : d.len with
     | zero =>
-      have c := (Tr.envelope e.good 0).2
-      simp [Tr.bound,l] at c
+      have c := cap e
+      simp [l] at c
       rw [c]; exact .unit
     | succ k =>
       rw [l,Nat.pow_succ] at x
@@ -117,10 +119,10 @@ theorem Shape.increment {m p d t s} (h : Eval t s d) (l : d.len = m+1)
 -- A share of at least half gives at most two powers.
 theorem Shape.half {m p d t s} (h : Eval t s d) (lo : 2^d.len ≤ 2*(d.cost 0+1))
     (v : p = 2^m+(d.cost 0+1)) : Shape m p := by
-  have b := (Tr.envelope h.good 0).2
+  have b := cap h
   cases l : d.len with
   | zero =>
-    simp [Tr.bound,l] at b
+    simp [l] at b
     exact .one 0 (by omega)
   | succ k =>
     rw [l,Nat.pow_succ] at lo

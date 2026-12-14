@@ -2,13 +2,7 @@ import FrontierResearch.ArithmeticHalf
 
 namespace FrontierResearch.Arithmetic
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
+open Bounds
 
 -- At 7/16 a surviving subterm is short, stays at the same ratio,
 -- or lies at or above half. This skips the 15/32 endpoint.

@@ -2,13 +2,7 @@ import FrontierResearch.ArithmeticShape
 
 namespace FrontierResearch.Arithmetic
 
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
+open Bounds
 
 private theorem extreme {t s d} (e : Eval t s d) (h : 5*2^d.len < 8*(d.cost 0+1)) :
     d.cost 0+1 = 2^d.len ∨ ∃ k : Nat, d.len = k+2 ∧ d.cost 0+1 = 3*2^k := by
