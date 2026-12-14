@@ -73,3 +73,45 @@ checks use full reduction graphs and typed memory sweeps. Substituting
 the Python decision rule alone for the kernel exclusion argument would
 be circular. The existing [formal trust boundary](../formal/README.md#trust-boundary)
 continues to apply.
+
+## Clean reproduction
+
+**PASS** on `b0d48b56c770ee60472a9142cebfd780eeb8a366` on 14 December
+2026. Run `python3.12 scripts/reproduce.py --formal --output "$output"`
+with a fresh output directory outside a clean source snapshot. The script
+made its own fresh clone. All three subprocesses exited zero. The 36
+infrastructure tests, E001–E003, the formal inventory, axiom audit and
+kernel replay passed. The 157 source hashes in the receipt matched the
+tracked files at that revision. The timestamped receipt has SHA-256
+`c239cd01c18ebbce8e0b5fad94b09bb0be3a6e6693c2e8c188394e98fb23a873`.
+The receipt itself is local. A new run has a different timestamp.
+
+| Tested file | SHA-256 |
+| --- | --- |
+| `formal/FrontierResearch/ArithmeticFilter.lean` | `e2ab593b31202b1648e8d9b204cf65fd53f53ae8d88c2183565d838685dffd44` |
+| `formal/FrontierResearch/ArithmeticBelow.lean` | `146b074486f046d162b39f84fb340e86488268f8a2be8096da941ef88c6c57f3` |
+| `formal/FrontierResearch/ArithmeticAffine.lean` | `23fbcb764ac4d596680cfd14480a80e150ae9b43322213775905434f8ffe6c33` |
+| `formal/audit.json` | `0332895ec293e31e816ff402ed7937b8aad074e656d98edf36dcc4794b5832a7` |
+| `experiments/arithmetic.py` | `8b4fadf2a9347a5132c7cc4238dc7d7408ad022edbfd8f1741af84e5bc4ad879` |
+| `results/E003.json` | `d1e67009290fd9e4fb761573736bd7270a3e810470b01d181e05b9c84932a32c` |
+
+A separate direct implementation comparison passed on **34,131** calls.
+This was a local check outside the registered replay. To reproduce the
+input stream compare `Arithmetic.filter?` with `quick` in
+[arithmetic.py](../experiments/arithmetic.py). Use ascending order and
+retain repeated inputs.
+
+1. One line for each $n=0,\ldots,14$, with $W=0,\ldots,2^n$ in order.
+   This covers 32,782 queries, including both answer values and deferrals.
+2. One line for each $n=0,\ldots,181$, using the six values
+   $n-1,n,f-1,f,2^n-1,2^n$, with natural subtraction and $f=$ `reach n`.
+   For this check the definition of `reach` is evaluated even outside
+   its theorem range. Below eight it returns 126.
+3. One line for the 257 scaled exclusions in order of increasing $k$.
+
+Encode positive, negative and deferred results as `Y`, `N` and `?`
+respectively, with no spaces and an LF after every line. Both 198-line
+streams give SHA-256
+`b4c2b2e3974f15c13b8ab4e1bc1061c71b0626e8d0989cc23eb07981331fda4b`.
+These comparisons test agreement of the two implementations. The
+general proof of agreement with C014 remains `test_eq` in Lean.
