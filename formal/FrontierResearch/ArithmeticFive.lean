@@ -1,27 +1,13 @@
+import FrontierResearch.ArithmeticBounds
 import FrontierResearch.Arithmetic
 import FrontierResearch.ArithmeticTwo
 
 namespace FrontierResearch.Arithmetic
 
+open Bounds
+
 /-- At length m+4, the interval just above 5·2^m has two families. -/
 def Five (m p : Nat) := ∃ i : Nat, p = 5*2^m+2^i ∨ p = 5*2^m+5*2^i
-
-private theorem cap {t s d} (h : Eval t s d) : d.cost 0+1 ≤ 2^d.len := by
-  have e := (Tr.envelope h.good 0).2
-  have : 1 ≤ 2^d.len := Nat.one_le_pow _ _ (by omega)
-  simp [Tr.bound] at e; omega
-
-private theorem pow {i j : Nat} (h : i ≤ j) : 2^i ≤ 2^j :=
-  Nat.pow_le_pow_right (by omega) h
-
-private theorem spacing (i j : Nat) : 2^i = 2^j ∨ 2*2^i ≤ 2^j ∨ 2*2^j ≤ 2^i := by
-  by_cases a : i < j
-  · have b := pow a
-    rw [Nat.pow_succ] at b; omega
-  by_cases a' : j < i
-  · have b := pow a'
-    rw [Nat.pow_succ] at b; omega
-  rw [show i = j by omega]; exact .inl rfl
 
 private theorem step {t s d m} (h : Eval t s d) (l : d.len = m+3)
     (lo : 5*2^m < d.cost 0+2) (hi : d.cost 0+2 ≤ 6*2^m) : Five m (d.cost 0+2) := by
@@ -32,29 +18,14 @@ private theorem step {t s d m} (h : Eval t s d) (l : d.len = m+3)
   exact ⟨0,.inl (by rw [Nat.pow_zero]; omega)⟩
 
 private theorem splitCase {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
-    (k : 2 ≤ m) (x : d.len ≤ m+3) (y : e.len ≤ m+3) (l : d.len+e.len ≤ m+4)
-    (c : p ≤ d.cost 0+e.cost 0+2)
-    (dx : d.len = m+3 → p = d.cost 0+2) (ey : e.len = m+3 → p = e.cost 0+2)
+    (k : 2 ≤ m) (splt : Split (m+2) p d e)
     (lo : 5*2^m < p) (hi : p ≤ 6*2^m) : Five m p := by
-  by_cases a : d.len = m+3
-  · rw [dx a] at lo hi ⊢; exact step h a lo hi
-  by_cases b : e.len = m+3
-  · rw [ey b] at lo hi ⊢; exact step g b lo hi
-  have := cap h
-  have := cap g
-  have := pow k
-  by_cases i : d.len = m+2
-  · have := pow (show e.len ≤ 2 by omega)
-    have r : 2^d.len = 2^m*2*2 := by rw [i,Nat.pow_succ,Nat.pow_succ]
+  rcases split_cases h.good g.good splt with ⟨a,x⟩|⟨b,y⟩|c
+  · rw [x] at lo hi ⊢; exact step h a lo hi
+  · rw [y] at lo hi ⊢; exact step g b lo hi
+  · have := pow k
+    rw [Nat.pow_succ,Nat.pow_succ] at c
     omega
-  by_cases j : e.len = m+2
-  · have := pow (show d.len ≤ 2 by omega)
-    have r : 2^e.len = 2^m*2*2 := by rw [j,Nat.pow_succ,Nat.pow_succ]
-    omega
-  have n := pow (show e.len ≤ m+1 by omega)
-  have w := pow (show d.len ≤ m+1 by omega)
-  rw [Nat.pow_succ] at n w
-  omega
 
 private theorem adjacent {b u s r a j} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
     (bit : occurs 0 b = true) (lr : r.len = j+4) (la : a.len = j+3)
@@ -196,11 +167,6 @@ private theorem large {m p : Nat} (lo : 5*2^m < p) (hi : p ≤ 6*2^m)
   · exact ⟨0,.inl h⟩
   exact ⟨1,.inl (by omega)⟩
 
-private theorem unit {t s d} (h : Eval t s d) (l : d.len = 1) : d.cost 0 = 1 := by
-  have c := cap h
-  have := (Tr.envelope h.good 0).1
-  rw [l] at c; simp at c; omega
-
 /-- The next band down, including three eighths of the maximum. -/
 theorem five_band {t s d} (h : Eval t s d) :
     ∀ m, d.len = m+4 → 5*2^m < d.cost 0+1 → d.cost 0+1 ≤ 6*2^m →
@@ -223,9 +189,7 @@ theorem five_band {t s d} (h : Eval t s d) :
       exact ia m (by omega) lo hi
     apply large lo hi
     intro k
-    refine splitCase ha hd k (by omega) (by omega) (by omega) (by omega) ?_ ?_ lo hi
-    · intro x; have := unit hd (by omega); omega
-    · intro x; have := unit ha (by omega); omega
+    exact splitCase ha hd k (.inl ⟨l,za,zd,rfl⟩) lo hi
   | @cut b u s r a hr ha ir _ =>
     intro m l lo hi
     simp [Tr.cost,Tr.len] at l lo hi ⊢
@@ -236,9 +200,7 @@ theorem five_band {t s d} (h : Eval t s d) :
     cases bit : occurs 0 b with
     | false =>
       simp [bit] at l
-      refine splitCase hr ha k (by omega) (by omega) (by omega) (by omega) ?_ ?_ lo hi
-      · intro x; have c := cap ha; rw [show a.len = 0 by omega] at c; simp at c; omega
-      · intro x; have c := cap hr; rw [show r.len = 0 by omega] at c; simp at c; omega
+      exact splitCase hr ha k (.inr ⟨by omega,rfl⟩) lo hi
     | true =>
       simp [bit] at l
       have le := (argument_le syntaxLaws.toLaws hr ha bit).1
