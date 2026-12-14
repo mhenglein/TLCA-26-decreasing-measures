@@ -156,9 +156,9 @@ private theorem other {b u s r a m} (hr : Eval (inst b u) s r) (ha : Eval u [] a
   exact far hr ha lr (by omega) (by omega) lo
 
 private theorem separate {m d e t s u v p} (h : Eval t s d) (g : Eval u v e)
-    (splt : Split m p d e)
+    (parts : Split m p d e)
     (lo : 2^m < p) : Shape m p := by
-  rcases split_cases h.good g.good splt with ⟨a,x⟩|⟨b,y⟩|c
+  rcases split_cases h.good g.good parts with ⟨a,x⟩|⟨b,y⟩|⟨_,_,c⟩
   · exact Shape.increment h a x lo
   · exact Shape.increment g b y lo
   · exact Shape.small lo c

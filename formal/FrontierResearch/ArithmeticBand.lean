@@ -20,7 +20,7 @@ private theorem children {b u s r a} (hr : Eval (inst b u) s r) (ha : Eval u [] 
   cases bit : occurs 0 b with
   | false =>
     simp [High,Tr.len,Tr.cost,bit] at l big
-    have z := pow_sum (r.len+a.len) 0 (i := r.len) (j := a.len) (by omega) (by omega) (by omega)
+    have z := sum_cap hr.good ha.good (r.len+a.len) 0 (by omega) (by omega) (by omega)
     have p := pow (show 2 ≤ r.len + a.len by omega)
     rw [show 1 + r.len + a.len = r.len+a.len+1 by omega,Nat.pow_succ] at big
     omega
@@ -128,25 +128,31 @@ private theorem base {m p} (l : m ≤ 2) (lo : 3*2^m < p) (hi : p ≤ 4*2^m) : P
   · exact ⟨0,.inr e⟩
   · exact ⟨2,.inl e⟩
 
-private theorem plusOne {t s d j} (h : Eval t s d)
-    (l : d.len = j+5) (lo : 3*2^(j+3) < d.cost 0+2) (hi : d.cost 0+2 ≤ 4*2^(j+3)) :
-    Pattern (j+3) (d.cost 0+2) := by
-  have b := h.isolated
-  unfold Tr.Isolated at b
-  rw [l] at b
-  refine ⟨0,.inl ?_⟩
-  simp only [Nat.pow_succ,Nat.pow_zero] at lo hi b ⊢
-  omega
+/-- At length m+2, a nontrivial neutral split or an erased cut above 2^m+1
+    must have shifted price one more than an upper-half price at length m+1. -/
+theorem split_above {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
+    (parts : Split m p d e) (lo : 2^m+1 < p) :
+    ∃ i, i ≤ m ∧ p = 2^m+2^i+1 := by
+  rcases split_cases h.good g.good parts with ⟨l,c⟩|⟨l,c⟩|⟨x,y,c⟩
+  · obtain ⟨i,k,b⟩ := Upper.band h m l (by omega)
+    exact ⟨i,k,by omega⟩
+  · obtain ⟨i,k,b⟩ := Upper.band g m l (by omega)
+    exact ⟨i,k,by omega⟩
+  · by_cases a : p = 2^m+2
+    · exact ⟨0,Nat.zero_le _,by omega⟩
+    unfold Split at parts
+    exact ⟨1,by omega,by omega⟩
 
-private theorem splitCase {t s u v d e j p} (h : Eval t s d) (g : Eval u v e)
-    (splt : Split (j+4) p d e)
-    (lo : 3*2^(j+3) < p) (hi : p ≤ 4*2^(j+3)) : Pattern (j+3) p := by
-  rcases split_cases h.good g.good splt with ⟨a,x⟩|⟨b,y⟩|c
-  · rw [x] at lo hi ⊢; exact plusOne h a lo hi
-  · rw [y] at lo hi ⊢; exact plusOne g b lo hi
-  · have := pow (show 2 ≤ j+3 by omega)
-    rw [Nat.pow_succ] at c
-    omega
+/-- Only the first integer above three eighths can come from such a split
+    before or at half the maximum. The restriction concerns the last split. -/
+theorem split_band {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
+    (parts : Split (m+1) p d e) (lo : 3*2^m < p) (hi : p ≤ 4*2^m) :
+    p = 3*2^m+1 := by
+  have := Nat.two_pow_pos m
+  obtain ⟨i,_,c⟩ := split_above h g parts (by rw [Nat.pow_succ]; omega)
+  rw [Nat.pow_succ] at c
+  have := spacing i m
+  omega
 
 private theorem highPower {t s d} (h : Eval t s d) (l : 3*2^d.len ≤ 4*(d.cost 0+1)) :
     ∃ i : Nat, d.cost 0+1 = 2^i ∨ d.cost 0+1 = 3*2^i := by
@@ -234,21 +240,19 @@ theorem band {t s d} (h : Eval t s d) :
       simp [zd] at c
       rw [c,Nat.add_zero] at lo hi ⊢
       exact ia m (by omega) lo hi
-    apply smallOr lo hi
-    rintro j rfl
-    exact splitCase ha hd (.inl ⟨l,za,zd,rfl⟩) lo hi
+    exact ⟨0,.inl (split_band ha hd (.inl ⟨l,za,zd,rfl⟩) lo hi)⟩
   | @cut b u s r a hr ha ir _ =>
     intro m l lo hi
     simp [Tr.cost,Tr.len] at l lo hi ⊢
     have eq : 1+r.cost 0+a.cost 0+1 = r.cost 0+a.cost 0+2 := by omega
     rw [eq] at lo hi ⊢
-    apply smallOr lo hi
-    rintro j rfl
     cases bit : occurs 0 b with
     | false =>
       simp [bit] at l
-      exact splitCase hr ha (.inr ⟨by omega,rfl⟩) lo hi
+      exact ⟨0,.inl (split_band hr ha (.inr ⟨by omega,rfl⟩) lo hi)⟩
     | true =>
+      apply smallOr lo hi
+      rintro j rfl
       simp [bit] at l
       have le := (argument_le syntaxLaws.toLaws hr ha bit).1
       by_cases z : a.len = r.len

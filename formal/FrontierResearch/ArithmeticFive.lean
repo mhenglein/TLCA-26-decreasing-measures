@@ -8,23 +8,13 @@ open Bounds
 /-- At length m+4, the interval just above 5·2^m has two families. -/
 def Five (m p : Nat) := ∃ i : Nat, p = 5*2^m+2^i ∨ p = 5*2^m+5*2^i
 
-private theorem step {t s d m} (h : Eval t s d) (l : d.len = m+3)
-    (lo : 5*2^m < d.cost 0+2) (hi : d.cost 0+2 ≤ 6*2^m) : Five m (d.cost 0+2) := by
-  obtain ⟨i,_,e⟩ := Upper.band h (m+2) l (by
-    have := Nat.two_pow_pos m; rw [Nat.pow_succ,Nat.pow_succ]; omega)
-  rw [Nat.pow_succ,Nat.pow_succ] at e
+private theorem splitCase {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
+    (parts : Split (m+2) p d e) (lo : 5*2^m < p) (hi : p ≤ 6*2^m) : Five m p := by
+  have := Nat.two_pow_pos m
+  obtain ⟨i,_,c⟩ := split_above h g parts (by rw [Nat.pow_succ,Nat.pow_succ]; omega)
+  rw [Nat.pow_succ,Nat.pow_succ] at c
   have := spacing i m
   exact ⟨0,.inl (by rw [Nat.pow_zero]; omega)⟩
-
-private theorem splitCase {t s u v d e m p} (h : Eval t s d) (g : Eval u v e)
-    (k : 2 ≤ m) (splt : Split (m+2) p d e)
-    (lo : 5*2^m < p) (hi : p ≤ 6*2^m) : Five m p := by
-  rcases split_cases h.good g.good splt with ⟨a,x⟩|⟨b,y⟩|c
-  · rw [x] at lo hi ⊢; exact step h a lo hi
-  · rw [y] at lo hi ⊢; exact step g b lo hi
-  · have := pow k
-    rw [Nat.pow_succ,Nat.pow_succ] at c
-    omega
 
 private theorem adjacent {b u s r a j} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
     (bit : occurs 0 b = true) (lr : r.len = j+4) (la : a.len = j+3)
@@ -186,21 +176,19 @@ theorem five_band {t s d} (h : Eval t s d) :
       simp [zd] at c
       rw [c,Nat.add_zero] at lo hi ⊢
       exact ia m (by omega) lo hi
-    apply large lo hi
-    intro k
-    exact splitCase ha hd k (.inl ⟨l,za,zd,rfl⟩) lo hi
+    exact splitCase ha hd (.inl ⟨l,za,zd,rfl⟩) lo hi
   | @cut b u s r a hr ha ir _ =>
     intro m l lo hi
     simp [Tr.cost,Tr.len] at l lo hi ⊢
     have eq : 1+r.cost 0+a.cost 0+1 = r.cost 0+a.cost 0+2 := by omega
     rw [eq] at lo hi ⊢
-    apply large lo hi
-    intro k
     cases bit : occurs 0 b with
     | false =>
       simp [bit] at l
-      exact splitCase hr ha k (.inr ⟨by omega,rfl⟩) lo hi
+      exact splitCase hr ha (.inr ⟨by omega,rfl⟩) lo hi
     | true =>
+      apply large lo hi
+      intro k
       simp [bit] at l
       have le := (argument_le syntaxLaws.toLaws hr ha bit).1
       by_cases z : a.len = r.len

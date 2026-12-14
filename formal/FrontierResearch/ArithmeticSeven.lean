@@ -13,29 +13,16 @@ private theorem cut {b u s r a m} (hr : Eval (inst b u) s r) (ha : Eval u [] a)
     (l : (Tr.cut (occurs 0 b) r a).len = m+5)
     (c : (Tr.cut (occurs 0 b) r a).cost 0+1 = 14*2^m) :
     occurs 0 b = true ∧ m+1 ≤ a.len ∧ 2*2^m ≤ a.cost 0+1 ∧ Safe a := by
-  have cr := cap hr
   have ca := cap ha
   have pos := Nat.two_pow_pos m
   have ir := hr.isolated
-  have ia := ha.isolated
-  unfold Tr.Isolated at ir ia
+  unfold Tr.Isolated at ir
   simp [Tr.cost] at c
   cases bit : occurs 0 b with
   | false =>
     simp [bit,Tr.len] at l
-    by_cases x : r.len = m+4
-    · rw [show a.len=0 by omega] at ca
-      simp only [x,Nat.pow_succ] at ir; omega
-    by_cases y : a.len = m+4
-    · rw [show r.len=0 by omega] at cr
-      simp only [y,Nat.pow_succ] at ia; omega
-    have i := pow (show r.len ≤ m+3 by omega)
-    have j := pow (show a.len ≤ m+3 by omega)
-    have z : 2^a.len ≤ 2^(m+2) ∨ 2^r.len ≤ 2^(m+2) := by
-      by_cases k : a.len ≤ m+2
-      · exact .inl (pow k)
-      exact .inr (pow (by omega))
-    simp only [Nat.pow_succ] at i j z; omega
+    exact (split_gap (m := m) (p := r.cost 0+a.cost 0+2) hr ha
+      (.inr ⟨by omega,rfl⟩) (by omega) (by omega)).elim
   | true =>
     simp [bit,Tr.len] at l
     have lr : r.len = m+4 := by omega
@@ -85,23 +72,11 @@ private theorem safeApp {f u d v a} (h : Eval (.app f u) [] d)
       simp only [Tr.Isolated,e,Nat.pow_succ] at g; omega
     omega
   rcases heads f with hn|⟨b,rfl⟩|⟨b,w,t,rfl⟩
-  · have right : a.len ≤ m+4 := by omega
-    obtain ⟨hg,p⟩ := neutral_extend (s := []) hn x y
-    rw [h.unique (.app hg),(Tr.snoc_eq p a).2.2] at hm
+  · obtain ⟨hg,p⟩ := neutral_extend (s := []) hn x y
+    rw [h.unique (.app hg),(Tr.snoc_eq p a).2.2] at hm r s
     rw [h.unique (.app hg),(Tr.snoc_eq p a).2.1] at ratio
-    have cv := cap x
-    have ca := cap y
-    by_cases e : a.len = m+4
-    · have g := y.isolated
-      rw [show v.len=1 by omega] at cv
-      simp only [Tr.Isolated,e,Nat.pow_succ] at g; omega
-    have p := pow left
-    have q := pow (show a.len ≤ m+3 by omega)
-    have z : 2^a.len ≤ 2^(m+2) ∨ 2^v.len ≤ 2^(m+2) := by
-      by_cases k : a.len ≤ m+2
-      · exact .inl (pow k)
-      exact .inr (pow (by omega))
-    simp only [Nat.pow_succ] at p q z; omega
+    exact (split_gap (m := m) (p := v.cost 0+a.cost 0+1) x y
+      (.inl ⟨hm,by omega,by omega,rfl⟩) (by omega) (by omega)).elim
   · cases h with
     | app h =>
       cases h with

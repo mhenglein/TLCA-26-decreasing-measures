@@ -56,7 +56,8 @@ private theorem tiny {d : Tr} (h : d.Good) (l : d.len ≤ 1) : d.cost 0 = d.len 
 /-- A split above 2^m+3 must increment a child of length m+1.
     Shorter children give at most 2^m+3 (neutral) or 2^m+2 (erased). -/
 theorem split_cases {d e : Tr} {m p : Nat} (hd : d.Good) (he : e.Good) (s : Split m p d e) :
-    (d.len = m+1 ∧ p = d.cost 0+2) ∨ (e.len = m+1 ∧ p = e.cost 0+2) ∨ p ≤ 2^m+3 := by
+    (d.len = m+1 ∧ p = d.cost 0+2) ∨ (e.len = m+1 ∧ p = e.cost 0+2) ∨
+      (d.len ≤ m ∧ e.len ≤ m ∧ p ≤ 2^m+3) := by
   unfold Split at s
   by_cases a : d.len = m+1
   · have := tiny he (by omega)
@@ -64,7 +65,7 @@ theorem split_cases {d e : Tr} {m p : Nat} (hd : d.Good) (he : e.Good) (s : Spli
   by_cases b : e.len = m+1
   · have := tiny hd (by omega)
     exact .inr (.inl ⟨b,by omega⟩)
-  right; right
+  refine .inr (.inr ⟨by omega,by omega,?_⟩)
   rcases s with ⟨l,_,_,rfl⟩|⟨l,rfl⟩
   · have := sum_cap hd he m 2 (by omega) (by omega) (by omega)
     omega
