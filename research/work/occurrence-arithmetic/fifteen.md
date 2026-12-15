@@ -10,7 +10,7 @@ Use [fifteen.py](fifteen.py). Take the earlier constructions at length fifteen w
 
 Use a ground hole and an endomorphism variable $x$. Start with the hole $H$ and allow composition, the operation $S(C)=(\lambda y.C[y])\,[-]$ with fresh $y$, and $X(C)=x\,(C[-])$. Write $D=S(H)$ and $D^j$ for $j$ compositions, so $D^0=H$. Composition places the right context in the left hole. In the table juxtaposition denotes this composition. Use $F_j=S(X(D^j))$ and $J=S(D F_0)$.
 
-With $x$ neutral, let the length increment and price multiplier be $a,s$. With $x=I$ let them be $b,t$. The input to the hole can be an arbitrary ground term independent of $x$. The four parameters start at $(0,1,0,1)$. Composition adds lengths and multiplies factors on each side. Applying $S$ increases all four entries by one, since the single hole is used. Applying $X$ preserves $a,s$, increases $b$ by one and doubles $t$. These equations follow from the original head equations.
+With $x$ neutral, let the length increment and price multiplier be $a,s$. With $x=I$ let them be $b,t$. For each specialization separately, the multiplier and length laws hold on every ground input at that specialization. In a composition the inner context may itself contain $x$ and is specialized in the same way. The four parameters start at $(0,1,0,1)$. Composition adds lengths and multiplies factors on each side. Applying $S$ increases all four entries by one, since the single hole is used. Applying $X$ preserves $a,s$, increases $b$ by one and doubles $t$. These equations follow from the original head equations.
 
 For any such $C$ take
 $$

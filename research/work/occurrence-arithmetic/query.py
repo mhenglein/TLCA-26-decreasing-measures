@@ -57,18 +57,18 @@ def band(n, p):
     return (e >> ((e & -e).bit_length() - 1)) in (1, 3, 5, 15)
 
 
-# floor(2783 * 2**(13*r/20)) for r = 0,...,19, checked by integer powers.
-LEADS = (2783, 4366, 6852, 10752, 16872, 26476, 41546, 65192, 102298, 160523,
-         251888, 395255, 620222, 973232, 1527165, 2396379, 3760323, 5900579,
-         9259001, 14528930)
+# ceil(4987 * 2**(13*r/20)) for r = 0,...,19, checked by integer powers.
+LEADS = (4987, 7826, 12280, 19269, 30236, 47445, 74449, 116823, 183314, 287651,
+         451372, 708279, 1111408, 1743986, 2736607, 4294196, 6738316, 10573550,
+         16591679, 26035134)
 
 
 def reach(n):
-    """Exclusive certified endpoint in P coordinates for n >= 15."""
-    if n < 15:
-        raise ValueError("expected length at least fifteen")
-    blocks, rest = divmod(n-15, 20)
-    return (LEADS[rest] << (13*blocks)) + int(rest != 0)
+    """Exclusive certified endpoint in P coordinates for n >= 16."""
+    if n < 16:
+        raise ValueError("expected length at least sixteen")
+    blocks, rest = divmod(n-16, 20)
+    return LEADS[rest] << (13*blocks)
 
 
 def direct(n, w):
