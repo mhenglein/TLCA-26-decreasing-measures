@@ -108,7 +108,12 @@ def repeat(f, count, t):
 
 def open_witness(tables, n, recipe):
     rule, key = recipe
-    if rule == "seed":
+    if rule == "explicit":
+        term = key
+    elif rule == "affine":
+        k, coeff, child = key
+        term = subst_top(template(tables, k, coeff), open_witness(tables, n-k, child))
+    elif rule == "seed":
         term = subst_top(template(tables, n, key), Z)
     elif rule == "ground":
         ell, m, s, b = key

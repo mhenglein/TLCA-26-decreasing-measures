@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 
 from bounds import upper
+from fifteen import extended
+from projection import upper_tail
 from lower import contexts, lower, replay
 from query import query
 
@@ -20,9 +22,23 @@ def require(condition, *details):
 
 def check(limit=12):
     old = json.loads((ROOT / "results/E003.json").read_text())["complete_W"]
-    tables = contexts(limit)
-    constructed = lower(tables)
-    bounded = upper(limit)
+    tables = contexts(min(limit, 14))
+    if limit == 15:
+        constructed = extended(tables)
+        bounded = []
+        for n, row in enumerate(constructed):
+            # Below start every price inside the envelope has a construction.
+            start = next(p for p in range(n+1, n+len(row)+2) if p not in row)
+            possible = set(range(n+1, start))
+            if start <= 1 << n:
+                possible.update(upper_tail(bounded, start))
+            # Only an exact preceding row may support the next computation.
+            require(possible == set(row), "projection", n, possible ^ set(row))
+            print(f"projected n={n} first_missing_P={start} exact={len(row)}", flush=True)
+            bounded.append(possible)
+    else:
+        constructed = lower(tables)
+        bounded = upper(limit)
     require(len(constructed) == len(bounded) == limit+1, "table length")
     for n, (row, possible) in enumerate(zip(constructed, bounded)):
         yes = set(row)
@@ -49,6 +65,10 @@ def check(limit=12):
     if limit >= 13:
         require(941 not in bounded[13] and {863, 943} <= constructed[13].keys(), "row 13")
         require(all((252, i) in tables[13] for i in range(252)), "radix 252")
+    if limit == 15:
+        require(len(bounded[15]) == 5031 and 2783 not in bounded[15], "row 15")
+        require({2855, 3057, 3311, 3621, 3665} <= bounded[15], "activated scalars")
+        require(not ({2983, 3309, 3569} & bounded[15]), "synchronization")
     require(all((42, i) in tables[9] for i in range(42)), "radix 42")
     count, largest = replay(tables, constructed)
     print(f"PASS {count} closed witnesses, largest beta graph {largest} states")
@@ -56,5 +76,5 @@ def check(limit=12):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, choices=(12, 13, 14), default=12)
+    parser.add_argument("--limit", type=int, choices=(12, 13, 14, 15), default=12)
     check(parser.parse_args().limit)

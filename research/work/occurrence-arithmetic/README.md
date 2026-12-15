@@ -28,6 +28,44 @@ Here the fourth power means four nested identity applications to the entire expr
 
 This is an ordinary proof with a bounded independent replay. E003's UNKNOWN still describes the earlier filter. No change to Lean or the historical report.
 
-## Route for the extension
+## Initial route for the extension
 
 Retain a single distinguished ground input. Track contexts with price $sA+b$ and length $a+k$ under composition, increment, and adding the saved input. Compare these positive tables with independent necessary bounds obtained by following occurrences through applications and substitutions. Look for a common arithmetic description and try to falsify it against E003 and the known gaps. Missing constructions alone leave a query deferred.
+
+## Research handoff
+
+The closed witness above answers the first E003 deferral. The following extensions are ordinary proofs with finite checks and independent internal AI review. They use the original wrapper count throughout.
+
+| Domain | Decision and evidence |
+| --- | --- |
+| $256P\ge59\cdot2^n$ | [Band proof](band.md) and [C016](../../../research/claims/C016.md). The product criterion holds strictly above the boundary. The boundary occurs whenever integral and already fails the product converse at length eight. |
+| $0\le n\le15$ | [Arithmetic bounds](rows.md) and [projection to the required columns](fifteen.md) decide the complete rows. At length fifteen, 5,031 shifted prices occur. The first gap above 15 is 2,783. |
+| $n\ge16$ and $P<4987\cdot2^{13(n-16)/20}$ | [Initial interval](interval.md). Accept exactly when $P>n$. A twenty-entry table gives a slightly larger exclusive endpoint by an integer shift. |
+
+The [query implementation](query.py) uses a linear number of bit operations and working bits for one binary query. This cost excludes table certification, witness materialization, decimal conversion and the [C014 fallback](../../../research/claims/C014.md). It takes $n,W$ as arguments. For example, run the following from the repository root.
+
+~~~sh
+python3.12 -B research/work/occurrence-arithmetic/query.py 10 178    # YES
+python3.12 -B research/work/occurrence-arithmetic/query.py 10 190    # NO
+python3.12 -B research/work/occurrence-arithmetic/query.py 15 2782   # NO
+python3.12 -B research/work/occurrence-arithmetic/query.py 16 4986   # UNKNOWN
+~~~
+
+The general fast criterion below $59/256$ outside these ranges remains open. The implementation also tries a single layer of increment, doubling or tripling. It reports UNKNOWN on unresolved inputs and leaves the general finite fallback separate. At length sixteen, shifted price 4,447 is realized by the ground construction despite falling outside a simpler progression cover. Price 4,987 is the first deferral of the final filter.
+
+**Next decisive test.** Use [upper_tail](projection.py) with the sixteen exact rows from [extended](fifteen.py) and start 4987. If the tail omits 4987 this certifies the first length-sixteen gap. If the price survives, retain its head decompositions, then seek a synchronized construction on the permitted parameters or a proof that the protected occurrences cannot coexist. A missing recipe alone is inconclusive.
+
+### Reproduction
+
+All inputs are deterministic. Use Python 3.12.4 from a clean committed checkout. Supply a new output directory outside the checkout to the first command.
+
+~~~sh
+python3.12 -B scripts/reproduce.py --output "$OUTPUT"
+python3.12 -B research/work/occurrence-arithmetic/witness.py
+python3.12 -B research/work/occurrence-arithmetic/verify.py --limit 15
+python3.12 -B research/work/occurrence-arithmetic/certify.py
+~~~
+
+The repository command checks infrastructure and the registered E001–E003 experiments. The other three commands are additional. At `af316223f155fe5c991970c152dd57d4e6e098c7` the clean receipt had SHA-256 `6b37007fdd664548aef7f5a3bc5b52e8a38e418ca1d3f03eb463302280962349`. All 172 source hashes agreed. The projected verification agreed with E003, the sharp gaps and every earlier nondeferred decision through fifteen. It replayed 11,552 typed closed terms, with a separate 200,000-state guard per term. The largest graph had 4,179 states. The slower full-table comparison through fourteen separately passed at `08f1ad1`.
+
+The subsequent interval certificate checks 55,440 residues, 260 period inequalities, 3,055,040 seed prices, eleven additional closed witnesses and 10,238 band comparisons. It also checks the complete mask answers through fifteen and the first deferral. See [the interval proof](interval.md) for the role of each calculation. There are no changes to Lean, E003 or the historical filter. Formal replay was not run for these written extensions.

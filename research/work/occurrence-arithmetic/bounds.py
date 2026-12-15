@@ -12,7 +12,7 @@ def cut(r, u, used):
     return r[0] + 1 + (0 if used else u[0]), r[1] + u[1] + 1
 
 
-def applications(d, heads, neutral, app, occ, pre, prefix):
+def applications(d, heads, neutral, app, occ, pre, prefix, survives=None):
     """Retain actual head forms when propagating protected subterms."""
     pairs = neutral | {(d, ZERO), (ZERO, d)}
     common = set()
@@ -29,7 +29,7 @@ def applications(d, heads, neutral, app, occ, pre, prefix):
             pairs.add((r, u))
             c.update(occ[r])
         for g, t in app[r]:
-            if not used or u in occ[g]:
+            if not used or (u in occ[g] and (survives is None or survives(r, g, t, u))):
                 v = cut(g, u, used)
                 common.add((v, t))
                 if v != d:
@@ -44,18 +44,19 @@ def applications(d, heads, neutral, app, occ, pre, prefix):
     return pairs, common
 
 
-def near_edges(d, pairs):
+def near_edges(d, pairs, sync=False):
     """Group short strict inclusions by side, length difference and sibling."""
     edges = defaultdict(set)
+    limit = 8 if sync else 3
     for v, w in pairs:
         for side, child, other in ((0, v, w), (1, w, v)):
             gap = d[0]-child[0]
-            if 0 < gap <= 3:
+            if 0 < gap <= limit:
                 edges[side, gap, other].add(child)
     return edges
 
 
-def matches(old, new, x, r, near, occ):
+def matches(old, new, x, r, near, occ, sync=False):
     """Can a growing occurrence follow the same applications on both sides?"""
     if old not in occ[x] or new not in occ[r]:
         return False
@@ -70,12 +71,17 @@ def matches(old, new, x, r, near, occ):
             for b in near[r][key]:
                 if not (new[1]-old[1] <= b[1]-a[1] <= r[1]-x[1]):
                     continue
-                if matches(old, new, a, b, near, occ):
+                if sync and key[1] == 1:
+                    increment = x[1] == a[1]+1 and r[1] == b[1]+1
+                    doubled = x[1] == 2*a[1]+1 and r[1] == 2*b[1]+1
+                    if not (increment or doubled):
+                        continue
+                if matches(old, new, a, b, near, occ, sync):
                     return True
     return False
 
 
-def substitutions(d, heads, pairs, common, occ, pre, spine, near):
+def substitutions(d, heads, pairs, common, occ, pre, spine, near, sync=False):
     """Group possible source pairs by price pair t of a substituted term."""
     s = defaultdict(set)
     h = defaultdict(set)
@@ -121,8 +127,10 @@ def substitutions(d, heads, pairs, common, occ, pre, spine, near):
                             if (r[0] == x[0]+1 and r[1]+1 == 2*(x[1]+1)
                                     and u[0] > y[0] and u[1]+1 != 2*(y[1]+1)):
                                 continue
-                            if (r[0]-x[0] == u[0]-y[0] == 1 and 0 < x[0]-y[0] <= 3
-                                    and not matches(y, u, x, r, near, occ)):
+                            wide = sync and 8*(x[1]+1) >= 3 << x[0]
+                            if (r[0]-x[0] == u[0]-y[0] and (sync or r[0] == x[0]+1)
+                                    and r[0] > x[0] and 0 < x[0]-y[0] <= (8 if wide else 3)
+                                    and not matches(y, u, x, r, near, occ, sync)):
                                 continue
                             s[t].add(cut(x, y, True))
                 else:
