@@ -1,11 +1,13 @@
-# Test the fifteenth row
+# Use the complete length-fifteen table on main
 
-15 December 2026 · [Issue 18](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/18) · [Proposed classification](research/work/occurrence-arithmetic/fifteen.md)
+15 December 2026 · [Issue 18](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/18) · [Source](https://github.com/mhenglein/TLCA-26-decreasing-measures/blob/9ba1fc75d74d3a4e19774f442510a6e8f8f51700/research/work/occurrence-arithmetic/fifteen.md)
 
-Based on [main](https://github.com/mhenglein/TLCA-26-decreasing-measures/commit/012e5929fbca3c177e8e41ef381b4721c33010b6) at `012e5929fbca3c177e8e41ef381b4721c33010b6`, with research through `af316223f155fe5c991970c152dd57d4e6e098c7`. Main verifies the rows through fourteen and an initial interval from fifteen onward.
+Main reference [9ba1fc7](https://github.com/mhenglein/TLCA-26-decreasing-measures/commit/9ba1fc75d74d3a4e19774f442510a6e8f8f51700) at `9ba1fc75d74d3a4e19774f442510a6e8f8f51700`. Extends [the previous draft](https://github.com/mhenglein/TLCA-26-decreasing-measures/commit/1b68ad72317a74e2adfad5ddd841245a0fbbdd40). Research tracked through `4e65de84b5df0af85ce59daf002740e7c57fe8bc`.
 
-The new projection and synchronized path arguments propose 5,031 feasible shifted prices at length fifteen, with first gap 2,783. The Python files compile and the updated residue, query and boundary checks in certify.py pass. These checks alone do not establish the negative cases.
+Main supersedes this draft. It includes the reviewed projection, the length-fifteen table of 5,031 prices and the subsequent interval theorem starting at sixteen. All 11,552 typed witnesses replayed. The interval checks passed for 55,440 residues and 3,055,040 seed prices. The infrastructure gate and E001–E003 passed. No new Lean result.
 
 ## Next test
 
-Confirm the full clean replay of `python3.12 -B research/work/occurrence-arithmetic/verify.py --limit 15` including all typed witnesses and the upper table. In particular check 2783 and the three exclusions from synchronization. Inspect the exact revision and any subsequent corrections before integration. Keep this file off main.
+For future work use the projection on main to test shifted price 4,987 at length 16. A missing construction is inconclusive. The current assignment is complete.
+
+Keep this resumption note off main. Use the current main revision when reviewing any further result.
