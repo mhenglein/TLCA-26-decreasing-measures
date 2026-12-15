@@ -27,7 +27,7 @@ def check(limit=12):
         yes = set(row)
         require(yes <= possible, n, yes - possible)
         missing = sorted(possible - yes)
-        if n <= 12:
+        if n <= 13:
             require(not missing, n, missing)
         if n < len(old):
             require({w+1 for w in old[n]} == possible == yes, "E003", n)
@@ -44,6 +44,9 @@ def check(limit=12):
         print(f"n={n} yes={len(row)} upper={len(possible)} deferred_P={missing}", flush=True)
     require(quick(10, 178) is None and 179 in constructed[10], "first deferral")
     require(191 not in bounded[10], "first new length-ten gap")
+    if limit >= 13:
+        require(941 not in bounded[13] and {863, 943} <= constructed[13].keys(), "row 13")
+        require(all((252, i) in tables[13] for i in range(252)), "radix 252")
     require(all((42, i) in tables[9] for i in range(42)), "radix 42")
     count, largest = replay(tables, constructed)
     print(f"PASS {count} closed witnesses, largest beta graph {largest} states")

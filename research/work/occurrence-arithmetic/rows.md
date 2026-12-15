@@ -34,7 +34,7 @@ $$
  P=\big((2^a+1)2^b+1\big)2^\ell+(2^i+1)2^j.
 $$
 
-This proves sufficiency for every parameter choice. The two constructions together define $D_n$. At length twelve the second adds exactly five shifted prices to the first.
+This proves sufficiency for every parameter choice.  At length twelve the second adds exactly five shifted prices to the first.
 
 | $P$ | $\ell$ | $a$ | $b$ | $i$ | $j$ |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -44,6 +44,13 @@ This proves sufficiency for every parameter choice. The two constructions togeth
 | 689 | 0 | 2 | 7 | 1 | 4 |
 | 737 | 0 | 2 | 7 | 1 | 5 |
 
+Finally allow two variations.
+
+* Replace $I^\ell$ on the outside by the tripling context $(\lambda v.I\,v)\,[-]$ at cost two. Thus replace $2^\ell$ by 3 in the price and $\ell$ by 2 in the length. At $(a,b,i,j)=(5,3,4,2)$ this gives shifted price $3(264+1)+68=863$ at length thirteen.
+* For an affine context $C$ of cost $k$ and coefficients $(s,b)$ use $\lambda z.(\lambda f.I^\ell(f\,(I\,z)))\,(\lambda x.C[x])$. Its saved price is $s+b$. The argument $I\,z$ has price two and length one. The application of the saved function has price $2s+b+2$ at length $k+2$. Thus $P=2^\ell(2s+b+2)+s+b$ at length $k+\ell+3$. For $(k,s,b,\ell)=(5,12,3,5)$ this gives $943$. Take three times the result of erasing $I^2[-]$ with a constant ground body.
+
+All the displayed constructions together define $D_n$.
+
 ## An inequality for substitutions
 
 In the necessary direction use **unshifted** vectors $p(T)=(L(T),W(T))$. They compare and add componentwise. Write $0=(0,0)$. Applications associate to the left. We use the following established facts.
@@ -52,7 +59,7 @@ In the necessary direction use **unshifted** vectors $p(T)=(L(T),W(T))$. They co
    $$
    K(r,u,e)=(1+r_L+(1-e)u_L,\ 1+r_W+u_W).
    $$
-   These are the [full length](../../../formal/FrontierResearch/Length.lean) and [original wrapper](../../../formal/FrontierResearch/Wrapper.lean) equations. The [head decomposition](../../../formal/FrontierResearch/Heads.lean) keeps the entire pending spine. With $e=1$ a renamed copy of $U$ occurs in that residual. Both children have strictly smaller length even in the used case.
+   These [trace equations](../../../formal/FrontierResearch/Syntax.lean) give the [full length](../../../formal/FrontierResearch/Length.lean) and [original wrapper count](../../../formal/FrontierResearch/Sweep.lean) by `wrapper_value`. The [head decomposition](../../../formal/FrontierResearch/Heads.lean) keeps the entire pending spine. With $e=1$ a renamed copy of $U$ occurs in that residual. Both children have strictly smaller length even in the used case.
 2. By [inverse_pair](../../../formal/FrontierResearch/Inverse.lean) at budget zero and at stabilized budget, $p(FU)\ge p(F)+p(U)$ and substitution does not decrease vectors. A substitution for a variable that occurs increases each coordinate by at least the corresponding coordinate of its image. Thus $L((\lambda x.B)U)\ge 1+L(B)+L(U)$. If an application and one child have equal length, they have the same vector by [price_app](../../../formal/FrontierResearch/Rigidity.lean). A zero-length vector is zero by the envelope.
 
 All substitutions are capture avoiding. We can work throughout with well-typed inputs and type-respecting substitutions, renaming binders fresh before opening them. All terms used in decompositions are then typed in the relevant contexts, so their finite evaluations exist. When a subterm is under extra binders, weaken the substitution to fix those names. Consistent fresh renamings preserve both coordinates.
@@ -80,6 +87,26 @@ $$
  \ \ge\ \sum_j \big(p(\sigma C_j)-p(\sigma B_j)\big).
 $$
 Before $\sigma$ the corresponding difference is exactly $\sum_j(p(C_j)-p(B_j))$ by neutrality. Subtract to get $\Delta(B[U/x])-\Delta(B)\ge\sum_j(\Delta(C_j)-\Delta(B_j))$. Apply the induction hypothesis to each $B_j$. All prefixes and arguments have transformed length at most the current bound by the application inequality. This closes the induction.
+
+## A substitution adding one step
+
+Here is a further necessary condition. Write $P(T)=W(T)+1$. If $\Delta_L(T)=1$, then
+$$
+   P(\sigma T)\le 2P(T).
+$$
+In case of equality, **every subterm $V$ with $\Delta_L(V)>0$ also satisfies $P(\sigma V)=2P(V)$**. The positive-growth restriction is essential. Replacing a neutral head by $I$ in $x\,V$ can double the whole price with $V$ unchanged.
+
+First, zero length growth implies zero price growth. Each occurring replacement then has length zero by the substitution bound. Fix variables outside the support, and use [normal_sub](../../../formal/FrontierResearch/ArithmeticStep.lean) on this normal substitution.
+
+Prove the one-step bound by induction on transformed length, breaking ties by source size. Abstractions are transparent. For a head cut both child growths in length lie in $\{0,1\}$ by (1) on the occurrence when used, and by summation when erased. Shifted prices add across the cut. Induction gives the bound, and equality requires both children to grow and double by positivity of their prices. In particular equality is impossible for an erasure.
+
+For a neutral application $F\,U$, if either immediate child grows, (1) forces exactly one to grow by one. The transformed length must equal the sum of transformed child lengths by the application inequality and the old neutral sum. In this case W also adds. Indeed a bare lambda costs a strict extra step, neutral applications add, and a common leading cut can be peeled from the application and function, preserving both differences. Thus the change in price is that of the growing child, at most its old shifted price and hence at most the whole old price. Equality forces that child to double.
+
+Otherwise neither child grows, and the transformed application has one extra step beyond the sum. Its function cannot still be neutral. The old neutral prefix $F$ cannot have received any arguments. Otherwise a positive-length replacement of its head, or a normal lambda consuming the first argument, would already increase its length. Therefore $F$ is a single variable replaced by a normal lambda. The argument now has its original length and price. By [one_app](../../../formal/FrontierResearch/ArithmeticStep.lean) the new price is that argument price plus one or twice the argument price. Both meet the bound. A single variable of growth one has shifted price two by the envelope. This finishes the bound.
+
+To propagate equality prove the statement for the two immediate children of an application by induction on transformed length. The neutral case was proved above. At a bare lambda cut the saved argument grows and doubles, so the function cannot grow by (1). For a common leading cut the whole has residual $G\,U$ and saved argument $K$, and its function has residual $G$ and the same saved argument $K$. The cut must be used and both $G\,U$ and $K$ grow and double. Since $K$ occurs in $G$, (1) implies that $G$ grows. Apply the immediate-child induction to $G\,U$ at smaller transformed length. It gives doubling of $G$ and of $U$ if the latter grows. The function then doubles by adding the prices of $G$ and $K$. This proves the application assertion. Descend to any growing subterm using (1) at each edge and transparency under abstractions.
+
+The lemma is special to one unit of length growth. For instance put $D=\lambda x.I^3 x$, $V=I^3 z$. Replacing the neutral head $y$ by a suitably typed identity in $y\,D\,V$ increases the length by two but takes the price from $15$ to $80>4\cdot15$.
 
 ## Necessary direction
 
@@ -110,17 +137,17 @@ These are all head forms of a function. Take $d,0$ and the union of the occurren
 * Enter zero in the spine table at $t=d$, for the bare variable. Enter $d$ there at $t=0$, for an inert head on an argument. Copy every spine entry into pre.
 * For a source neutral application whose head differs from $x$, the substituted application remains neutral. Thus for each $(v,w)$ in app with $v+w=d$, add to pre the sums of old child vectors according to the preceding rule.
 * For a source spine ending in an application, let $(v,w)$ in app describe its substituted children. Take a prefix preimage $q$ from the spine table of $v$ at $t$ and an old last argument as above. Insert their sum in the spine table, subject to the following check. If $v+w\ne d$, require either $q=0,\ v=t$, or both $q_L<v_L$ and $(v,w)$ in common. Indeed the first alternative covers an empty argument list on the prefix. A nonempty prefix becomes an application and cannot remain neutral in the nonadditive case. Therefore its head is a cut shared with the whole. If $T$ has positive length it adds at least that length to the old prefix. If it has length zero it must then be a lambda, and consuming its first argument adds at least one step. Further applications cannot lose length relative to the sum of their children.
-* For a source with a leading cut the same bit survives substitution. Given $(r,u,e)$ in heads take old vectors $r_0,u_0$ as above and enter $K(r_0,u_0,e)$ in pre. If used, require an occurrence in the residual, $u_0$ in its old occurrence table, and $u-u_0\le r-r_0$. The latter follows from (1) on the saved subterm, even inside binders. An occurrence in the saved argument forces one in the residual when used. For an erasure it can be confined to the argument. Commutation of substitution with fresh instantiation identifies both old children.
+* For a source with a leading cut the same bit survives substitution. Given $(r,u,e)$ in heads take old vectors $r_0,u_0$ as above and enter $K(r_0,u_0,e)$ in pre. If used, require an occurrence in the residual, $u_0$ in its old occurrence table, and $u-u_0\le r-r_0$. The latter follows from (1) on the saved subterm, even inside binders. Moreover if the residual gains one step and doubles its shifted price, a growing saved argument must also double by the preceding lemma. An occurrence in the saved argument forces one in the residual when used. For an erasure it can be confined to the argument. Commutation of substitution with fresh instantiation identifies both old children.
 
 In the application rules the implementation skips pairs containing $d$. Here is why. Induct on the original syntax inside the induction on transformed length. If the prefix has vector $d$, the final argument has vector zero even before substitution. Its removal preserves the source vector. The prefix either contains $x$ already, or the occurrence is confined to work of length zero, forcing $t=0$ and the unchanged answer $d$. If the last child has vector $d$, the same reasoning applies to a neutral head different from $x$. For an $x$-headed spine with this last child, the transformed prefix has length zero, so $T$ is normal. A lambda would already add a step when applied, either in the prefix or on the last application. Thus $T$ is normal neutral. Substituting such a term preserves both coordinates everywhere. This follows by induction through the head equations since neutral heads remain neutral with only additional normal arguments, and cuts keep their bits. Hence the entry $d$ at $t=0$ covers this case as well. Outer lambdas in pre simply pass to their bodies.
 
 **Order and finiteness.** Even surplus entries have the following arithmetic invariants. A preimage $q$ for replacement $t$ satisfies $q+t\le d$, since a used cut charges the occurrence to the residual and an erasure charges it to at least one child. For an application pair $v+w\le d$, with equality of vectors whenever lengths add exactly. A bare lambda costs a strict extra step by the preimage invariant, and common cuts inherit the assertion from their residual pairs. These checks induct together in table order. Every generated component is in its row by the same sum and cut rules, including the occurrence check on every old used cut. Thus all children other than a diagonal copy have smaller length, and the lookups are defined. Computing the last row needs occurrences one level earlier and preimages two levels earlier, so the code omits unused final tables.
 
-The procedure is polynomial in $2^n$ for tabulation through $n$. The upper rows obey $W+1\le2^n$ by induction, since a used argument has at most residual length and the other operations obey the envelope. All tables have fixed tuple arity over at most $\sum_{k=0}^n2^k$ vectors. There are only a fixed number of nested loops and set operations over these tuples. In the lower construction $s+b\le2^k$ by soundness, so the coefficient sets and their pair products also meet this bound on polynomial growth. This gives no polynomial bound in the **bit length** of a general query. The [linear test](band.md) uses no such tables of unbounded length.
+The procedure is polynomial in $2^n$ for tabulation through $n$. The upper rows obey $W+1\le2^n$ by induction, since a used argument has at most residual length and the other operations obey the envelope. All tables have fixed tuple arity over at most $\sum_{k=0}^n2^k$ vectors. There are only a fixed number of nested loops and set operations over these tuples. In the lower construction $s+b\le2^k$ by soundness, so the coefficient sets and their pair products also meet this bound on polynomial growth. This estimate excludes the optional semantic replay. It gives no polynomial bound in the **bit length** of a general query. The [linear test](band.md) uses no such tables of unbounded length.
 
 ## Checks and limits
 
-Run `python3.12 -B research/work/occurrence-arithmetic/verify.py` at the repository root with Python 3.12.4. No sampling, external data, or seed. The two recurrences are independent. [verify.py](verify.py) demands equality through length twelve, compares all ten historical [E003](../../../results/E003.json) rows and every nondeferred [C016 mirror](../../../experiments/arithmetic.py) decision on $0\le W\le2^n$, and tests the sharp half-gap endpoints, its interior and shifted prices $29\cdot2^{n-6}$ for applicable lengths. The old filter still defers at $(10,178)$. The new tables include shifted 179 and exclude 191 at length ten.
+Run `python3.12 -B research/work/occurrence-arithmetic/verify.py --limit 13` at the repository root with Python 3.12.4. No sampling, external data, or seed. The two recurrences are independent. [verify.py](verify.py) demands equality through length thirteen (through twelve in the default shorter run), compares all ten historical [E003](../../../results/E003.json) rows and every nondeferred [C016 mirror](../../../experiments/arithmetic.py) decision on $0\le W\le2^n$, and tests the sharp half-gap endpoints, its interior and shifted prices $29\cdot2^{n-6}$ for applicable lengths. The old filter still defers at $(10,178)$. The new tables include shifted 179 and exclude 191 at length ten.
 
 | Length | Exact row size | First missing $P$ above $n$ |
 | ---: | ---: | ---: |
@@ -128,7 +155,10 @@ Run `python3.12 -B research/work/occurrence-arithmetic/verify.py` at the reposit
 | 10 | 296 | 191 |
 | 11 | 517 | 311 |
 | 12 | 907 | 559 |
+| 13 | 1,596 | 941 |
 
-The independent [E001](../../../experiments/check.py) type checker, full β graph and memory sweeps replay all 2,097 closed witnesses through twelve. The largest graph visited 561 states, with a fresh memo table and 200,000-state guard for each witness. Any guard failure would stop the check. The exclusions use the proved upper recurrence and a finite calculation. No new theorem has been checked by Lean.
+The independent [E001](../../../experiments/check.py) type checker, full β graph and memory sweeps replay all 3,693 closed witnesses through thirteen. The largest graph visited 882 states, with a fresh memo table and 200,000-state guard for each witness. Any guard failure would stop the check. The exclusions use the proved upper recurrence and a finite calculation. No new theorem has been checked by Lean.
 
-Tracking only the price of the substituted body and hiding the replacement identity left eight surplus prices at length eleven. Tracking a replacement vector still left 311 and 317 until the common head requirement on a nonempty prefix was added. At twelve an earlier hypothesis that the first construction sufficed failed on the five examples above. These failures motivate the recurrence. Neither bound alone has been proved exact in general. With `--limit 13` this version leaves shifted 863, 941 and 943 deferred. The next test is to vary the normal argument and require simultaneous growth restrictions along actual occurrences.
+Tracking only the price of the substituted body and hiding the replacement identity left eight surplus prices at length eleven. Tracking a replacement vector still left 311 and 317 until the common head requirement on a nonempty prefix was added. At twelve an earlier hypothesis that the first construction sufficed failed on the five examples above. These failures motivate the recurrence. Neither bound alone has been proved exact in general. At the earlier commit `6dc2b89`, the extension to thirteen left shifted prices 863, 941 and 943 deferred. The new constructions supply 863 and 943. Propagation of equality in the one-step doubling bound excludes 941. For instance the former arithmetic tables allowed a residual changing from $(L,P)=(6,34)$ to $(7,68)$ while its saved occurrence changed from $(4,16)$ to $(5,17)$. This is incompatible with the lemma. The full exclusion uses all the splits in the calculation.
+
+**Internal review.** Two independent AI readers checked the substitution inequalities, propagation through a common head cut, diagonal omissions, table dependencies, coefficient formulas and the scope of the cost claim. They found no outstanding mathematical issue. They requested a direct link to the original wrapper theorem, the length-thirteen command and an explicit exclusion of semantic replay from the cost estimate. These clarifications are included here. The finite runs were checked separately. This is internal review only.

@@ -39,6 +39,19 @@ def lower(tables):
                     for j in range(b+1):
                         saved = ((1 << i) + 1) << j
                         row.setdefault(residual + saved, ("apply", (ell, a, b, i, j)))
+        # Tripling instead of repeated doubling outside the application.
+        for a in range(n-4):
+            b = n-5-a
+            residual = 3*(((1 << a) + 1)*(1 << b) + 1)
+            for i in range(a+1):
+                for j in range(b+1):
+                    saved = ((1 << i) + 1) << j
+                    row.setdefault(residual + saved, ("triple", (0, a, b, i, j)))
+        # Give a ground argument of shifted price two to a saved function.
+        for ell in range(n-2):
+            for s, b in tables[n-3-ell]:
+                p = ((2*s + b + 2) << ell) + s + b
+                row.setdefault(p, ("ground", (ell, s, b)))
         rows.append(row)
     return rows
 
@@ -73,11 +86,18 @@ def witness(tables, n, recipe):
     rule, key = recipe
     if rule == "seed":
         term = subst_top(template(tables, n, key), Z)
+    elif rule == "ground":
+        ell, s, b = key
+        body = template(tables, n-3-ell, (s, b))
+        term = A(L(repeat(I, ell, A(X, A(I, Z)))), L(body))
     else:
         ell, a, b, i, j = key
         inside = repeat(I, i, repeat(V(1), a-i, X))
         body = repeat(I, j, repeat(X, b-j, A(L(inside), Z)))
-        term = A(L(repeat(I, ell, A(X, I))), L(body))
+        residual = repeat(I, ell, A(X, I))
+        if rule == "triple":
+            residual = A(L(A(I, X)), residual)
+        term = A(L(residual), L(body))
     return L(close(term))
 
 

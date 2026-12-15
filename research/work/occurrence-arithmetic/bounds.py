@@ -65,6 +65,9 @@ def substitutions(d, heads, pairs, common, occ, pre, spine):
                     # in both coordinates is bounded by the residual's growth.
                     for y in occ[x].intersection(pre[u].get(t, ())):
                         if u[0]-y[0] <= r[0]-x[0] and u[1]-y[1] <= r[1]-x[1]:
+                            if (r[0] == x[0]+1 and r[1]+1 == 2*(x[1]+1)
+                                    and u[0] > y[0] and u[1]+1 != 2*(y[1]+1)):
+                                continue
                             s[t].add(cut(x, y, True))
                 else:
                     s[t].update(cut(x, y, False) for y in pre[u].get(t, ()))
