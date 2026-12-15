@@ -1,4 +1,4 @@
-# Research state, 14 December 2026
+# Research state, 15 December 2026
 
 Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](research/INDEX.md) and [verification boundaries](formal/README.md). The original plan is preserved [here](research/PLAN.md). Registry status describes evidence for a statement, independently of whether it is new.
 
@@ -9,6 +9,8 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 ## Faster arithmetic membership
 
 [Issue 12](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/12) and [C016](research/claims/C016.md) extend the result. With $P=W+1$, increment and multiplication at exactly $n$ increments characterize feasibility whenever $256P\ge63\cdot2^n$. The [Lean filter](formal/FrontierResearch/ArithmeticFilter.lean) uses a fixed set of bit tests and divisors, and covers an additional [initial interval](notes/arithmetic.md#initial-intervals). The single-query linear bit bound is an ordinary proof. The exact fallback remains C014.
+
+[Exact tables](research/work/occurrence-arithmetic/rows.md) classify every shifted price $P=W+1$ through length 14. At length 14 there are 2,828 feasible prices and the first gap above 14 is 1511. For $n\ge15$ and $P<2783\cdot2^{13(n-15)/20}$, the [initial interval theorem](research/work/occurrence-arithmetic/interval.md) gives feasibility exactly when $P>n$. These are written proofs with finite checks. The [witness replay](research/work/occurrence-arithmetic/verify.py) and [residue certificate](research/work/occurrence-arithmetic/certify.py) address different parts of the proof. Whether the endpoint 2783 occurs at length 15 needs a separate test.
 
 A [written extension](research/work/occurrence-arithmetic/band.md) gives a linear bit test for $256P\ge59\cdot2^n$. Product membership is equivalent to feasibility strictly above that boundary. The argument uses C016 and separate occurrence bounds. It has internal review and 10,238 finite comparisons through length 18. The Lean filter is unchanged.
 
