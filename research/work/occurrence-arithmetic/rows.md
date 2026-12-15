@@ -1,0 +1,134 @@
+# Two arithmetic bounds for the original spectrum
+
+15 December 2026 · [Issue 18](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/18) · [Base](https://github.com/mhenglein/TLCA-26-decreasing-measures/tree/a6c1890224f60a5bb327085a8398007b8f8dfdb9)
+
+**Ordinary proof and finite computation.** For each length $n$, let $R_n$ contain the shifted prices $P=W+1$ of all simply typed terms of longest full β length $n$, with varying types. We compute a lower set $D_n$ and an upper set $B_n$. The theorem is
+
+$$
+ D_n\subseteq R_n\subseteq B_n.
+$$
+
+Equality of the bounds is a certificate for a whole row. At any length, a member of $D_n$ is feasible and a price outside $B_n$ is impossible. A price in the difference is **deferred**. The theorem works without input rows from E003, C016 or the [band argument](band.md). [C014](../../../research/claims/C014.md) gives the same membership problem for closed terms.
+
+## Constructive direction
+
+[lower.py](lower.py) starts with a ground hole and a fresh ground variable $z$. Each context has one syntactic hole, takes a ground input, and adds $k$ to its length while taking its shifted price $A$ to $sA+b$. Use exactly the following operations, avoiding capture.
+
+* At cost zero the hole has coefficients $(1,0)$.
+* In one additional unit, $(\lambda x.C[x])\,[-]$ increments $s$ because the cut is used. Alternatively $(\lambda y.z)\,C[-]$ increments $b$ by erasure.
+* Composition adds costs and composes the two affine maps. The cost-zero map is the identity, so only positive splits need to be generated.
+
+These assertions follow directly from the head equations below. In particular the erasing construction still contains the hole in its argument. Inserting $z$ gives every $s+b$ in the first construction. We can close over $z$.
+
+There is a second construction. Let $I$ be identity and use powers for nested applications. Choose $\ell,a,b\ge0$, $0\le i\le a$, $0\le j\le b$. Use $y,z$ of ground type and $x$ an endomorphism of that type. Put
+
+$$
+ U=\lambda x.I^j\big(x^{b-j}((\lambda y.I^i(x^{a-i}y))\,z)\big),\qquad
+ M=\lambda z.(\lambda f.I^\ell(f\,I))\,U.
+$$
+
+With $x$ neutral, $U$ has length $i+j+1$ and price $(2^i+1)2^j$. After substituting $I$ for $x$, every formerly neutral application of $x$ doubles the argument price in one step. The body now has length $a+b+1$ and price $(2^a+1)2^b$. The application $U\,I$ adds one to each number whether or not $x$ occurs. The remaining identities and the outer used cut give
+
+$$
+ n=\ell+a+b+3,\qquad
+ P=\big((2^a+1)2^b+1\big)2^\ell+(2^i+1)2^j.
+$$
+
+This proves sufficiency for every parameter choice. The two constructions together define $D_n$. At length twelve the second adds exactly five shifted prices to the first.
+
+| $P$ | $\ell$ | $a$ | $b$ | $i$ | $j$ |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 551 | 0 | 4 | 5 | 1 | 1 |
+| 557 | 0 | 4 | 5 | 1 | 2 |
+| 659 | 4 | 2 | 3 | 1 | 0 |
+| 689 | 0 | 2 | 7 | 1 | 4 |
+| 737 | 0 | 2 | 7 | 1 | 5 |
+
+## An inequality for substitutions
+
+In the necessary direction use **unshifted** vectors $p(T)=(L(T),W(T))$. They compare and add componentwise. Write $0=(0,0)$. Applications associate to the left. We use the following established facts.
+
+1. Strip outer abstractions. A variable followed by arguments (a neutral term) has vector the sum over the arguments. A leading cut $(\lambda x.B)\,U\,\vec V$ has residual $B[U/x]\,\vec V$ of vector $r$, saved argument $U$ of vector $u$, and use bit $e=[x\in FV(B)]$. Its vector is
+   $$
+   K(r,u,e)=(1+r_L+(1-e)u_L,\ 1+r_W+u_W).
+   $$
+   These are the [full length](../../../formal/FrontierResearch/Length.lean) and [original wrapper](../../../formal/FrontierResearch/Wrapper.lean) equations. The [head decomposition](../../../formal/FrontierResearch/Heads.lean) keeps the entire pending spine. With $e=1$ a renamed copy of $U$ occurs in that residual. Both children have strictly smaller length even in the used case.
+2. By [inverse_pair](../../../formal/FrontierResearch/Inverse.lean) at budget zero and at stabilized budget, $p(FU)\ge p(F)+p(U)$ and substitution does not decrease vectors. A substitution for a variable that occurs increases each coordinate by at least the corresponding coordinate of its image. Thus $L((\lambda x.B)U)\ge 1+L(B)+L(U)$. If an application and one child have equal length, they have the same vector by [price_app](../../../formal/FrontierResearch/Rigidity.lean). A zero-length vector is zero by the envelope.
+
+All substitutions are capture avoiding. We can work throughout with well-typed inputs and type-respecting substitutions, renaming binders fresh before opening them. All terms used in decompositions are then typed in the relevant contexts, so their finite evaluations exist. When a subterm is under extra binders, weaken the substitution to fix those names. Consistent fresh renamings preserve both coordinates.
+
+For a substitution $\sigma$ put $\Delta(T)=p(\sigma T)-p(T)$. We need the following stronger form of monotonicity.
+
+$$
+\begin{aligned}
+ \Delta(FU)&\ge\Delta(F)+\Delta(U), &&\text{(1)}\\
+ \Delta(B[U/x])&\ge\Delta(B)+[x\in FV(B)]\Delta(U). &&\text{(2)}
+\end{aligned}
+$$
+
+In (2), $x$ is fixed by $\sigma$ and fresh for its other relevant images and $U$. In particular (1) implies that under the same substitution the increase on any syntactic subterm is bounded by the increase on the whole.
+
+**Proof.** Induct on the length after both transformations, meaning $L(\sigma(FU))$ in (1) and $L(\sigma(B[U/x]))$ in (2). First prove (1) for this length, then (2), with structural induction on $B$ in equal-length recursive calls to (2).
+
+For (1), a neutral $F$ gives equality before substitution in the application bound, which suffices. If $F$ already has a leading cut, strip that same cut from $F$ and $FU$. The saved contribution and use bit coincide on the two sides before substitution, and again after substitution. The residuals differ by the last application to $U$, so (1) at smaller length gives the result. For $F=\lambda x.B$ with an erased binder, growth is additive. For a used binder apply (2) at the smaller residual length. The extra saved contribution in the W coordinate is nonnegative.
+
+For (2), a variable or an abstraction is immediate or reduces to its body. A leading cut in $B$ remains a cut with the same bit in all four evaluations, by freshness. Apply (2) to the residual including its pending arguments and to the saved argument at strictly smaller transformed lengths. The residual and saved contributions combine by $K$. If $x$ occurs in the saved argument of a used cut, it occurs in the residual too. Thus even the length coordinate, which omits that saved argument, pays at least once for $\Delta(U)$ whenever required.
+
+It remains to handle $B=y\,B_1\cdots B_m$. Write $C_j=B_j[U/x]$. When $y=x$, apply (1) repeatedly along $U\,C_1\cdots C_m$ to obtain at least $\Delta(U)+\sum_j\Delta(C_j)$. This suffices by induction since $\Delta(B)=\sum_j\Delta(B_j)$. When $y\ne x$, apply (1) with the **different substitution** $[\,\sigma U/x\,]$ along the spine $(\sigma y)(\sigma B_1)\cdots(\sigma B_m)$. This proves
+$$
+ p(\sigma(B[U/x]))-p(\sigma B)
+ \ \ge\ \sum_j \big(p(\sigma C_j)-p(\sigma B_j)\big).
+$$
+Before $\sigma$ the corresponding difference is exactly $\sum_j(p(C_j)-p(B_j))$ by neutrality. Subtract to get $\Delta(B[U/x])-\Delta(B)\ge\sum_j(\Delta(C_j)-\Delta(B_j))$. Apply the induction hypothesis to each $B_j$. All prefixes and arguments have transformed length at most the current bound by the application inequality. This closes the induction.
+
+## Necessary direction
+
+[bounds.py](bounds.py) operates only on vectors and finite sets. For an output vector $d$ the following are **inclusions**. A table may have additional entries.
+
+| Table | Entries it must contain |
+| --- | --- |
+| heads | $(r,u,e)$ for every leading cut of vector $d$ |
+| app | $(v,w)$ for any application of vector $d$ with children of vectors $v,w$ |
+| common | such a pair whenever the function already has a leading cut |
+| occ | the vector of every syntactic subterm of every term of vector $d$ |
+| pre, indexed by $t$ | $p(B)$ whenever $x$ occurs free in $B$, $p(T)=t$ and $p(B[T/x])=d$ |
+| spine, indexed by $t$ | the same obligation restricted to $B=x\,B_1\cdots B_m$, allowing $m=0$ |
+
+Compute in increasing length. The row at $n$ is a set of vectors with first coordinate $n$. Add one to the second coordinates on return to give $B_n$. At each length proceed in the following order.
+
+**Row and heads.** At zero, insert the zero vector. For positive lengths take all sums of pairs from strictly positive shorter lengths adding to $n$, retaining the ordered splits as neutral pairs. Include all $K(r,u,0)$ from lengths adding to $n-1$, and $K(r,u,1)$ for $r$ from length $n-1$ and $u$ in its occurrence table. Retain all these cut triples. The head equations and the surviving syntactic occurrence prove coverage. A neutral side of length zero or a transparent abstraction merely repeats the other vector, so one can descend through the source syntax until a listed case is reached.
+
+**Applications and occurrences.** For $d$ insert the neutral pairs and $(0,d),(d,0)$. For each cut triple $(r,u,e)$:
+
+* When $e=0$, add $(r,u)$ for the bare lambda case. When $e=1$, add $(f,u)$ for each $f$ in the pre table of $r$ at $u$. These include the unsubstituted body's vector.
+* For each $(g,t)$ in the application table of $r$, insert $(K(g,u,e),t)$ in both app and common, requiring $u$ in the occurrence table of $g$ if $e=1$. Indeed, peeling the same leading cut from a function and its application leaves residuals $G$ and $G\,T$. The occurrence is already present in $G$ when used.
+
+These are all head forms of a function. Take $d,0$ and the union of the occurrence tables of strictly shorter children of all listed application pairs. This covers every occurrence by induction on source syntax. At equal length the child has the same vector as its parent, so its inclusion uses just that induction. Abstractions are transparent.
+
+**Preimages and spines.** Fix a replacement vector $t$. In the rules below, a child can either be unchanged with no occurrence or have a preimage at $t$. Require at least one occurrence overall. A spine prefix always carries an occurrence. The code iterates over available keys rather than over separate replacement terms. Different representatives of a key may be combined, giving an upper bound.
+
+* Enter zero in the spine table at $t=d$, for the bare variable. Enter $d$ there at $t=0$, for an inert head on an argument. Copy every spine entry into pre.
+* For a source neutral application whose head differs from $x$, the substituted application remains neutral. Thus for each $(v,w)$ in app with $v+w=d$, add to pre the sums of old child vectors according to the preceding rule.
+* For a source spine ending in an application, let $(v,w)$ in app describe its substituted children. Take a prefix preimage $q$ from the spine table of $v$ at $t$ and an old last argument as above. Insert their sum in the spine table, subject to the following check. If $v+w\ne d$, require either $q=0,\ v=t$, or both $q_L<v_L$ and $(v,w)$ in common. Indeed the first alternative covers an empty argument list on the prefix. A nonempty prefix becomes an application and cannot remain neutral in the nonadditive case. Therefore its head is a cut shared with the whole. If $T$ has positive length it adds at least that length to the old prefix. If it has length zero it must then be a lambda, and consuming its first argument adds at least one step. Further applications cannot lose length relative to the sum of their children.
+* For a source with a leading cut the same bit survives substitution. Given $(r,u,e)$ in heads take old vectors $r_0,u_0$ as above and enter $K(r_0,u_0,e)$ in pre. If used, require an occurrence in the residual, $u_0$ in its old occurrence table, and $u-u_0\le r-r_0$. The latter follows from (1) on the saved subterm, even inside binders. An occurrence in the saved argument forces one in the residual when used. For an erasure it can be confined to the argument. Commutation of substitution with fresh instantiation identifies both old children.
+
+In the application rules the implementation skips pairs containing $d$. Here is why. Induct on the original syntax inside the induction on transformed length. If the prefix has vector $d$, the final argument has vector zero even before substitution. Its removal preserves the source vector. The prefix either contains $x$ already, or the occurrence is confined to work of length zero, forcing $t=0$ and the unchanged answer $d$. If the last child has vector $d$, the same reasoning applies to a neutral head different from $x$. For an $x$-headed spine with this last child, the transformed prefix has length zero, so $T$ is normal. A lambda would already add a step when applied, either in the prefix or on the last application. Thus $T$ is normal neutral. Substituting such a term preserves both coordinates everywhere. This follows by induction through the head equations since neutral heads remain neutral with only additional normal arguments, and cuts keep their bits. Hence the entry $d$ at $t=0$ covers this case as well. Outer lambdas in pre simply pass to their bodies.
+
+**Order and finiteness.** Even surplus entries have the following arithmetic invariants. A preimage $q$ for replacement $t$ satisfies $q+t\le d$, since a used cut charges the occurrence to the residual and an erasure charges it to at least one child. For an application pair $v+w\le d$, with equality of vectors whenever lengths add exactly. A bare lambda costs a strict extra step by the preimage invariant, and common cuts inherit the assertion from their residual pairs. These checks induct together in table order. Every generated component is in its row by the same sum and cut rules, including the occurrence check on every old used cut. Thus all children other than a diagonal copy have smaller length, and the lookups are defined. Computing the last row needs occurrences one level earlier and preimages two levels earlier, so the code omits unused final tables.
+
+The procedure is polynomial in $2^n$ for tabulation through $n$. The upper rows obey $W+1\le2^n$ by induction, since a used argument has at most residual length and the other operations obey the envelope. All tables have fixed tuple arity over at most $\sum_{k=0}^n2^k$ vectors. There are only a fixed number of nested loops and set operations over these tuples. In the lower construction $s+b\le2^k$ by soundness, so the coefficient sets and their pair products also meet this bound on polynomial growth. This gives no polynomial bound in the **bit length** of a general query. The [linear test](band.md) uses no such tables of unbounded length.
+
+## Checks and limits
+
+Run `python3.12 -B research/work/occurrence-arithmetic/verify.py` at the repository root with Python 3.12.4. No sampling, external data, or seed. The two recurrences are independent. [verify.py](verify.py) demands equality through length twelve, compares all ten historical [E003](../../../results/E003.json) rows and every nondeferred [C016 mirror](../../../experiments/arithmetic.py) decision on $0\le W\le2^n$, and tests the sharp half-gap endpoints, its interior and shifted prices $29\cdot2^{n-6}$ for applicable lengths. The old filter still defers at $(10,178)$. The new tables include shifted 179 and exclude 191 at length ten.
+
+| Length | Exact row size | First missing $P$ above $n$ |
+| ---: | ---: | ---: |
+| 9 | 169 | 127 |
+| 10 | 296 | 191 |
+| 11 | 517 | 311 |
+| 12 | 907 | 559 |
+
+The independent [E001](../../../experiments/check.py) type checker, full β graph and memory sweeps replay all 2,097 closed witnesses through twelve. The largest graph visited 561 states, with a fresh memo table and 200,000-state guard for each witness. Any guard failure would stop the check. The exclusions use the proved upper recurrence and a finite calculation. No new theorem has been checked by Lean.
+
+Tracking only the price of the substituted body and hiding the replacement identity left eight surplus prices at length eleven. Tracking a replacement vector still left 311 and 317 until the common head requirement on a nonempty prefix was added. At twelve an earlier hypothesis that the first construction sufficed failed on the five examples above. These failures motivate the recurrence. Neither bound alone has been proved exact in general. With `--limit 13` this version leaves shifted 863, 941 and 943 deferred. The next test is to vary the normal argument and require simultaneous growth restrictions along actual occurrences.
