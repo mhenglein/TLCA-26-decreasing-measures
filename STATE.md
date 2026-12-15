@@ -10,6 +10,8 @@ Read the [problem](research/problem.md), [paper](paper/paper.pdf), [registry](re
 
 [Issue 12](https://github.com/mhenglein/TLCA-26-decreasing-measures/issues/12) and [C016](research/claims/C016.md) extend the result. With $P=W+1$, increment and multiplication at exactly $n$ increments characterize feasibility whenever $256P\ge63\cdot2^n$. The [Lean filter](formal/FrontierResearch/ArithmeticFilter.lean) uses a fixed set of bit tests and divisors, and covers an additional [initial interval](notes/arithmetic.md#initial-intervals). The single-query linear bit bound is an ordinary proof. The exact fallback remains C014.
 
+A [written extension](research/work/occurrence-arithmetic/band.md) gives a linear bit test for $256P\ge59\cdot2^n$. Product membership is equivalent to feasibility strictly above that boundary. The argument uses C016 and separate occurrence bounds. It has internal review and 10,238 finite comparisons through length 18. The Lean filter is unchanged.
+
 [Complete rows](results/E003.json) through nine have 1, 1, 2, 4, 8, 16, 29, 53, 94 and 169 entries. The full lower range is **open** for a fast arithmetic characterization. At length eight, 47 and 59 are shifted prices outside the product construction. At length ten $W=10$ through $178$ all occur. The [new witness](research/work/occurrence-arithmetic/README.md) uses the length-two argument with shifted price 3 and a length-nine residual with shifted price 176. This settles one of the 57 candidate splits. Can a general rule recognize such occurrences? See [E003](experiments/records/E003.md) and [review](reviews/arithmetic.md).
 
 ## Current manuscript
