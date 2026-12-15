@@ -51,6 +51,25 @@ Finally allow two variations.
 
 All the displayed constructions together define $D_n$.
 
+### Further contexts for testing length fourteen
+
+The following extensions preserve the inclusions. First allow a ground argument $I^m z$ for $m\ge1$ in place of $I\,z$ in the last variation. This replaces the price by $2^\ell((s+1)2^m+b)+s+b$ at length $k+\ell+m+2$. Also double or triple a constructed term at cost one or two.
+
+For the remaining construction use ground contexts $C,B,D$ with coefficients $(a,0),(b,0),(g,0)$ at costs $k,l,d$. Choose $e\in\{0,1\}$ and $c,h\ge0$. Write $E_0[y]=y$ and $E_1[y]=(\lambda v.z)y$. Take
+
+$$
+ U=\lambda x.I^h\big((\lambda y.C[x(E_e[y])])\, B[x^c z]\big),\qquad
+ M=\lambda z.(\lambda f.D[f\,I])\,U.
+$$
+
+Here $x$ has type ground to ground. Before substitution $x$ is neutral, so $B[x^c z]$ has shifted price $b$ and $E_e$ adds $e$. The $y$ cut always uses its argument. Thus $U$ has shifted price $S=2^h(a(b+e)+b)$. With $x=I$ the new inner argument price becomes $b'=2^c b$ and the identity around $E_e$ doubles its price. The instantiated body therefore gives $Q=2^h(2a(b'+e)+b')$. Its length is $h+1+k+1+e+l+c$. The application $U\,I$ and the outer used cut add two steps, so the final pair is
+
+$$
+ n=k+l+d+e+c+h+4,\qquad P=S+g(Q+1).
+$$
+
+For example, at length fourteen take $(k,l,d,a,b,g,e,c,h)=(0,5,2,1,32,3,1,0,2)$. Then $S=260$, $Q=392$ and $P=1439$. A previous construction list ended at 1438 before its first omission. This witness shows again why that omission could not certify a gap.
+
 ## An inequality for substitutions
 
 In the necessary direction use **unshifted** vectors $p(T)=(L(T),W(T))$. They compare and add componentwise. Write $0=(0,0)$. Applications associate to the left. We use the following established facts.
@@ -117,7 +136,8 @@ The lemma is special to one unit of length growth. For instance put $D=\lambda x
 | heads | $(r,u,e)$ for every leading cut of vector $d$ |
 | app | $(v,w)$ for any application of vector $d$ with children of vectors $v,w$ |
 | common | such a pair whenever the function already has a leading cut |
-| occ | the vector of every syntactic subterm of every term of vector $d$ |
+| prefix | the vector of every prefix, as defined below |
+| occ | the vector of every protected syntactic subterm of every term of vector $d$ |
 | pre, indexed by $t$ | $p(B)$ whenever $x$ occurs free in $B$, $p(T)=t$ and $p(B[T/x])=d$ |
 | spine, indexed by $t$ | the same obligation restricted to $B=x\,B_1\cdots B_m$, allowing $m=0$ |
 
@@ -130,7 +150,14 @@ Compute in increasing length. The row at $n$ is a set of vectors with first coor
 * When $e=0$, add $(r,u)$ for the bare lambda case. When $e=1$, add $(f,u)$ for each $f$ in the pre table of $r$ at $u$. These include the unsubstituted body's vector.
 * For each $(g,t)$ in the application table of $r$, insert $(K(g,u,e),t)$ in both app and common, requiring $u$ in the occurrence table of $g$ if $e=1$. Indeed, peeling the same leading cut from a function and its application leaves residuals $G$ and $G\,T$. The occurrence is already present in $G$ when used.
 
-These are all head forms of a function. Take $d,0$ and the union of the occurrence tables of strictly shorter children of all listed application pairs. This covers every occurrence by induction on source syntax. At equal length the child has the same vector as its parent, so its inclusion uses just that induction. Abstractions are transparent.
+These are all head forms of a function. A subterm occurrence is **protected** when none of its free names is bound along the path from that occurrence to the root. In a used cut a copy of its saved argument is protected in the residual by capture avoidance. Protection is inherited on restricting the path to a smaller enclosing subterm.
+
+A prefix is obtained by taking the function child of an application zero or more times. The prefix table starts with $d$ and includes each strictly shorter function child's prefix table. Equal-length left edges preserve the vector and are handled by induction on syntax, as are transparent outer abstractions for the occurrence table. Every prefix is protected. To cover other protected occurrences start with zero and the prefixes, and take the following unions over possible head forms.
+
+* For a neutral split with both lengths positive include both occurrence tables. With a zero side, the other child retains the whole vector, so syntax induction covers it and the zero side contributes only zero. For a bare lambda cut include the saved argument's occurrences and the intersection of the function's occurrences with those in the residual. The function itself is already a prefix. Any proper protected occurrence within its body is independent of the binder and therefore survives, still protected, after instantiation. At an erasure the function and residual have the same vector.
+* For a common cut, let $V$ be the function, $U$ its leading saved argument, $G$ its earlier residual, and $T$ the final argument. Include all occurrences of $T$ and the intersection of the occurrences of $V$ with the union for $G$ and $U$. Indeed a protected occurrence in $V$ which is not a prefix lies either inside $U$, inside a pending argument, or strictly inside the body of the head lambda. In the last two cases it survives in $G$. If $V$ has the whole vector, its occurrences are covered by the syntax induction, and $T$ has vector zero.
+
+These unions justify the occurrence rule without assuming that arbitrary separately feasible children can coexist. In the code only the occurrence table, not the prefix table, is needed to form a subsequent used-cut triple.
 
 **Preimages and spines.** Fix a replacement vector $t$. In the rules below, a child can either be unchanged with no occurrence or have a preimage at $t$. Require at least one occurrence overall. A spine prefix always carries an occurrence. The code iterates over available keys rather than over separate replacement terms. Different representatives of a key may be combined, giving an upper bound.
 
@@ -141,13 +168,17 @@ These are all head forms of a function. Take $d,0$ and the union of the occurren
 
 In the application rules the implementation skips pairs containing $d$. Here is why. Induct on the original syntax inside the induction on transformed length. If the prefix has vector $d$, the final argument has vector zero even before substitution. Its removal preserves the source vector. The prefix either contains $x$ already, or the occurrence is confined to work of length zero, forcing $t=0$ and the unchanged answer $d$. If the last child has vector $d$, the same reasoning applies to a neutral head different from $x$. For an $x$-headed spine with this last child, the transformed prefix has length zero, so $T$ is normal. A lambda would already add a step when applied, either in the prefix or on the last application. Thus $T$ is normal neutral. Substituting such a term preserves both coordinates everywhere. This follows by induction through the head equations since neutral heads remain neutral with only additional normal arguments, and cuts keep their bits. Hence the entry $d$ at $t=0$ covers this case as well. Outer lambdas in pre simply pass to their bodies.
 
+**Following the same occurrence.** The implementation makes one more necessary check in the used case. Suppose $r-r_0$ and $u-u_0$ both have first component one. By (1) every intermediate subterm on the old path to the protected copy of the argument also gains exactly one step. Substitution preserves the application and abstraction nodes on this path, and the argument appears in the new residual at that position, still protected. For an application on the path, the sibling has zero growth in length by (1) and hence zero growth in W. Both applications must therefore have the same child side, the same sibling vector, and the same difference of lengths between parent and path child. A zero difference on such an edge preserves both old and new vectors by rigidity and can be dropped. On every strict edge the W growth of the path child is between the growth at the marked occurrence and that at the parent, again by (1).
+
+The functions `near_edges` and `matches` test for this path when the difference $r_{0,L}-u_{0,L}$ is one, two or three. They start at the old and new residuals, intersect the possible edge labels just described, and descend using the two application tables. They require membership of the old and new marked vectors in the respective occurrence tables at every stage. This is valid by protection. Each retained edge drops the length on both sides. At the marked length equality of both vectors is necessary. Thus exhausting the finite alternatives gives an exclusion when no such path exists. The depth bound of three is a choice to limit the cost. Omitting the test outside it is safe.
+
 **Order and finiteness.** Even surplus entries have the following arithmetic invariants. A preimage $q$ for replacement $t$ satisfies $q+t\le d$, since a used cut charges the occurrence to the residual and an erasure charges it to at least one child. For an application pair $v+w\le d$, with equality of vectors whenever lengths add exactly. A bare lambda costs a strict extra step by the preimage invariant, and common cuts inherit the assertion from their residual pairs. These checks induct together in table order. Every generated component is in its row by the same sum and cut rules, including the occurrence check on every old used cut. Thus all children other than a diagonal copy have smaller length, and the lookups are defined. Computing the last row needs occurrences one level earlier and preimages two levels earlier, so the code omits unused final tables.
 
 The procedure is polynomial in $2^n$ for tabulation through $n$. The upper rows obey $W+1\le2^n$ by induction, since a used argument has at most residual length and the other operations obey the envelope. All tables have fixed tuple arity over at most $\sum_{k=0}^n2^k$ vectors. There are only a fixed number of nested loops and set operations over these tuples. In the lower construction $s+b\le2^k$ by soundness, so the coefficient sets and their pair products also meet this bound on polynomial growth. This estimate excludes the optional semantic replay. It gives no polynomial bound in the **bit length** of a general query. The [linear test](band.md) uses no such tables of unbounded length.
 
 ## Checks and limits
 
-Run `python3.12 -B research/work/occurrence-arithmetic/verify.py --limit 13` at the repository root with Python 3.12.4. No sampling, external data, or seed. The two recurrences are independent. [verify.py](verify.py) demands equality through length thirteen (through twelve in the default shorter run), compares all ten historical [E003](../../../results/E003.json) rows and every nondeferred [C016 mirror](../../../experiments/arithmetic.py) decision on $0\le W\le2^n$, and tests the sharp half-gap endpoints, its interior and shifted prices $29\cdot2^{n-6}$ for applicable lengths. The old filter still defers at $(10,178)$. The new tables include shifted 179 and exclude 191 at length ten.
+Run `python3.12 -B research/work/occurrence-arithmetic/verify.py --limit 14` at the repository root with Python 3.12.4. No sampling, external data, or seed. The two recurrences are independent. [verify.py](verify.py) demands equality through length fourteen (through twelve in the default shorter run), compares all ten historical [E003](../../../results/E003.json) rows and every nondeferred [C016 mirror](../../../experiments/arithmetic.py) decision on $0\le W\le2^n$, and tests the sharp half-gap endpoints, its interior and shifted prices $29\cdot2^{n-6}$ for applicable lengths. The old filter still defers at $(10,178)$. The new tables include shifted 179 and exclude 191 at length ten.
 
 | Length | Exact row size | First missing $P$ above $n$ |
 | ---: | ---: | ---: |
@@ -156,9 +187,12 @@ Run `python3.12 -B research/work/occurrence-arithmetic/verify.py --limit 13` at 
 | 11 | 517 | 311 |
 | 12 | 907 | 559 |
 | 13 | 1,596 | 941 |
+| 14 | 2,828 | 1,511 |
 
-The independent [E001](../../../experiments/check.py) type checker, full β graph and memory sweeps replay all 3,693 closed witnesses through thirteen. The largest graph visited 882 states, with a fresh memo table and 200,000-state guard for each witness. Any guard failure would stop the check. The exclusions use the proved upper recurrence and a finite calculation. No new theorem has been checked by Lean.
+The independent [E001](../../../experiments/check.py) type checker, full β graph and memory sweeps are run on all 6,521 closed witnesses through fourteen, with a fresh memo table and 200,000-state guard for each witness. Any guard failure would stop the check. The exclusions use the proved upper recurrence and a finite calculation. No new theorem has been checked by Lean.
 
 Tracking only the price of the substituted body and hiding the replacement identity left eight surplus prices at length eleven. Tracking a replacement vector still left 311 and 317 until the common head requirement on a nonempty prefix was added. At twelve an earlier hypothesis that the first construction sufficed failed on the five examples above. These failures motivate the recurrence. Neither bound alone has been proved exact in general. At the earlier commit `6dc2b89`, the extension to thirteen left shifted prices 863, 941 and 943 deferred. The new constructions supply 863 and 943. Propagation of equality in the one-step doubling bound excludes 941. For instance the former arithmetic tables allowed a residual changing from $(L,P)=(6,34)$ to $(7,68)$ while its saved occurrence changed from $(4,16)$ to $(5,17)$. This is incompatible with the lemma. The full exclusion uses all the splits in the calculation.
 
-**Internal review.** Two independent AI readers checked the substitution inequalities, propagation through a common head cut, diagonal omissions, table dependencies, coefficient formulas and the scope of the cost claim. They found no outstanding mathematical issue. They requested a direct link to the original wrapper theorem, the length-thirteen command and an explicit exclusion of semantic replay from the cost estimate. These clarifications are included here. The finite runs were checked separately. This is internal review only.
+The original length-fourteen run at `a88414a` left 14 differences between the constructions and upper bounds, with 2,817 and 2,831 entries respectively. Extending the constructions gave eleven more witnesses. Protected occurrences and matching short paths then removed 1511, 1711 and 1893 from the upper table. For instance, the old tables let a saved argument of pair $(4,7)$, in shifted coordinates, sit in a function of pair $(6,28)$ applied to $(1,2)$ to make $(8,47)$. The bare lambda would have to retain that protected occurrence in a residual of pair $(7,45)$, whose occurrence table excludes it. In the competing function-side extension, growing a subterm from $(7,128)$ to $(8,144)$ while the enclosing term grows from $(9,193)$ to $(10,290)$ fails the simultaneous path test. The complete exclusion uses the arithmetic recurrence.
+
+**Internal review.** Two independent AI readers checked the substitution inequalities, propagation through a common head cut, diagonal omissions, table dependencies, coefficient formulas and the scope of the cost claim. They found no outstanding mathematical issue. They requested a direct link to the original wrapper theorem, the length-thirteen command and an explicit exclusion of semantic replay from the cost estimate. These clarifications are included here. The finite runs were checked separately. A further independent reader checked the protected occurrence rule, synchronized paths and marked formula. The unequal contributions of zero-sided neutral splits have been made explicit. This is internal review only.

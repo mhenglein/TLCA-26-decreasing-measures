@@ -6,6 +6,7 @@ import sys
 
 from bounds import upper
 from lower import contexts, lower, replay
+from query import query
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "experiments"))
@@ -27,11 +28,12 @@ def check(limit=12):
         yes = set(row)
         require(yes <= possible, n, yes - possible)
         missing = sorted(possible - yes)
-        if n <= 13:
-            require(not missing, n, missing)
+        require(not missing, n, missing)
         if n < len(old):
             require({w+1 for w in old[n]} == possible == yes, "E003", n)
         for w in range((1 << n)+1):
+            answer = w+1 in yes
+            require(query(n, w) == answer, "filter", n, w)
             prior = quick(n, w)
             if prior is not None:
                 require(((w+1 in yes) == prior == (w+1 in possible)), "C016", n, w)
@@ -54,5 +56,5 @@ def check(limit=12):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, choices=(12, 13), default=12)
+    parser.add_argument("--limit", type=int, choices=(12, 13, 14), default=12)
     check(parser.parse_args().limit)

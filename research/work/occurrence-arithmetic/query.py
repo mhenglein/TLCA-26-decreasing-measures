@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 from arithmetic import quick
 
 # Bit i records a proved gap at shifted price start+i below 59/256.
-# certify.py rebuilds these from lower.py. verify.py --limit 13 checks both bounds.
+# certify.py rebuilds these from lower.py. verify.py --limit 14 checks both bounds.
 GAPS = {
     10: (191, 0x144101400001),
     11: (311, 0x1dd4c41d141994141000001d45101005000000141),
@@ -18,6 +18,15 @@ GAPS = {
                   "7e76754077507750505000007dff7f7f777f6f745f7534407f577140777d7d74"
                   "756454007774404054400000797d64507c705040344064005040000057701400"
                   "744040004040000000000000040000000000000000401", 16)),
+    14: (1511, int("1fffffffdfffffffdfffdfffdfdfffffdfdfdfffdddfd5c41ffffdffdfffdfdf"
+                  "dff7dffddedf5d941fffffdfdfffffdfdffddff7df5fd9d41ffedffd5fdf9dd4"
+                  "1fff5fdf5f9ddd501fdf9dd41fdfddd41dd41dd4141400001ffdffffdfffdfff"
+                  "dfdfdfffdf7fdfdd1dffdbddd7dd4d101fffdddfdfd5dc501fdbdffddffddfdd"
+                  "1fdd9f591dd955001fdf9f9d1d511d501cdd1910151000001ff5dfeddf5d5994"
+                  "1ffd5ed51d941d10179d4d101f5d14101d941900141000001dcfdfd015d90500"
+                  "1fdc1d10191010000d101d101510000015100000000000001019450001100410"
+                  "010000000000000015441c140194050000100100000000000000000000000000"
+                  "0000100000000000000000000000000000000000000000000000001", 16)),
 }
 
 
@@ -29,10 +38,10 @@ def band(n, p):
     return (e >> ((e & -e).bit_length() - 1)) in (1, 3, 5, 15)
 
 
-# floor(1439 * 2**(13*r/20)) for r = 0,...,19, checked by integer powers.
-LEADS = (1439, 2258, 3543, 5559, 8724, 13690, 21482, 33709, 52895, 83001,
-         130243, 204373, 320696, 503227, 789648, 1239091, 1944342, 3051000,
-         4787532, 7512443)
+# floor(1511 * 2**(13*r/20)) for r = 0,...,19, checked by integer powers.
+LEADS = (1511, 2371, 3720, 5838, 9160, 14375, 22557, 35395, 55541, 87154,
+         136760, 214599, 336742, 528406, 829158, 1301088, 2041627, 3203656,
+         5027075, 7888327)
 
 
 def reach(n):
@@ -43,7 +52,7 @@ def reach(n):
     return (LEADS[rest] << (13*blocks)) + int(rest != 0)
 
 
-def query(n, w):
+def direct(n, w):
     """True, False or None (deferred). No general syntax search."""
     earlier = quick(n, w)
     if earlier is not None:
@@ -54,8 +63,23 @@ def query(n, w):
         return band(n, p)
     if n in GAPS:
         start, mask = GAPS[n]
-        return p < start or not (mask >> (p-start)) & 1
+        return p < start or ((mask >> (p-start)) & 1) == 0
     if p < reach(n):
+        return True
+    return None
+
+
+def query(n, w):
+    """One additional layer of positive tests, with no recursive fallback."""
+    answer = direct(n, w)
+    if answer is not None:
+        return answer
+    p = w + 1
+    if direct(n-1, w-1) is True:
+        return True
+    if p % 2 == 0 and direct(n-1, p//2-1) is True:
+        return True
+    if p % 3 == 0 and direct(n-2, p//3-1) is True:
         return True
     return None
 
