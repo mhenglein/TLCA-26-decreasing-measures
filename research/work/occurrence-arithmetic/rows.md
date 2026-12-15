@@ -10,6 +10,8 @@ $$
 
 Equality of the bounds is a certificate for a whole row. At any length, a member of $D_n$ is feasible and a price outside $B_n$ is impossible. A price in the difference is **deferred**. The theorem works without input rows from E003, C016 or the [band argument](band.md). [C014](../../../research/claims/C014.md) gives the same membership problem for closed terms.
 
+The [length-fifteen extension](fifteen.md) refines the occurrence and path checks and uses the same lower rules with additional contexts. This note describes the original full-table calculation through fourteen.
+
 ## Constructive direction
 
 [lower.py](lower.py) starts with a ground hole and a fresh ground variable $z$. Each context has one syntactic hole, takes a ground input, and adds $k$ to its length while taking its shifted price $A$ to $sA+b$. Use exactly the following operations, avoiding capture.

@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 from arithmetic import quick
 
 # Bit i records a proved gap at shifted price start+i below 59/256.
-# certify.py rebuilds these from lower.py. verify.py --limit 14 checks both bounds.
+# certify.py rebuilds these from lower.py. verify.py --limit 15 checks both bounds.
 GAPS = {
     10: (191, 0x144101400001),
     11: (311, 0x1dd4c41d141994141000001d45101005000000141),
@@ -27,6 +27,25 @@ GAPS = {
                   "1fdc1d10191010000d101d101510000015100000000000001019450001100410"
                   "010000000000000015441c140194050000100100000000000000000000000000"
                   "0000100000000000000000000000000000000000000000000000001", 16)),
+    15: (2783, int("1fffffffffffffffdfffffffffffffffdfffffffdfffffffdfffdfffffffffff"
+                  "dfffdfffdfffffffdfdfdfffdddfd5c41fffffffffdfffffdfffffffdfffdfff"
+                  "dffffdffdfffffdfdff7dffddedf5d941fffffffffffdfffdfffffffffffdfff"
+                  "dfffffdfdffffdffdffddfffdf5fd9d41ffffff7dfffffdddffedfff5fdf9dd4"
+                  "1ffffffddfffdffddfff5fdedf9ddd501fffdfff1fdfddd41fff9fff9fdfddd4"
+                  "1fdfddd41fdfddd41dd41dd4141400001fffffdfffffffffdfffffffdfffffff"
+                  "dfffdfffdfffffffdffdffffdfffdfdd1fdfffffdf7fdfdfddffdbddd7dd4d10"
+                  "1fffffffdfdfdfffdfffdddfdfd5dc501fffdf7fdfffffdfdfffffdfdffbdfdd"
+                  "1fffdfdf5ffd9f591fdfdf5dddd955001fffdfff5fff5fdd1fdddd191fdd9d50"
+                  "1fd7dfdd1e591d101ddd1910151000001ffffddfdffff7dfdfbddfcddf5f5994"
+                  "1fffffdddff6dddd1fdf1d941fdc5c101dfe5fddd79d4d101ffd9fd91d941d10"
+                  "1fdf5d941f5d14101d941900141000001fdfd7ffdfffdd551ddfdf1c159d0500"
+                  "1fffdfc51fd91d101f5c1d101d10100016dd4d101fdd1d101ddd1d1015100000"
+                  "1ddd1d101510000015101000100000000d501f5dd4d94500151d4d5005940d00"
+                  "101d45100540041001000000000000001cdd95c41fd45d84145f599411dd0400"
+                  "15041d10141c0500001414000000000014014110101404100000000000000000"
+                  "1450041414141000040001000000000000000400000000001000000000000000"
+                  "0000000000000000000000000000000011000410000009000010011000000000"
+                  "00000000000000001000000000000000000000001", 16)),
 }
 
 

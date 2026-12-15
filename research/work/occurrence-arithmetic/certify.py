@@ -1,5 +1,6 @@
 """Verify the finite certificates for the linear-time filter extension."""
-from lower import contexts, lower
+from lower import contexts
+from fifteen import extended
 from query import GAPS, LEADS, band, direct, query, reach
 
 
@@ -30,24 +31,11 @@ def check_cover(tables):
     return sum(covered)
 
 
-def fifteen(tables, rows):
-    # Omit cost-15 affine seeds. The other constructors at 15 only consult
-    # shorter affine tables. Each resulting price is a sufficient witness.
-    found = set(lower(tables + [{}])[15])
-    for k in range(1, 14):
-        for a, b in tables[k]:
-            q = (2782-b)//a
-            if q > 15-k:
-                found.update(a*p+b for p in rows[15-k] if p <= q)
-    require(set(range(16, 2783)) <= found, "length 15 seed")
-    return 2783
-
-
 def check_seeds(tables, rows):
     endpoints = [next(p for p in range(n+1, n+len(row)+2) if p not in row)
                  for n, row in enumerate(rows)]
     require(endpoints[14] >= 1511, "length 14")
-    endpoints.append(fifteen(tables, rows))
+    require(endpoints[15] == 2783, "length 15 seed")
     for r, a in enumerate(LEADS):
         exact = 2783**20 << (13*r)
         require(a**20 <= exact < (a+1)**20, "leading digits", r)
@@ -91,17 +79,19 @@ def check_edges():
         end = reach(n)
         require((end-1)**20 < 2783**20 << (13*(n-15)), "upper edge", n)
         require(query(n, end-2) is True, n)
-        require(direct(n, end-1) is None, "edge", n)
+        require(direct(n, end-1) is (False if n == 15 else None), "edge", n)
         require(query(n, (29 << (n-6))-1) is False, "scaled gap", n)
     require(all(query(15, w) is True for w in range(15, 2782)), "length 15 prefix")
-    require(query(15, 2782) is None, "first deferral")
+    require(query(15, 2782) is False, "first length 15 gap")
+    require(all(query(16, w) is True for w in range(16, 4398)), "length 16 prefix")
+    require(query(16, 4398) is None, "first deferral")
     huge = 1 << 10000
     require(query(huge, huge) is True and query(huge, huge-1) is False, "early guard")
 
 
 if __name__ == "__main__":
     tables = contexts(14)
-    rows = lower(tables)
+    rows = extended(tables)
     check_masks(rows)
     print("residues", check_cover(tables))
     print("seed prices", check_seeds(tables, rows))
