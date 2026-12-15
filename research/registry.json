@@ -379,7 +379,7 @@
       "status": "established",
       "path": "research/claims/C016.md",
       "owner": "unassigned",
-      "next_step": "Can a used cut realize (10,178), the first deferred pair?",
+      "next_step": "Which further deferred pairs admit a used cut like the one realizing (10,178)?",
       "depends_on": [
         "C001",
         "C002",

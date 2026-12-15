@@ -399,7 +399,7 @@ on posets or integer representations.
 
 ## The next question is open
 
-Can a used cut in an actual term realize $(n,P)=(10,179)$?
+Can a fast test cover the remaining lower range? The first case deferred by the filter, $(n,P)=(10,179)$, has a [closed witness](../research/work/occurrence-arithmetic/README.md) with $(a,R,A)=(2,176,3)$.
 The [bounded check](../experiments/records/E003.md) uses the exact
 smaller rows. After stripping transparent layers and empty work from
 neutral spines, neither a nontrivial neutral split nor erasure gives

@@ -82,7 +82,7 @@ Status describes recorded evidence, not an automated judgment of scientific trut
 
 - [C016: Arithmetic membership down to 63/256 of the maximum shifted count](../research/claims/C016.md) (established)
   - Owner: unassigned
-  - Next: Can a used cut realize (10,178), the first deferred pair?
+  - Next: Which further deferred pairs admit a used cut like the one realizing (10,178)?
 
 ## Experiments
 
